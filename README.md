@@ -185,3 +185,10 @@ Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `ver
 - 三档 AI 实机：`verification/playtest_difficulty.ps1` 在选人界面按 1/2/3 各开一局，`verification/run_difficulty.log` 三条
   `Match start: ... Difficulty=ROOKIE / FIGHTER / MASTER`；对应截图 `verification/screenshots/difficulty-{1,2,3}-{select,fight}.png`。
 - 10 分钟连续运行（打包版，无输入）：`verification/soak-run.log` + `soak-10min.png`。
+## 截图（全部 `verification/screenshots/`，Linux/Windows 路径一致）
+
+| | |
+|---|---|
+| ![选人](verification/screenshots/02-select.png) 选人界面（3 角色卡 + 难度） | ![开打](verification/screenshots/03b-fighting-start.png) 战斗画面（HP / Guard / SPECIAL / 计时 / ROUND） |
+| ![连段](verification/screenshots/combo-2-a.png) 连段 HUD `2 HIT COMBO` | ![1080p](verification/screenshots/packaged-1080p.png) 打包版 1920×1080 |
+| ![起始工程](verification/screenshots/starter-title.png) 起始工程（TODO 清单） | ![结算](verification/screenshots/12-result.png) 结算（RIVAL WINS 0-2） |
