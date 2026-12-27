@@ -7,10 +7,10 @@
 | 层 | 文件 | 内容 |
 |---|---|---|
 | 规则单测 | `RunTests.actual.log` | `verifier/RunTests.bat` 16 用例，`SUMMARY passed=16 failed=0`，RC=0 |
-| **游戏内自测** | `run_auto.log` | `FightArena.uproject -game -windowed ... -fightauto` → 9 条 `[AUTO] PASS/FAIL`，`SUMMARY passed=9 failed=0` |
+| **游戏内自测** | `run_auto.log` | `FightArena.uproject -game -windowed ... -fightauto` → 14 条 `[AUTO] PASS/FAIL`，`SUMMARY passed=14 failed=0` |
 | 键盘试玩 | `playtest-run.log` + `screenshots/01..15*.png` | `playtest.ps1`（`keybd_event` + `PrintWindow` 窗口截图）21 张 |
 | 三档 AI | `run_difficulty.log` + `difficulty-run.log` + `screenshots/difficulty-*.png` | 选人界面按 1/2/3 各开一局：`Difficulty=ROOKIE / FIGHTER / MASTER` |
-| 打包版 | `uat_package.log` + `uat_package.exit`（EXIT=0）+ `screenshots/packaged-title.png`、`packaged-1080p.png` | `RunUAT BuildCookRun -platform=Win64 -clientconfig=Shipping`，`BUILD SUCCESSFUL`；Shipping exe SHA256 `2ce058ed…1457`，包体 210.9 MB；1920×1080 窗口 1936×1119（客户区 1920×1080） |
+| 打包版 | `uat_package.log` + `uat_package.exit`（EXIT=0）+ `screenshots/packaged-title.png`、`packaged-1080p.png` | `RunUAT BuildCookRun -platform=Win64 -clientconfig=Shipping`，`BUILD SUCCESSFUL`；Shipping exe SHA256 `55df2018…760f`，包体 210.9 MB；1920×1080 窗口 1936×1119（客户区 1920×1080） |
 | 连续运行 | `soak-run.log`（10 分钟无输入） | 见 §4 |
 
 ### 游戏内自测（-fightauto）原始输出
@@ -25,17 +25,22 @@ Match start: P1=0 P2=1 Difficulty=FIGHTER Seed=12345
 [AUTO] PASS R05_throw_vs_guard_knockdown | throwHit=1 value=75 knockdown=1
 [AUTO] PASS R06_jump_aerial_hit | airborne=1 hit=1 move=3 value=58
 [AUTO] PASS R02_special_meter_projectile_120 | meterAfter=0 spawn=1 hit=1 damage=120
+[AUTO] PASS R02_special_meter_gate_49 | startedAt49=0 proj=0 meter=49
+[AUTO] PASS R03_guardbreak_hitstun | guardBreak=1 state=2
+[AUTO] PASS R05_throw_whiff_out_of_range | throwHitAtRange480=0
+[AUTO] PASS R06_arena_clamp_right_edge | xAfterWalkingRight=1140 max=1140
 [AUTO] PASS R01_first_ko_round_over | ko=1 roundWins0=1 phase=2
 [AUTO] PASS R01_next_round_starts | phase=1 round=2 ticks=210
 [AUTO] PASS R01_second_ko_match_over | ko=1 phase=3 matchWinner=0 waitTicks=120
+[AUTO] PASS R01_timeout_health_lead | phase=2 winner=0 wins0=1
 [AUTO] SCREEN matchover
-[AUTO] SUMMARY passed=9 failed=0
+[AUTO] SUMMARY passed=14 failed=0
 ```
 
 自测逻辑写在 `reference_project/.../FightGameMode.cpp::RunAutoSequence()`：进战斗后 AI 冻结，用 `DebugSetPosition / DebugSetHealth / DebugSetMeter / DebugSetGuard / DebugSetAiInputOverride` 摆位，
 逐帧 `Simulation.Step(Input)` 驱动，读 `GetEvents()` / `GetFighter()` / `GetComboCount()` 断言并打日志。
 **第一次运行是 8 PASS / 1 FAIL**（`R01_second_ko_match_over | ko=1 phase=2 matchWinner=-1`）：
-日志指出第二次 KO 后还在 `RoundOver`，查 `FightCore.cpp` 确认 `RoundOverTicksLeft` 120 帧后才转 `MatchOver`，补上等待再跑 → 9/9。
+日志指出第二次 KO 后还在 `RoundOver`，查 `FightCore.cpp` 确认 `RoundOverTicksLeft` 120 帧后才转 `MatchOver`，补上等待再跑 → 14/14。
 
 ### 三档 AI 实机（run_difficulty.log）
 
@@ -83,7 +88,7 @@ Match start: P1=0 P2=1 Difficulty=MASTER  Seed=1344300599
 
 - 命令：`RunUAT.bat BuildCookRun -project="C:\work\fight3\14733\reference_project\FightArena.uproject" -noP4 -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive -archivedirectory="C:\work\fight3\14733\packaged" -pak -nodebuginfo -utf8output`
 - 结果：`BUILD SUCCESSFUL`，`uat_package.exit` = `EXIT=0`；BUILD / COOK / STAGE / ARCHIVE 四段全部 COMPLETED
-- 产物：`...\packaged\Windows\FightArena.exe`（146,432 B）+ `FightArena\Binaries\Win64\FightArena-Win64-Shipping.exe`（114,748,928 B，SHA256 `2ce058ed00d5a761485ec75831f3ad14df2ffb11c7732c4f4ff2c59111351457`），总 210.9 MB
+- 产物：`...\packaged\Windows\FightArena.exe`（146,432 B）+ `FightArena\Binaries\Win64\FightArena-Win64-Shipping.exe`（114,753,536 B，SHA256 `55df2018b0bc498de0f79af6593433ad83859a5928892b7729073e02ea18760f`），总 210.9 MB
 - 运行：`FightArena.exe -windowed -ResX=1280 -ResY=720` 与 `-ResX=1920 -ResY=1080` 均起窗成功（`packaged-title.png`、`packaged-1080p.png`）
 
 ## 4. 10 分钟连续运行（soak）

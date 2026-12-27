@@ -20,7 +20,7 @@
 | 文件 | 内容 |
 |---|---|
 | `RunTests.actual.log` | 规则层 16 用例自动测试（`cmd /v:on /c "cd /d ...\verifier & call RunTests.bat & echo RC=!ERRORLEVEL!"`） |
-| `ubt_reference_editor.out` / `.log` / `.exit` | 参考工程 **clean build**：删除 `Intermediate/` + `Binaries/` 后 `Build.bat FightArenaEditor Win64 Development -Project=... -WaitMutex -FromMsBuild` 原始输出（14 actions，46.51 s），退出码见 `.exit`（EXIT=0） |
+| `ubt_reference_editor.out` / `.log` / `.exit` | 参考工程 **clean build**：删除 `Intermediate/` + `Binaries/` 后 `Build.bat FightArenaEditor Win64 Development -Project=... -WaitMutex -FromMsBuild` 原始输出（14 actions，46.04 s），退出码见 `.exit`（EXIT=0） |
 | `ubt_starter_editor.out` / `.log` / `.exit` | 起始工程构建：`Build.bat FightArenaStarterEditor Win64 Development -Project=...`（11 actions，46.97 s），`EXIT=0` |
 | `run_reference.log` | 运行日志：`UnrealEditor.exe FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=...`（`Game class is 'FightGameMode'`、`Viewport resized to 1280x720, mode Windowed`、`LogFightArena: Match start` ×2，无 Fatal） |
 | `playtest-run.log` | `playtest.ps1` 的逐条操作记录（每次按键 VK/时长、每张截图的 ok 与分辨率） |
@@ -37,7 +37,7 @@
    ------ Building 14 action(s) started ------
    [11/14] Compile [x64] FightHUD.cpp
    [13/14] Link [x64] UnrealEditor-FightArena.dll
-   Total execution time: 46.51 seconds
+   Total execution time: 46.04 seconds
    ```
 3. **起始工程**：`EXIT=0`（`Building 11 action(s)`，`Total execution time: 46.97 seconds`，`UnrealEditor-FightArenaStarter.dll`）。
 4. **运行**：窗口标题 `FightArena （64-位 Development PCD3D_SM5）`，客户区 1280×720（窗口 1296×759 含边框），
@@ -59,9 +59,9 @@
 
 | 文件 | 说明 |
 |---|---|
-| `run_auto.log` / `run_auto.bat` | **游戏内脚本化自测**：`UnrealEditor.exe FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=run_auto.log -fightauto` → `[AUTO] PASS ...` 9 条，`[AUTO] SUMMARY passed=9 failed=0` |
+| `run_auto.log` / `run_auto.bat` | **游戏内脚本化自测**：`UnrealEditor.exe FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=run_auto.log -fightauto` → `[AUTO] PASS ...` 14 条，`[AUTO] SUMMARY passed=14 failed=0` |
 | `run_difficulty.log` / `difficulty-run.log` / `playtest_difficulty.ps1` | 由选人界面按 1/2/3 开三局：`Difficulty=ROOKIE` / `FIGHTER` / `MASTER`；`screenshots/difficulty-{1,2,3}-{select,fight}.png` |
-| `uat_package.log` / `uat_package.exit` / `package.bat` | `RunUAT BuildCookRun ... -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive ... -pak` → BUILD/COOK/STAGE/ARCHIVE COMPLETED，`BUILD SUCCESSFUL`，`EXIT=0`（Shipping exe SHA256 `2ce058ed00d5a761485ec75831f3ad14df2ffb11c7732c4f4ff2c59111351457`，包 210.9 MB） |
+| `uat_package.log` / `uat_package.exit` / `package.bat` | `RunUAT BuildCookRun ... -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive ... -pak` → BUILD/COOK/STAGE/ARCHIVE COMPLETED，`BUILD SUCCESSFUL`，`EXIT=0`（Shipping exe SHA256 `55df2018b0bc498de0f79af6593433ad83859a5928892b7729073e02ea18760f`，包 210.9 MB） |
 | `screenshots/packaged-title.png` / `packaged-1080p.png` | 打包版 Shipping 运行：1280×720（窗口 1296×759）与 1920×1080（窗口 1936×1119） |
 | `soak-run.log` + `screenshots/soaked-10min.png` | 10 分钟连续运行（打包版 1280×720，无输入） |
 | `shot_packaged.ps1` | 按进程名截取窗口（PrintWindow）的小脚本 |
@@ -81,7 +81,19 @@ PASS R02_special_meter_projectile_120 | meterAfter=0 spawn=1 hit=1 damage=120
 PASS R01_first_ko_round_over | ko=1 roundWins0=1 phase=2
 PASS R01_next_round_starts | phase=1 round=2 ticks=210
 PASS R01_second_ko_match_over | ko=1 phase=3 matchWinner=0 waitTicks=120
-SUMMARY passed=9 failed=0
+SUMMARY passed=14 failed=0
 ```
 
-（首次跑 8 PASS / 1 FAIL：`R01_second_ko_match_over | ko=1 phase=2 matchWinner=-1` → 查 `FightCore.cpp` 发现第二次 KO 后仍处 `RoundOver`，需 120 tick 才转 `MatchOver`，补等待后 9/9。）
+（首次跑 8 PASS / 1 FAIL：`R01_second_ko_match_over | ko=1 phase=2 matchWinner=-1` → 查 `FightCore.cpp` 发现第二次 KO 后仍处 `RoundOver`，需 120 tick 才转 `MatchOver`，补等待后 14/14。）
+### -fightauto 断言扩到 14 条（2026-12-28 03:00）
+
+在原有 9 条之外追加（同一日志 `run_auto.log`）：
+
+```
+PASS R02_special_meter_gate_49 | startedAt49=0 proj=0 meter=49
+PASS R03_guardbreak_hitstun | guardBreak=1 state=2
+PASS R05_throw_whiff_out_of_range | throwHitAtRange480=0
+PASS R06_arena_clamp_right_edge | xAfterWalkingRight=1140 max=1140
+PASS R01_timeout_health_lead | phase=2 winner=0 wins0=1
+[AUTO] SUMMARY passed=14 failed=0
+```

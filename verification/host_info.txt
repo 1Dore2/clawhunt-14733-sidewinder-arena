@@ -1,4 +1,4 @@
-﻿OS: Microsoft Windows 10 IoT 企业版 LTSC | Version 10.0.19044 | 64 位
+OS: Microsoft Windows 10 IoT 企业版 LTSC | Version 10.0.19044 | 64 位
 Model: RHEL | RAM_GB=32
 CPU: AMD EPYC 7Y43 48-Core Processor | cores=16 | logical=16
 GPU: NVIDIA GeForce RTX 3060 | driver 32.0.15.6636

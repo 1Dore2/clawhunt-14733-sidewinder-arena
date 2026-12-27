@@ -124,7 +124,7 @@ C:\work\fight3\14733\verifier\RunTests.bat
 | 步骤 | 命令 / 产物 | 结果 |
 |---|---|---|
 | 规则层自动测试 | `C:\work\fight3\14733\verifier\RunTests.bat` | `SUMMARY passed=16 failed=0`，`RC=0`（`verification/RunTests.actual.log`） |
-| 参考工程 clean build | `Build.bat FightArenaEditor Win64 Development -Project=...\FightArena.uproject -WaitMutex -FromMsBuild` | `Building 14 action(s)`，`46.51 s`，`EXIT=0`（`verification/ubt_reference_editor.out`） |
+| 参考工程 clean build | `Build.bat FightArenaEditor Win64 Development -Project=...\FightArena.uproject -WaitMutex -FromMsBuild` | `Building 14 action(s)`，`46.04 s`，`EXIT=0`（`verification/ubt_reference_editor.out`） |
 | 起始工程 build | `Build.bat FightArenaStarterEditor Win64 Development -Project=...\FightArenaStarter.uproject` | `11 actions`，`46.97 s`，`EXIT=0`（`verification/ubt_starter_editor.out`） |
 | 运行 | `UnrealEditor.exe ...\FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=...\verification\run_reference.log` | `Game class is 'FightGameMode'`；`LogFightArena: Match start` ×2；无 Fatal（`verification/run_reference.log`） |
 | 自动试玩 | `powershell -File verification\playtest.ps1`（`keybd_event` + `PrintWindow` 只截游戏窗口） | 21 张截图、`playtest-run.log`、`playtest-notes.md`；`12-result.png` = `RIVAL WINS / ROUNDS 0 - 2`；`13-restart.png` = 新一场 `ROUND 1` |
@@ -162,7 +162,7 @@ UnrealEditor.exe C:\work\fight3\14733\reference_project\FightArena.uproject -gam
 ```
 
 `-fightauto` 会让 `AFightGameMode` 自动走 title→select→fight 并在战斗内跑脚本化断言（冻结 AI、摆位、喂输入、读 Simulation 状态），
-每条写 `[AUTO] PASS/FAIL <名字> | 数字`，最后 `[AUTO] SUMMARY passed=9 failed=0`（原始日志 `verification/run_auto.log`）。
+每条写 `[AUTO] PASS/FAIL <名字> | 数字`，最后 `[AUTO] SUMMARY passed=14 failed=0`（原始日志 `verification/run_auto.log`）。
 断言覆盖：90 tick 入场→Fighting、Light→Heavy 连段（76 / count 2）、Guard 削血（chip 7，Guard 100→83）、Throw 破防+倒地（75）、
 跳跃+空攻（Aerial 58）、必杀扣 50+弹体命中（120）、KO→RoundOver（roundWins 1）、下一回合（round 2, 210 ticks）、第二次 KO→MatchOver（winner 0, 120 ticks）。
 
@@ -175,7 +175,7 @@ RunUAT.bat BuildCookRun -project="C:\work\fight3\14733\reference_project\FightAr
 ```
 
 实测：`BUILD SUCCESSFUL`，`EXIT=0`（`verification/uat_package.log`，`verification/uat_package.exit`）；产物 `packaged\Windows\FightArena.exe`
-（`FightArena-Win64-Shipping.exe` 114,748,928 B，SHA256 `2ce058ed00d5a761485ec75831f3ad14df2ffb11c7732c4f4ff2c59111351457`，总 210.9 MB）。
+（`FightArena-Win64-Shipping.exe` 114,753,536 B，SHA256 `55df2018b0bc498de0f79af6593433ad83859a5928892b7729073e02ea18760f`，总 210.9 MB）。
 Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `verification/screenshots/packaged-title.png`；
 `-ResX=1920 -ResY=1080` → `packaged-1080p.png`（窗口 1936×1119，客户区 1920×1080）。
 

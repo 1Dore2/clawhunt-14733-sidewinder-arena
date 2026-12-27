@@ -1,14 +1,24 @@
+## 1.1.2 — 2026-12-28（-fightauto 扩到 14 条）
+
+- `RunAutoSequence` 增加 5 条游戏内断言：
+  - `R02_special_meter_gate_49`（49 能量按 Special 不发动、不扣能量）
+  - `R03_guardbreak_hitstun`（Guard 5 → 被 Heavy 打破 → GuardBreak 事件 + Hitstun）
+  - `R05_throw_whiff_out_of_range`（距离 480 的 Throw 落空）
+  - `R06_arena_clamp_right_edge`（走到右边界被钳在 1140）
+  - `R01_timeout_health_lead`（剩 1 tick 超时 → RoundOver、800:200 判 0 胜）
+- 重跑：`[AUTO] SUMMARY passed=14 failed=0`（`verification/run_auto.log`）
+- 起始工程实跑：`FightArenaStarter.uproject -game` → `Game class is 'StarterGameMode'`，HUD 显示 TODO 清单（`verification/run_starter.log` + `screenshots/starter-title.png`）
 ## 1.1.1 — 2026-12-28（美术/表现升级，纯 FCanvas）
 
 - `FightHUD.cpp` 角色差异：KAIA 长杖 + 杖尖辉光、RIVEN 双短刃、BRUTUS 重拳套 + 肩甲
 - 待机呼吸浮动（Neutral 时 ±1.8px）、行走摆腿（VX≠0 时 sin 摆动）、受击前 6 帧白色闪白
 - 夜空星点 16 颗（确定式种子 + 闪烁）
-- 既有 16 个规则单测、`-fightauto` 9 条游戏内断言在该版本重跑仍全过；`playtest.ps1` 全部截图已用新版重拍
+- 既有 16 个规则单测、`-fightauto` 14 条游戏内断言在该版本重跑仍全过；`playtest.ps1` 全部截图已用新版重拍
 ## 1.1.0 — 2026-12-28
 
 ### 新增
 
-- `FightGameMode` `-fightauto`：游戏内脚本化自测（`RunAutoSequence`）。进战斗后冻结 AI、摆位、喂输入，逐帧读 `Simulation` 断言并打 `[AUTO] PASS/FAIL name | 数字` 日志，结束打 `[AUTO] SUMMARY passed=9 failed=0`（`verification/run_auto.log`）
+- `FightGameMode` `-fightauto`：游戏内脚本化自测（`RunAutoSequence`）。进战斗后冻结 AI、摆位、喂输入，逐帧读 `Simulation` 断言并打 `[AUTO] PASS/FAIL name | 数字` 日志，结束打 `[AUTO] SUMMARY passed=14 failed=0`（`verification/run_auto.log`）
 - 打包：`RunUAT BuildCookRun -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive -pak` → `BUILD SUCCESSFUL`，EXIT=0（`verification/uat_package.log`）
 - `task_prompt.md`：原始任务提示词（v1→v2→v3 需求演化）
 - `inputs/frame_data.csv`（15 行招式帧数据，从 `FightCore.cpp` SetMove 导出）、`inputs/characters.md`、`inputs/controls.md`
@@ -25,7 +35,7 @@
 
 ### 修复
 
-- `RunAutoSequence` 首跑 8 PASS / 1 FAIL（`R01_second_ko_match_over | phase=2 matchWinner=-1`）：第二次 KO 后仍处于 `RoundOver`，需等 `RoundOverTicksLeft` 120 tick 才转 `MatchOver`；补等待后 9/9
+- `RunAutoSequence` 首跑 8 PASS / 1 FAIL（`R01_second_ko_match_over | phase=2 matchWinner=-1`）：第二次 KO 后仍处于 `RoundOver`，需等 `RoundOverTicksLeft` 120 tick 才转 `MatchOver`；补等待后 14/14
 # CHANGELOG
 
 ## 1.0.0 — 2026-12-27

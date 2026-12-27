@@ -433,6 +433,70 @@ void AFightGameMode::RunAutoSequence()
     AutoCheck(TEXT("R02_special_meter_projectile_120"), MeterAfterSpecial == 0 && bProjectileSpawned && bSpecialHit && SpecialDamage == 120,
         FString::Printf(TEXT("meterAfter=%d spawn=%d hit=%d damage=%d"), MeterAfterSpecial, bProjectileSpawned, bSpecialHit, SpecialDamage));
 
+    // ---- 6b. R-02: meter below 50 cannot start the special ----
+    Frozen(380, 760);
+    Simulation.DebugSetMeter(0, 49);
+    Simulation.Step(MakeSpecial());
+    const bool bSpecialStartedAt49 = Simulation.GetFighter(0).State == ActorState::Attacking;
+    for (int32 F = 0; F < 20; ++F)
+    {
+        Simulation.Step(Empty);
+    }
+    AutoCheck(TEXT("R02_special_meter_gate_49"),
+        !bSpecialStartedAt49 && !Simulation.GetProjectile(0).Active && Simulation.GetFighter(0).Meter == 49,
+        FString::Printf(TEXT("startedAt49=%d proj=%d meter=%d"), bSpecialStartedAt49, Simulation.GetProjectile(0).Active, Simulation.GetFighter(0).Meter));
+
+    // ---- 6c. R-03: guard meter depletion -> GuardBreak + Hitstun ----
+    Frozen(500, 610);
+    Simulation.DebugSetGuard(0, 5);
+    Simulation.DebugSetAiInputOverride(true, MakeHeavy());
+    bool bGuardBreak = false;
+    for (int32 F = 0; F < 40 && !bGuardBreak; ++F)
+    {
+        Simulation.Step(MakeGuard());
+        if (F == 0)
+        {
+            Simulation.DebugSetAiInputOverride(true, Empty);
+        }
+        for (const Event& E : Simulation.GetEvents())
+        {
+            if (E.Type == EventType::GuardBreak && E.Victim == 0)
+            {
+                bGuardBreak = true;
+            }
+        }
+    }
+    AutoCheck(TEXT("R03_guardbreak_hitstun"), bGuardBreak && Simulation.GetFighter(0).State == ActorState::Hitstun,
+        FString::Printf(TEXT("guardBreak=%d state=%d"), bGuardBreak, static_cast<int32>(Simulation.GetFighter(0).State)));
+    Simulation.DebugSetAiInputOverride(false, Empty);
+
+    // ---- 6d. R-05: throw out of range whiffs ----
+    Frozen(400, 800);
+    bool bThrowWhiffHit = false;
+    for (int32 F = 0; F < 30; ++F)
+    {
+        Simulation.Step(F == 0 ? MakeThrow() : Empty);
+        for (const Event& E : Simulation.GetEvents())
+        {
+            if (E.Type == EventType::Hit && E.Move == MoveId::Throw)
+            {
+                bThrowWhiffHit = true;
+            }
+        }
+    }
+    AutoCheck(TEXT("R05_throw_whiff_out_of_range"), !bThrowWhiffHit, FString::Printf(TEXT("throwHitAtRange480=%d"), bThrowWhiffHit));
+
+    // ---- 6e. R-06: arena clamp at the right edge ----
+    Frozen(1100, 900);
+    for (int32 F = 0; F < 40; ++F)
+    {
+        Input Right;
+        Right.Right = true;
+        Simulation.Step(Right);
+    }
+    const int32 ClampedX = Simulation.GetFighter(0).X;
+    AutoCheck(TEXT("R06_arena_clamp_right_edge"), ClampedX <= ArenaMaxX && ClampedX >= 1130,
+        FString::Printf(TEXT("xAfterWalkingRight=%d max=%d"), ClampedX, ArenaMaxX));
     // ---- 7. R-01: KO ends the round, next round starts, second KO ends the match ----
     Frozen(500, 590);
     Simulation.DebugSetHealth(1, 5);
@@ -490,6 +554,21 @@ void AFightGameMode::RunAutoSequence()
             FString::Printf(TEXT("ko=%d phase=%d matchWinner=%d waitTicks=%d"), bKO2, static_cast<int32>(Simulation.GetPhase()), Simulation.GetMatchWinner(), WaitOver));
     }
 
+    // ---- 8. R-01: timeout (1 tick left) awards the round to the higher health ----
+    Simulation.StartMatch(CharacterId::Kaia, CharacterId::Riven, FightCore::Difficulty::Fighter, 54321u);
+    int32 IntroWait = 0;
+    while (Simulation.GetPhase() == MatchPhase::RoundIntro && IntroWait++ < 600)
+    {
+        Simulation.Step(Empty);
+    }
+    Simulation.DebugSetAiFrozen(true);
+    Simulation.DebugSetHealth(0, 800);
+    Simulation.DebugSetHealth(1, 200);
+    Simulation.DebugSetTimeLeft(1);
+    Simulation.Step(Empty);
+    AutoCheck(TEXT("R01_timeout_health_lead"),
+        Simulation.GetPhase() == MatchPhase::RoundOver && Simulation.GetRoundWinner() == 0 && Simulation.GetRoundWins(0) == 1,
+        FString::Printf(TEXT("phase=%d winner=%d wins0=%d"), static_cast<int32>(Simulation.GetPhase()), Simulation.GetRoundWinner(), Simulation.GetRoundWins(0)));
     UE_LOG(LogFightArena, Log, TEXT("[AUTO] SCREEN matchover"));
     UE_LOG(LogFightArena, Log, TEXT("[AUTO] SUMMARY passed=%d failed=%d"), AutoPassed, AutoFailed);
 }
