@@ -15,7 +15,7 @@
 |---|---|---|---|
 | 1. 完整「横版格斗·Unreal」题：原始需求、起始工程/素材、运行环境、参考成品齐全 | `task_brief.md`、`starter_project/`、`inputs/`、`reference_project/`、`README.md` | 文件清单 + `V/ubt_starter_editor.out`（EXIT=0）+ `V/ubt_reference_editor.out`（EXIT=0）+ `V/engine_version.txt` | **VERIFIED** |
 | 2. 参考工程能在所述环境运行、游戏可玩、任务可验收 | `reference_project/`、`README.md` | UE 5.3.2 Win64 clean build（14 actions / 58.89 s / EXIT=0）；`V/run_reference.log`（`Game class is 'FightGameMode'`、`Match start` ×2、无 Fatal）；`S/01-title.png`…`S/15-idle-60s.png`；`V/playtest-run.log` | **VERIFIED** |
-| 3. 至少一种验收材料，两种更佳 | `verifier/`（自动测试）与 `rubric.md`（Agent 试玩） | `verifier/RunTests.bat` → `SUMMARY passed=17 failed=0`、RC=0（`T/`）；`rubric.md` 16 步 / 20 项 100 分；`V/playtest-notes.md` 为自动冒烟试玩记录 | **VERIFIED** |
+| 3. 至少一种验收材料，两种更佳 | `verifier/`（自动测试）与 `rubric.md`（Agent 试玩） | `verifier/RunTests.bat` → `SUMMARY passed=20 failed=0`、RC=0（`T/`）；`rubric.md` 16 步 / 20 项 100 分；`V/playtest-notes.md` 为自动冒烟试玩记录 | **VERIFIED** |
 | 4. 每项验收对应原始需求，有明确达标条件 | 本文件 §2、`rubric.md` | 逐条检查 R-xx → 实现 → 测试/rubric | **VERIFIED** |
 | 5. 工程与素材来源、授权说明 | `PROVENANCE.md`、`LICENSE` | 逐文件检查，无外部受限素材；MIT + AI 训练/评测授权；Unreal 内容按 Epic EULA | **VERIFIED** |
 
@@ -29,7 +29,7 @@
 | R-04 连段、取消、缩放 | `TryStartMove/CanCancelInto/ApplyPendingHit` | TC-08；`[AUTO] R04_light_heavy_combo | lightHit=1 heavyHit=1 heavyDamage=76 comboCount=2`（`V/run_auto.log`）；rubric B3/B4 | Light→Heavy 可衔接；第二击伤害 76；HUD 显示 2 HIT COMBO | **VERIFIED**（TC-08 + `[AUTO]` 断言 + HUD 连段文字 + TC-16 防无限连：角落连按 Light 最大连段 31→2） |
 | R-05 投技与倒地 | `Throw` 数据、`ApplyPendingHit` Knockdown 分支 | TC-06、TC-11；rubric B1（自动试玩未抓到投技命中帧） | Throw 不可防御、范围内命中倒地、范围外落空；起身状态可恢复 | **VERIFIED**（TC-06 断言不可防御/倒地/范围外落空；TC-11 击退与边界） |
 | R-06 状态与移动 | `ProcessFighterInput/UpdateFighterPhysics` | TC-04；试玩 `S/04-walk-right.png`（移动）、`S/04b-jump.png` | 地面/空中限制正确；Hitstun/Blockstun 禁止行动；不越界 | **VERIFIED**（TC-04 PASS；实机移动可见；跳跃滞空帧未抓到，由 TC-04 断言覆盖） |
-| R-07 AI 三档 | `BuildAiInput`、`ChooseAiIntent` | TC-15（Rookie 1530 / Fighter 2039 / Master 2048）；`V/run_difficulty.log` 三档各开一局 `Difficulty=ROOKIE/FIGHTER/MASTER`；`S/difficulty-{1,2,3}-*.png` | 三档均有可见决策差；Master 使用取消连段；固定种子可复现 | **VERIFIED**（TC-15 + 三档实机 Match start 日志与截图） |
+| R-07 AI 三档 | `BuildAiInput`、`ChooseAiIntent` | TC-15（Rookie 1035 / Fighter 2055 / Master 2048）；`V/run_difficulty.log` 三档各开一局 `Difficulty=ROOKIE/FIGHTER/MASTER`；`S/difficulty-{1,2,3}-*.png` | 三档均有可见决策差；Master 使用取消连段；固定种子可复现 | **VERIFIED**（TC-15 + 三档实机 Match start 日志与截图） |
 | R-08 确定性/帧率独立 | `Simulation::Step` 固定 60Hz；`FightGameMode.cpp` 固定步累加器 | TC-14；`README` 构建说明 | 同种子同输入状态一致；核心不依赖渲染时间 | **VERIFIED**（TC-14 固定种子重放一致；`AFightGameMode::UpdateFight` 累加器 1/60 步、单帧最多 8 步） |
 | R-09 菜单/HUD/反馈 | `FightGameMode.cpp`、`FightHUD.cpp` | `S/01-title.png`、`S/02-select.png`、`S/03b-fighting-start.png`、`S/12-result.png`；`S/packaged-title.png`、`S/packaged-1080p.png`；rubric D1–D3 | 六个画面/覆盖层完整；1280×720 和 1920×1080 可读；命中/震动可见 | **VERIFIED**（1280×720 与 1920×1080（窗口 1936×1119）打包版实测） |
 | R-10 健壮性与边界 | `EndRound` 5 回合上限、`InvulnerableTicks`、状态重置 | TC-13A/13B；`S/15-idle-60s.png`（64 秒无输入）、`S/13-restart.png`；`V/soak-run.log`（10 分钟无输入，PID 7380 存活） | 60 秒无输入不卡死；连续平局有限结束；重开无残留 | **VERIFIED**（TC-13A/13B + 64 秒空闲 + 10 分钟 soak：进程存活/窗口响应） |
@@ -46,8 +46,8 @@ cmd /v:on /c "cd /d C:\work\fight3\14733\verifier & call RunTests.bat > C:\work\
 
 ```text
 [PASS] TC-01 ... TC-15
-[INFO] TC-15 AI damage Rookie=1530 Fighter=2039 Master=2048
-SUMMARY passed=17 failed=0
+[INFO] TC-15 AI damage Rookie=1035 Fighter=2055 Master=2048
+SUMMARY passed=20 failed=0
 RC=0
 ```
 
@@ -58,7 +58,7 @@ RC=0
 | D1 原始需求书：玩法、操作表、帧数据、规则 | `task_brief.md` | **VERIFIED** |
 | D2 UE 5.3 Windows 64 位起始工程 | `starter_project/` | **VERIFIED**（`V/ubt_starter_editor.out`：11 actions，46.97 s，EXIT=0） |
 | D3 完整参考工程：3 角色、6 招、连段、硬直、三局两胜、三档 AI | `reference_project/` | **VERIFIED**（`V/ubt_reference_editor.out` clean build 14 actions 58.89 s EXIT=0；`V/run_reference.log` 运行成功） |
-| D4 可执行测试程序：逐条 PASS/FAIL、退出码 | `verifier/RunTests.bat` | **VERIFIED**（16/16 PASS，RC=0） |
+| D4 可执行测试程序：逐条 PASS/FAIL、退出码 | `verifier/RunTests.bat` | **VERIFIED**（20/20 PASS，RC=0） |
 | D5 Agent 试玩方案：操作、目标、四维 rubric | `rubric.md` + `V/playtest.ps1` + `V/playtest-notes.md` | **VERIFIED**（方案 + 自动试玩第一轮记录；缺口见 notes） |
 | D6 来源与授权 | `PROVENANCE.md`、`LICENSE` | **VERIFIED** |
 | D7 加分项 | `CHANGELOG.md`、`AI_DEV_TRACE.md`、`verification/` | **VERIFIED**（改版记录、AI 开发轨迹、构建/运行/试玩原始日志与截图） |
@@ -80,3 +80,14 @@ RC=0
 2. 三档 AI 的实机行为差异用 `run_difficulty.log`（三档各开一局）+ TC-15（伤害 1530/2039/2048）证明，没有逐档跑完整对局。
 3. 本机 MSVC 14.44（VS 17.14）比 UE 5.3 认识的版本新，需本地改一处引擎头（见 `V/README.md`）；用 VS 17.8 等官方支持工具链无需此改。
 4. 打包版（Shipping）只在云 Windows 上启动过并截图（1280×720 / 1920×1080 / 10 分钟 soak），没有在另一台干净机器上复测。
+
+## 7. v1.3.0（2026-12-28）KOF 手感 + 美术重绘 的增量验证
+
+| 项 | 实现 | 证据 | 状态 |
+|---|---|---|---|
+| Hitstop 命中停顿 | `MoveData.Hitstop` + `Simulation::HitstopTicks`；`Step` 停顿期间冻结核心并缓冲玩家输入 14 帧 | `TC-17`（hitFrame=5 hitstop=6 frozenSteps=6，随后双方恢复 Neutral）；`screenshots/v2-08-heavy.png`（HUD `HITSTOP 8`） | **VERIFIED** |
+| 后摇硬锁 | `Recovery` 帧内保持 `Attacking`，不可行动；空挥不开放取消窗 | `TC-18`（KAIA Light 总帧 19，heavyStartStep=18）；HUD 读条 `RECOVERY i/n` | **VERIFIED** |
+| KOF target combo | `CanCancelInto` 允许 `Light→Light` 当且仅当 `ComboCount<2` | `TC-19`（两下 Light，combo=2）；`TC-16` 角落连按最大连段仍 ≤2 | **VERIFIED** |
+| 帧数据放缓 | 见 `inputs/frame_data.csv`（26 列，含 hitstop）与 `task_brief.md` §3.3 | `RunTests.actual.log` 20/20 PASS；`-fightauto` 14/14 PASS | **VERIFIED** |
+| 美术重绘 | `FightHUD.cpp`：骨架人物 + 三段姿态 + 武器/火花/场景 | `screenshots/v2-01-title.png`、`v2-03-idle.png`、`v2-06-light-active.png`、`v2-08-heavy.png`、`v2-12-special.png` | **VERIFIED** |
+| 打包 | Shipping 重新 BuildCookRun | `verification/uat_package.log` / `uat_package.exit`；打包 exe SHA-256 见 `verification/README.md` v1.3 节 | **VERIFIED** |

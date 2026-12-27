@@ -51,7 +51,8 @@ void SetMove(
     bool Knockdown = false,
     bool SpawnProjectile = false,
     int ProjectileSpeed = 0,
-    int DashSpeed = 0)
+    int DashSpeed = 0,
+    int Hitstop = 6)
 {
     Move.Startup = Startup;
     Move.Active = Active;
@@ -78,6 +79,7 @@ void SetMove(
     Move.SpawnProjectile = SpawnProjectile;
     Move.ProjectileSpeed = ProjectileSpeed;
     Move.DashSpeed = DashSpeed;
+    Move.Hitstop = Hitstop;
 }
 
 void ConfigureGuard(MoveData& Move)
@@ -108,21 +110,21 @@ CharacterDef MakeKaia()
     C.Special = SpecialKind::Projectile;
 
     auto& Light = InitMove(C, 0, MoveId::Light, "Spark Jab", "J");
-    SetMove(Light, 4, 3, 8, 32, 15, 9, 90, 7, 105, 100, 75, 12);
+    SetMove(Light, 4, 3, 12, 32, 15, 9, 90, 7, 105, 100, 75, 12, 0, 0, 0, 0, 0, false, false, false, false, 0, 0, 6);
 
     auto& Heavy = InitMove(C, 1, MoveId::Heavy, "Solar Kick", "K");
-    SetMove(Heavy, 11, 5, 17, 85, 22, 12, 260, 12, 145, 100, 85, 12);
+    SetMove(Heavy, 12, 4, 22, 85, 22, 12, 260, 12, 145, 100, 85, 12, 0, 0, 0, 0, 0, false, false, false, false, 0, 0, 10);
 
     auto& Aerial = InitMove(C, 2, MoveId::Aerial, "Falling Star", "J in air");
-    SetMove(Aerial, 5, 7, 10, 58, 18, 10, 160, 10, 120, -100, 180, 8, 0, 0, 0, 0, 0, true);
+    SetMove(Aerial, 6, 6, 14, 58, 18, 10, 160, 10, 120, -100, 180, 8, 0, 0, 0, 0, 0, true, false, false, false, 0, 0, 7);
 
     ConfigureGuard(C.Moves[3]);
 
     auto& Throw = InitMove(C, 4, MoveId::Throw, "Talon Toss", "U");
-    SetMove(Throw, 5, 2, 20, 75, 0, 0, 180, 8, 85, 85, 55, 0, 45, 0, 0, 0, 0, false, true, true);
+    SetMove(Throw, 5, 2, 26, 75, 0, 0, 180, 8, 85, 85, 55, 0, 45, 0, 0, 0, 0, false, true, true, false, 0, 0, 10);
 
     auto& Special = InitMove(C, 5, MoveId::Special, C.SpecialName, "L");
-    SetMove(Special, 9, 4, 20, 120, 26, 15, 320, 0, 0, 110, 55, 0, 0, 0, 0, 0, 50, false, false, false, true, 18);
+    SetMove(Special, 12, 4, 28, 120, 26, 15, 320, 0, 0, 110, 55, 0, 0, 0, 0, 0, 50, false, false, false, true, 18, 0, 8);
     return C;
 }
 
@@ -142,21 +144,21 @@ CharacterDef MakeRiven()
     C.Special = SpecialKind::DashStrike;
 
     auto& Light = InitMove(C, 0, MoveId::Light, "Quick Cut", "J");
-    SetMove(Light, 3, 3, 7, 25, 14, 8, 70, 6, 95, 95, 70, 12);
+    SetMove(Light, 3, 2, 10, 25, 14, 8, 70, 6, 95, 95, 70, 12, 0, 0, 0, 0, 0, false, false, false, false, 0, 0, 5);
 
     auto& Heavy = InitMove(C, 1, MoveId::Heavy, "Rising Fang", "K");
-    SetMove(Heavy, 9, 4, 15, 70, 20, 11, 210, 10, 125, 95, 80, 12);
+    SetMove(Heavy, 9, 4, 17, 70, 20, 11, 210, 10, 125, 95, 80, 12, 0, 0, 0, 0, 0, false, false, false, false, 0, 0, 8);
 
     auto& Aerial = InitMove(C, 2, MoveId::Aerial, "Crescent Dive", "J in air");
-    SetMove(Aerial, 4, 7, 9, 50, 17, 9, 160, 9, 115, -100, 180, 8, 0, 0, 0, 0, 0, true);
+    SetMove(Aerial, 5, 5, 12, 50, 17, 9, 160, 9, 115, -100, 180, 8, 0, 0, 0, 0, 0, true, false, false, false, 0, 0, 6);
 
     ConfigureGuard(C.Moves[3]);
 
     auto& Throw = InitMove(C, 4, MoveId::Throw, "Slip Catch", "U");
-    SetMove(Throw, 4, 2, 18, 60, 0, 0, 160, 7, 80, 80, 50, 0, 40, 0, 0, 0, 0, false, true, true);
+    SetMove(Throw, 4, 2, 22, 60, 0, 0, 160, 7, 80, 80, 50, 0, 40, 0, 0, 0, 0, false, true, true, false, 0, 0, 9);
 
     auto& Special = InitMove(C, 5, MoveId::Special, C.SpecialName, "L");
-    SetMove(Special, 8, 4, 18, 95, 24, 13, 280, 0, 150, 95, 75, 0, 0, 0, 0, 0, 50, false, false, false, false, 0, 14);
+    SetMove(Special, 9, 4, 24, 95, 24, 13, 280, 0, 150, 95, 75, 0, 0, 0, 0, 0, 50, false, false, false, false, 0, 14, 8);
     return C;
 }
 
@@ -176,21 +178,21 @@ CharacterDef MakeBrutus()
     C.Special = SpecialKind::Quake;
 
     auto& Light = InitMove(C, 0, MoveId::Light, "Iron Jab", "J");
-    SetMove(Light, 6, 4, 10, 38, 16, 10, 100, 8, 115, 105, 85, 12);
+    SetMove(Light, 6, 3, 14, 38, 16, 10, 100, 8, 115, 105, 85, 12, 0, 0, 0, 0, 0, false, false, false, false, 0, 0, 7);
 
     auto& Heavy = InitMove(C, 1, MoveId::Heavy, "Hammer Fist", "K");
-    SetMove(Heavy, 15, 6, 20, 110, 25, 15, 340, 15, 165, 105, 95, 12);
+    SetMove(Heavy, 15, 5, 24, 110, 25, 15, 340, 15, 165, 105, 95, 12, 0, 0, 0, 0, 0, false, false, false, false, 0, 0, 11);
 
     auto& Aerial = InitMove(C, 2, MoveId::Aerial, "Meteor Drop", "J in air");
-    SetMove(Aerial, 7, 8, 12, 72, 20, 11, 200, 12, 135, -100, 180, 8, 0, 0, 0, 0, 0, true);
+    SetMove(Aerial, 8, 6, 14, 72, 20, 11, 200, 12, 135, -100, 180, 8, 0, 0, 0, 0, 0, true, false, false, false, 0, 0, 8);
 
     ConfigureGuard(C.Moves[3]);
 
     auto& Throw = InitMove(C, 4, MoveId::Throw, "Ground Breaker", "U");
-    SetMove(Throw, 7, 2, 22, 90, 0, 0, 220, 10, 95, 90, 60, 0, 50, 0, 0, 0, 0, false, true, true);
+    SetMove(Throw, 7, 2, 26, 90, 0, 0, 220, 10, 95, 90, 60, 0, 50, 0, 0, 0, 0, false, true, true, false, 0, 0, 10);
 
     auto& Special = InitMove(C, 5, MoveId::Special, C.SpecialName, "L");
-    SetMove(Special, 14, 4, 25, 140, 28, 16, 380, 0, 200, 55, 110, 0, 0, 0, 18, 0, 50);
+    SetMove(Special, 15, 4, 30, 140, 28, 16, 380, 0, 200, 55, 110, 0, 0, 0, 18, 0, 50, false, false, false, false, 0, 0, 12);
     return C;
 }
 
@@ -275,6 +277,8 @@ void Simulation::StartMatch(
     MatchWinner = -1;
     Events.clear();
     TotalTicks = 0;
+    HitstopTicks = 0;
+    bLastHitBlocked = false;
     AiDecisionCooldown = 0;
     AiIntentTicks = 0;
     AiIntent = 0;
@@ -320,6 +324,8 @@ void Simulation::ResetRound()
     RoundOverTicksLeft = 0;
     LastHitY = 120;
     HitFlashTicks = 0;
+    HitstopTicks = 0;
+    bLastHitBlocked = false;
     AiIntentTicks = 0;
     AiDecisionCooldown = 0;
 }
@@ -387,6 +393,27 @@ void Simulation::Step(const Input& HumanInput)
 
     if (Phase == MatchPhase::MatchOver)
     {
+        ++TotalTicks;
+        return;
+    }
+
+    if (HitstopTicks > 0)
+    {
+        // KOF-style hitstop: freeze the simulation for a few frames on impact,
+        // but keep buffering the player's attack input so cancels still come out.
+        --HitstopTicks;
+        const int HumanIndex = 0;
+        Fighter& Human = Fighters[HumanIndex];
+        if (Human.State != ActorState::Hitstun && Human.State != ActorState::Blockstun &&
+            Human.State != ActorState::Knockdown && Human.State != ActorState::KO)
+        {
+            const MoveId Requested = ResolveInputMove(HumanIndex, HumanInput);
+            if (Requested != MoveId::None)
+            {
+                Human.BufferedMove = Requested;
+                Human.BufferTicks = std::max(Human.BufferTicks, 14);
+            }
+        }
         ++TotalTicks;
         return;
     }
@@ -512,10 +539,15 @@ void Simulation::UpdateFighterTimers(int Index)
     }
 }
 
-bool Simulation::CanCancelInto(MoveId From, MoveId To) const
+bool Simulation::CanCancelInto(int Index, MoveId From, MoveId To) const
 {
     if (From == MoveId::Light)
     {
+        if (To == MoveId::Light)
+        {
+            // KOF-style target combo: at most two jabs before cancelling to heavy/special.
+            return ComboCount[Index] < 2;
+        }
         return To == MoveId::Heavy || To == MoveId::Special || To == MoveId::Throw;
     }
     if (From == MoveId::Heavy || From == MoveId::Aerial)
@@ -556,7 +588,7 @@ bool Simulation::TryStartMove(int Index, MoveId Requested)
     if (F.State == ActorState::Attacking)
     {
         if (F.CancelWindow <= 0 || !F.MoveConnected ||
-            !CanCancelInto(F.CurrentMove, Requested))
+            !CanCancelInto(Index, F.CurrentMove, Requested))
         {
             return false;
         }
@@ -583,6 +615,30 @@ void Simulation::StartMove(int Index, MoveId Requested)
     F.Meter = ClampInt(F.Meter, 0, 100);
 }
 
+MoveId Simulation::ResolveInputMove(int Index, const Input& In) const
+{
+    const Fighter& F = Fighters[Index];
+    MoveId Requested = MoveId::None;
+    if (In.Throw) Requested = MoveId::Throw;
+    else if (In.Special) Requested = MoveId::Special;
+    else if (In.Heavy) Requested = MoveId::Heavy;
+    else if (In.Light) Requested = MoveId::Light;
+
+    if (Requested == MoveId::None)
+    {
+        return MoveId::None;
+    }
+    if (F.IsAirborne() && (Requested == MoveId::Light || Requested == MoveId::Heavy))
+    {
+        return MoveId::Aerial;
+    }
+    if (F.IsAirborne() && (Requested == MoveId::Throw || Requested == MoveId::Special))
+    {
+        return MoveId::None;
+    }
+    return Requested;
+}
+
 void Simulation::ProcessFighterInput(int Index, const Input& In)
 {
     Fighter& F = Fighters[Index];
@@ -594,25 +650,7 @@ void Simulation::ProcessFighterInput(int Index, const Input& In)
     }
 
     bool StartedAction = false;
-    MoveId Requested = MoveId::None;
-    if (In.Throw) Requested = MoveId::Throw;
-    else if (In.Special) Requested = MoveId::Special;
-    else if (In.Heavy) Requested = MoveId::Heavy;
-    else if (In.Light) Requested = MoveId::Light;
-
-    if (Requested != MoveId::None && F.IsAirborne() &&
-        (Requested == MoveId::Light || Requested == MoveId::Heavy))
-    {
-        Requested = MoveId::Aerial;
-    }
-    if (Requested == MoveId::Throw && F.IsAirborne())
-    {
-        Requested = MoveId::None;
-    }
-    if (Requested == MoveId::Special && F.IsAirborne())
-    {
-        Requested = MoveId::None;
-    }
+    const MoveId Requested = ResolveInputMove(Index, In);
 
     if (Requested != MoveId::None)
     {
@@ -718,6 +756,7 @@ void Simulation::SpawnProjectile(int OwnerIndex, const MoveData& Move)
     P.GuardDamage = Move.GuardDamage;
     P.MeterGain = Move.MeterGain;
     P.CancelWindow = 0;
+    P.Hitstop = Move.Hitstop;
     Events.push_back(Event{ EventType::ProjectileSpawn, OwnerIndex, -1, 0, P.X, P.Y, MoveId::Special });
 }
 
@@ -866,6 +905,7 @@ Simulation::PendingHit Simulation::BuildProjectileHit(int ProjectileIndex, int V
     Move.MeterGain = Projectile.MeterGain;
     Move.GuardDamage = Projectile.GuardDamage;
     Move.CancelWindow = 0;
+    Move.Hitstop = Projectile.Hitstop;
 
     Hit.Valid = true;
     Hit.Blocked = Victim.Guarding;
@@ -1014,6 +1054,11 @@ void Simulation::ApplyPendingHit(const PendingHit& Pending)
     LastHitX = HitX;
     LastHitY = HitY;
     HitFlashTicks = 7;
+    bLastHitBlocked = Pending.Blocked;
+    const int DesiredHitstop = Pending.Blocked
+        ? std::max(3, Move.Hitstop - 2)
+        : (Pending.FromProjectile ? std::max(4, Move.Hitstop) : Move.Hitstop);
+    HitstopTicks = std::max(HitstopTicks, DesiredHitstop);
     if (Pending.FromProjectile && Pending.ProjectileIndex >= 0)
     {
         Projectiles[Pending.ProjectileIndex].Active = false;
@@ -1103,7 +1148,7 @@ Input Simulation::BuildAiInput()
     Fighter& Me = Fighters[1];
     const Fighter& Opp = Fighters[0];
     const int DifficultyIndex = static_cast<int>(AiDifficulty);
-    static const int DecisionCooldown[3] = { 18, 10, 4 };
+    static const int DecisionCooldown[3] = { 24, 14, 7 };
     static const int BlockChance[3] = { 12, 48, 86 };
     static const int SpecialChance[3] = { 4, 16, 32 };
     static const int ThrowChance[3] = { 10, 24, 40 };
@@ -1171,9 +1216,9 @@ Input Simulation::BuildAiInput()
         return In;
     }
 
-    if (AiDifficulty == Difficulty::Rookie && RandomPercent() < 28)
+    if (AiDifficulty == Difficulty::Rookie && RandomPercent() < 32)
     {
-        AiDecisionCooldown = 16;
+        AiDecisionCooldown = 22;
         return In;
     }
 
@@ -1263,8 +1308,11 @@ void Simulation::DebugForceNeutral(int Index)
     F.MoveSpawned = false;
     F.ArmorUsed = false;
     F.Guarding = false;
+    F.BufferedMove = MoveId::None;
+    F.BufferTicks = 0;
     F.VY = 0;
     F.Y = 0;
+    HitstopTicks = 0;
 }
 
 void Simulation::DebugClearProjectiles()

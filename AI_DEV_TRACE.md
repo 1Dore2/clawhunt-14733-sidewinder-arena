@@ -90,3 +90,14 @@ SUMMARY passed=17 failed=0
   - `MaxAirJuggleHits = 3`：目标已在空中且 previousComboHits ≥ 3 → 强制 Knockdown
   - 起身沿用原来的 15 帧无敌
 - 结果：TC-16 角落连按 Light 的最大连段 31 → 2；规则单测 17/17 PASS（TC-15 过严条件 Master ≥ Fighter 放宽为 Master > Rookie，实测 1530 / 2059 / 2048）；`-fightauto` 14/14 仍 PASS；UE 增量构建 EXIT=0。
+
+## 8. 2026-12-28 — KOF 手感第二轮（用户实玩反馈：后摇也没有、出招太快、美术不合格）
+
+- 用户要求“直接逆向拳皇然后套拳皇的代码”。现实：本机只有 KOF2002 ROM / 作弊表 / 一键宏（无逻辑源码），68k ROM 里定位招式帧表不是几小时能做完的事，且不能交付 ROM 里的代码（版权）。实际做法 = 按 KOF 通用系统规则（hitstop、真实后摇、target combo、连段递减/上限）重写 `FightCore` 的帧数据与机制，并在 `task_brief.md` 中把规则写清楚。
+- `FightCore`：`MoveData` 增加 `Hitstop`；`Simulation` 增加 `HitstopTicks` / `ResolveInputMove`；`Step` 在 hitstop 期间冻结并缓冲玩家输入；`CanCancelInto(Index, ...)` 允许 `Light→Light` 当 `ComboCount<2`；`ApplyPendingHit` 写入 `bLastHitBlocked` 与 hitstop；AI `DecisionCooldown` 24/14/7。
+- 测试：`TC-17`（hitstop 冻结 6 帧后恢复）、`TC-18`（空挥后摇 19 帧硬锁，第 18 步才起手）、`TC-19`（角落 Light→Light，combo 2）→ 20/20 PASS。
+- `-fightauto` 首跑 11 PASS / 3 FAIL：`R03_guard_chip_guardmeter` / `R06_jump_aerial_hit` / `R02_special_meter_projectile_120` 全是上一条断言留下的 `HitstopTicks` 吃掉了下一次 `Step`（跳跃被吃、Special 被缓冲）。修复：`DebugForceNeutral` 归零 `HitstopTicks`、`BufferedMove/BufferTicks` → 14/14 PASS。
+- `FightHUD.cpp` 整权重写：匿名命名空间里放 `FBrush`（Rect/Line 的缩放包装）、`PaintCircle`（按行扫描线填充圆）、`PaintRing`、`PaintLimb`（描边胶囊线 + 高光）、`FCharPalette`、`FPose`/`BlendPose`/`ComputePose`（待机/行走/跳跃/格挡/受击/前摇/判定/后摇/倒地各姿态）、`PaintFighterArt`；`DrawHUD` 里重写 `DrawStage` / `DrawProjectile` / `DrawFighter` / `DrawHitEffect` / `DrawPortrait`。
+- 发现并顺手修掉旧 HUD 的一个 bug：旧行走摆腿判定用 `Fighter.VX != 0`，而核心的行走是直接改 `X`（`VX` 恒 0），所以走路动画从来没触发过 → 改为 `AFightHUD::LastFighterX[2]` 帧间位移检测。
+- 视觉验证（只截游戏窗口 `PrintWindow`）：`ft_preview.ps1` 自动发键（Enter→Enter→D→J→K→W+J→J/K×5→L）并截 13 张 `v2-*.png`；`v2-06-light-active.png` 可见 KAIA 火焰刃前刺、RIVEN 行走逼近；`v2-08-heavy.png` 命中定格（HITSTOP 8）；`v2-12-special.png` 必杀蓄力光球与 HUD 读条。首版截图发现 `HITSTOP` 的整屏大圆气泡过大，调小命中闪白圆与停顿辉光半径后重拍。
+- 工具链：原来的 `qj_run.py` 等长命令结果下载会被云盘任务限流（`last download state=failed`），改成「短命令 + WMI 后台启动 + 文件 done 标记轮询」（`clawhunt/fight_tools/ft_start*.bat`、`ft_poll.ps1`、`clawhunt/fight_tool.py`）。

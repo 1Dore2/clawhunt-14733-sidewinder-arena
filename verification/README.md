@@ -107,3 +107,17 @@ PASS R01_timeout_health_lead | phase=2 winner=0 wins0=1
 打包注意：本次 `BuildCookRun` 的归档阶段因「旧打包版还在运行、`FightArena-Windows.ucas` 被占用」重试了 10 次并最终成功（`uat_package.log` 里可见 SafeCopyFile 重试，最终 `BUILD SUCCESSFUL` / ExitCode=0）；
 但 `packaged\Windows\...\FightArena-Win64-Shipping.exe` 仍是旧文件（02:58，`55df2018…`），已用 `robocopy staged packaged /E /IS` 把 `Saved\StagedBuilds\Windows`（新，03:48，`0a56ea55…f323`）覆盖到打包目录并核对 SHA256。
 教训：打包前先确认 `FightArena.exe` / `FightArena-Win64-Shipping.exe` / `UnrealEditor.exe` 都没在跑。
+
+## 追加证据（2026-12-28 04:30–05:30，v1.3.0 KOF 手感 + 美术重绘）
+
+| 文件 | 说明 |
+|---|---|
+| `verifier/RunTests.actual.log`（同 `verification/RunTests.actual.log`） | 规则单测 **20/20 PASS**：新增 `TC-17`（hitstop：hitFrame=5 hitstop=6 frozenSteps=6，随后双方回 Neutral）、`TC-18`（KAIA Light 总帧 19，空挥期间按 Heavy 第 18 步才起手）、`TC-19`（角落 Light→Light 两段，combo=2）；`TC-15` Rookie=1035 / Fighter=2055 / Master=2048；`SUMMARY passed=20 failed=0` |
+| `run_auto.log` | `-fightauto` **14/14 PASS**（`DebugForceNeutral` 补清 `HitstopTicks` 与输入缓冲后：`R06_jump_aerial_hit airborne=1 hit=1 move=3 value=58`、`R02_special_meter_projectile_120 meterAfter=0 spawn=1 hit=1 damage=120`、`R03_guard_chip_guardmeter block=1 chip=7` 恢复通过） |
+| `ubt_reference_editor_v13_incremental.log` | v1.3 最后一次增量 UBT 构建（`FightCore.cpp`）：`Building 4 action(s)`，`Total execution time: 2.91 seconds`，EXIT=0。本轮首次改 FightHUD 的增量构建为 `Building 8 action(s)` / 12.44 s（输出摘录见 `AI_DEV_TRACE.md` §8，日志被后续增量构建覆盖）；旧 clean build 日志仍保留在 `ubt_reference_editor.out/.log` |
+| `uat_package.log` / `uat_package.exit` | Shipping 重新打包（02:21 起）：BuildCookRun 41.76 s，`BUILD SUCCESSFUL`，`EXIT=0`；Shipping exe **114,776,064 B**，SHA256 `43a1d84616ee93500ca6ec2945aaf17f643f8a050bafa71326dcf0eed57aa2bd`（`reference_project/Binaries/Win64`、`Saved/StagedBuilds/Windows`、`packaged/Windows` 三处一致） |
+| `screenshots/v2-*.png`（13 张，编辑器 `-game`） | `ft_preview.ps1` 自动发键（Enter→Enter→D→J→K→W+J→J/K×5→L）拍的 1280×720 画面：`v2-01-title`、`v2-02-select`、`v2-03-idle`、`v2-04-walk`、`v2-05-light-startup`、`v2-06-light-active`、`v2-07-light-recovery`、`v2-08-heavy`、`v2-09-heavy-recovery`、`v2-10-aerial`、`v2-11-meter`、`v2-12-special`、`v2-13-special2` |
+| `screenshots/v13-*.png`（13 张，打包版 `FightArena-Win64-Shipping.exe`） | 同一脚本对新 Shipping 包重拍：`v13-06-light-active.png` 火焰刃前刺、`v13-08-heavy.png` 命中定格（HUD `HITSTOP 8`）、`v13-12-special.png` 必杀蓄力光球、`v13-07-light-recovery.png` 收招 |
+| `preview-run.log` | 两次预览脚本的逐条发键 / 截图记录（`shot v13-* ok=True 1296x759`） |
+
+实测 2026-12-28 05:27（北京时间）：新 Shipping 包在云 Windows 启动 `FightArena.exe -windowed -ResX=1280 -ResY=720`，进程 `FightArena-Win64-Shipping`（PID 5228）窗口正常，13 张截图 `ok=True`。

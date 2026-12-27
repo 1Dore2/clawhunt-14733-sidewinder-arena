@@ -219,7 +219,10 @@ void AFightGameMode::UpdateFight(float DeltaSeconds, AFightPlayerController* Con
             break;
         }
     }
-    UpdateShake(DeltaSeconds);
+    if (Simulation.GetHitstopTicks() == 0)
+    {
+        UpdateShake(DeltaSeconds);
+    }
 }
 
 void AFightGameMode::UpdateShake(float DeltaSeconds)

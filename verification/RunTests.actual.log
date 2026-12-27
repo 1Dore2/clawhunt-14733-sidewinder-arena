@@ -1,6 +1,6 @@
 FightCoreTests.cpp
 FightCore.cpp
-姝ｅ湪鐢熸垚浠ｇ爜...
+正在生成代码...
 [PASS] TC-01 3 characters x 6 defined moves, valid frame data and 50-meter specials
 [PASS] TC-02 Light attack connects, reports Hit, and subtracts exact damage
 [PASS] TC-03 Heavy attack has longer startup and higher damage than light
@@ -17,7 +17,12 @@ FightCore.cpp
 [PASS] TC-13B Five equal-health timeouts resolve as a drawn match
 [PASS] TC-14 Fixed-step simulation is deterministic for identical seed and inputs
 [PASS] TC-15 Master AI deals more damage than Rookie over the same scripted window
-[INFO] TC-15 AI damage Rookie=1530 Fighter=2059 Master=2048
+[INFO] TC-15 AI damage Rookie=1035 Fighter=2055 Master=2048
 [INFO] TC-16 maxComboCornerLightMashP1=2 maxComboCornerLightMashAI=0
 [PASS] TC-16 Corner Light mashing (P1 and AI) cannot loop forever (max combo <= 8)
-SUMMARY passed=17 failed=0
+[PASS] TC-17 Hit connects, hitstop freezes sim for N frames, then both fighters recover
+[INFO] TC-17 hitFrame=5 hitstop=6 frozenSteps=6
+[PASS] TC-18 Whiffed Light locks attacker for its full startup/active/recovery before Heavy can start
+[INFO] TC-18 lightTotal=19 heavyStartStep=18
+[PASS] TC-19 Light cancels into a second Light once (target combo, combo 2)
+SUMMARY passed=20 failed=0

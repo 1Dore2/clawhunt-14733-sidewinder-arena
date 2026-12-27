@@ -1,0 +1,16 @@
+Using bundled DotNet SDK version: 6.0.302
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" FightArenaEditor Win64 Development -Project="C:\work\fight3\14733\reference_project\FightArena.uproject" -WaitMutex -FromMsBuild
+Log file: C:\Users\Administrator\AppData\Local\UnrealBuildTool\Log.txt
+Building FightArenaEditor...
+Using Visual Studio 2022 14.44.35230 toolchain (C:\BuildTools\VC\Tools\MSVC\14.44.35207) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+Determining max actions to execute in parallel (16 physical cores, 16 logical cores)
+  Executing up to 16 processes, one per physical core
+------ Building 4 action(s) started ------
+[1/4] Compile [x64] FightCore.cpp
+[2/4] Link [x64] UnrealEditor-FightArena.lib
+  正在创建库 C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.lib 和对象 C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.exp
+[3/4] Link [x64] UnrealEditor-FightArena.dll
+  正在创建库 C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.sup.lib 和对象 C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.sup.exp
+[4/4] WriteMetadata FightArenaEditor.target
+Total time in Parallel executor: 2.00 seconds
+Total execution time: 2.91 seconds

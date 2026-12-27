@@ -591,6 +591,94 @@ int main()
         std::printf("[INFO] TC-16 maxComboCornerLightMashP1=%d maxComboCornerLightMashAI=%d\n", MaxComboByAttacker[0], MaxComboByAttacker[1]);
         Check(MaxComboByAttacker[0] <= 8 && MaxComboByAttacker[1] <= 8, "TC-16", "Corner Light mashing (P1 and AI) cannot loop forever (max combo <= 8)");
     }
+
+    // TC-17: hitstop freezes the world for the impact frames, then the simulation resumes.
+    {
+        Simulation Sim;
+        Sim.StartMatch(CharacterId::Kaia, CharacterId::Riven, Difficulty::Rookie, 23);
+        AdvanceToFighting(Sim);
+        Sim.DebugSetPosition(0, 500);
+        Sim.DebugSetPosition(1, 590);
+        const int HitFrame = StepUntilHit(Sim, 0, 30, PressLight(), Empty());
+        const int HitstopAfterHit = Sim.GetHitstopTicks();
+        const int HealthAfterHit = Sim.GetFighter(1).Health;
+        const int MoveFrameAfterHit = Sim.GetFighter(0).MoveFrame;
+        int FrozenSteps = 0;
+        while (Sim.GetHitstopTicks() > 0 && FrozenSteps < 30)
+        {
+            Sim.Step(Empty());
+            ++FrozenSteps;
+        }
+        const bool bFrozen = FrozenSteps > 0 &&
+            Sim.GetFighter(1).Health == HealthAfterHit &&
+            Sim.GetFighter(1).State == ActorState::Hitstun &&
+            Sim.GetFighter(0).MoveFrame == MoveFrameAfterHit;
+        for (int Frame = 0; Frame < 120; ++Frame)
+        {
+            Sim.Step(Empty());
+        }
+        const bool bResumed = Sim.GetFighter(1).State == ActorState::Neutral &&
+            Sim.GetFighter(0).State == ActorState::Neutral;
+        Check(HitFrame > 0 && HitstopAfterHit >= 4 && bFrozen && bResumed, "TC-17",
+            "Hit connects, hitstop freezes sim for N frames, then both fighters recover");
+        std::printf("[INFO] TC-17 hitFrame=%d hitstop=%d frozenSteps=%d\n", HitFrame, HitstopAfterHit, FrozenSteps);
+    }
+
+    // TC-18: recovery (后摇) is a real lock: after a whiffed Light the attacker cannot cancel early.
+    {
+        Simulation Sim;
+        Sim.StartMatch(CharacterId::Kaia, CharacterId::Riven, Difficulty::Rookie, 24);
+        AdvanceToFighting(Sim);
+        Sim.DebugSetPosition(0, 300);
+        Sim.DebugSetPosition(1, 900);
+        const MoveData& LightMove = Sim.GetCharacterFor(0).GetMove(MoveId::Light);
+        Sim.Step(PressLight());
+        const bool bLightStarted = Sim.GetFighter(0).State == ActorState::Attacking &&
+            Sim.GetFighter(0).CurrentMove == MoveId::Light;
+        int HeavyStartStep = -1;
+        for (int Step = 0; Step < 60; ++Step)
+        {
+            Sim.Step(PressHeavy());
+            const Fighter& F = Sim.GetFighter(0);
+            if (F.State == ActorState::Attacking && F.CurrentMove == MoveId::Heavy)
+            {
+                HeavyStartStep = Step;
+                break;
+            }
+        }
+        Check(bLightStarted && HeavyStartStep >= LightMove.TotalFrames() - 2, "TC-18",
+            "Whiffed Light locks attacker for its full startup/active/recovery before Heavy can start");
+        std::printf("[INFO] TC-18 lightTotal=%d heavyStartStep=%d\n", LightMove.TotalFrames(), HeavyStartStep);
+    }
+
+    // TC-19: KOF-style target combo Light -> Light works once, then Light -> Heavy / Special.
+    {
+        Simulation Sim;
+        Sim.StartMatch(CharacterId::Kaia, CharacterId::Riven, Difficulty::Rookie, 25);
+        AdvanceToFighting(Sim);
+        // Corner: knockback is clamped so the second jab still reaches.
+        Sim.DebugSetPosition(0, 1050);
+        Sim.DebugSetPosition(1, 1140);
+        const int FirstHit = StepUntilHit(Sim, 0, 30, PressLight(), Empty());
+        Sim.Step(PressLight());
+        bool bSecondLightHit = false;
+        for (int Frame = 0; Frame < 40 && !bSecondLightHit; ++Frame)
+        {
+            if (Frame > 0)
+            {
+                Sim.Step(Empty());
+            }
+            for (const Event& E : Sim.GetEvents())
+            {
+                if (E.Type == EventType::Hit && E.Attacker == 0 && E.Move == MoveId::Light)
+                {
+                    bSecondLightHit = true;
+                }
+            }
+        }
+        Check(FirstHit > 0 && bSecondLightHit && Sim.GetComboCount(0) == 2, "TC-19",
+            "Light cancels into a second Light once (target combo, combo 2)");
+    }
     std::printf("SUMMARY passed=%d failed=%d\n", Passed, Failed);
     return Failed == 0 ? 0 : 1;
 }

@@ -17,6 +17,694 @@ FLinearColor A(const FLinearColor& Color, float Alpha)
 {
     return FLinearColor(Color.R, Color.G, Color.B, Alpha);
 }
+
+float Hash01(int32 N)
+{
+    uint32 X = static_cast<uint32>(N) * 2654435761u + 0x9E3779B9u;
+    X ^= X >> 15;
+    X *= 2246822519u;
+    X ^= X >> 13;
+    X *= 3266489917u;
+    X ^= X >> 16;
+    return static_cast<float>(X & 0xFFFFFFu) / static_cast<float>(0xFFFFFFu);
+}
+
+struct FPose
+{
+    float Torso = 9.0f;
+    float Crouch = 6.0f;
+    float FrontArmA = 58.0f;
+    float FrontArmB = 70.0f;
+    float BackArmA = 26.0f;
+    float BackArmB = 88.0f;
+    float FrontLegA = 20.0f;
+    float FrontLegB = -15.0f;
+    float BackLegA = -22.0f;
+    float BackLegB = 17.0f;
+    float Reach = 0.0f;
+};
+
+FPose BlendPose(const FPose& X, const FPose& Y, float T)
+{
+    FPose R;
+    R.Torso = FMath::Lerp(X.Torso, Y.Torso, T);
+    R.Crouch = FMath::Lerp(X.Crouch, Y.Crouch, T);
+    R.FrontArmA = FMath::Lerp(X.FrontArmA, Y.FrontArmA, T);
+    R.FrontArmB = FMath::Lerp(X.FrontArmB, Y.FrontArmB, T);
+    R.BackArmA = FMath::Lerp(X.BackArmA, Y.BackArmA, T);
+    R.BackArmB = FMath::Lerp(X.BackArmB, Y.BackArmB, T);
+    R.FrontLegA = FMath::Lerp(X.FrontLegA, Y.FrontLegA, T);
+    R.FrontLegB = FMath::Lerp(X.FrontLegB, Y.FrontLegB, T);
+    R.BackLegA = FMath::Lerp(X.BackLegA, Y.BackLegA, T);
+    R.BackLegB = FMath::Lerp(X.BackLegB, Y.BackLegB, T);
+    R.Reach = FMath::Lerp(X.Reach, Y.Reach, T);
+    return R;
+}
+
+struct FBrush
+{
+    AHUD* Hud = nullptr;
+    float Scale = 1.0f;
+    float OX = 0.0f;
+    float OY = 0.0f;
+
+    void Rect(float X, float Y, float W, float H, const FLinearColor& Color) const
+    {
+        if (W > 0.0f && H > 0.0f && Hud)
+        {
+            Hud->DrawRect(Color, OX + X * Scale, OY + Y * Scale, W * Scale, H * Scale);
+        }
+    }
+
+    void Line(float X1, float Y1, float X2, float Y2, const FLinearColor& Color, float Thickness) const
+    {
+        if (Hud)
+        {
+            Hud->DrawLine(OX + X1 * Scale, OY + Y1 * Scale, OX + X2 * Scale, OY + Y2 * Scale, Color, FMath::Max(1.0f, Thickness * Scale));
+        }
+    }
+};
+
+void PaintCircle(const FBrush& B, float CX, float CY, float R, const FLinearColor& Color)
+{
+    if (R <= 0.6f)
+    {
+        return;
+    }
+    const int32 Rows = FMath::Clamp(FMath::CeilToInt(R * 1.4f), 5, 44);
+    const float StepH = (R * 2.0f) / static_cast<float>(Rows);
+    for (int32 Row = 0; Row < Rows; ++Row)
+    {
+        const float T = ((static_cast<float>(Row) + 0.5f) / static_cast<float>(Rows)) * 2.0f - 1.0f;
+        const float Half = FMath::Sqrt(FMath::Max(0.0f, 1.0f - T * T)) * R;
+        B.Rect(CX - Half, CY - R + Row * StepH, Half * 2.0f, StepH + 0.4f, Color);
+    }
+}
+
+void PaintRing(const FBrush& B, float CX, float CY, float R, const FLinearColor& Color, float Thickness, int32 Segments = 26)
+{
+    float PX = CX + R;
+    float PY = CY;
+    for (int32 I = 1; I <= Segments; ++I)
+    {
+        const float Ang = 6.2831853f * static_cast<float>(I) / static_cast<float>(Segments);
+        const float NX = CX + FMath::Cos(Ang) * R;
+        const float NY = CY + FMath::Sin(Ang) * R;
+        B.Line(PX, PY, NX, NY, Color, Thickness);
+        PX = NX;
+        PY = NY;
+    }
+}
+
+void PaintLimb(const FBrush& B, float X1, float Y1, float X2, float Y2, float Thickness, const FLinearColor& Color, const FLinearColor& Outline)
+{
+    B.Line(X1, Y1, X2, Y2, Outline, Thickness + 4.5f);
+    B.Line(X1, Y1, X2, Y2, Color, Thickness);
+    const float DX = X2 - X1;
+    const float DY = Y2 - Y1;
+    const float Len = FMath::Max(1.0f, FMath::Sqrt(DX * DX + DY * DY));
+    const float NX = -DY / Len;
+    const float NY = DX / Len;
+    const float Off = Thickness * 0.20f;
+    B.Line(X1 + NX * Off, Y1 + NY * Off, X2 + NX * Off, Y2 + NY * Off, FLinearColor(1.0f, 1.0f, 1.0f, 0.14f), FMath::Max(1.4f, Thickness * 0.30f));
+}
+
+struct FCharPalette
+{
+    FLinearColor Outline;
+    FLinearColor Suit;
+    FLinearColor SuitDark;
+    FLinearColor Skin;
+    FLinearColor Hair;
+    FLinearColor Weapon;
+    FLinearColor WeaponGlow;
+};
+
+FCharPalette PaletteFor(FightCore::CharacterId Id)
+{
+    FCharPalette P;
+    P.Outline = FLinearColor(0.015f, 0.018f, 0.045f, 1.0f);
+    switch (Id)
+    {
+    case FightCore::CharacterId::Kaia:
+        P.Suit = FLinearColor(0.050f, 0.115f, 0.230f, 1.0f);
+        P.SuitDark = FLinearColor(0.028f, 0.065f, 0.140f, 1.0f);
+        P.Skin = FLinearColor(0.980f, 0.820f, 0.700f, 1.0f);
+        P.Hair = FLinearColor(0.800f, 0.940f, 1.000f, 1.0f);
+        P.Weapon = FLinearColor(1.000f, 0.660f, 0.220f, 1.0f);
+        P.WeaponGlow = FLinearColor(1.000f, 0.420f, 0.100f, 1.0f);
+        break;
+    case FightCore::CharacterId::Riven:
+        P.Suit = FLinearColor(0.170f, 0.050f, 0.150f, 1.0f);
+        P.SuitDark = FLinearColor(0.100f, 0.030f, 0.090f, 1.0f);
+        P.Skin = FLinearColor(0.940f, 0.780f, 0.640f, 1.0f);
+        P.Hair = FLinearColor(0.200f, 0.060f, 0.180f, 1.0f);
+        P.Weapon = FLinearColor(1.000f, 0.300f, 0.620f, 1.0f);
+        P.WeaponGlow = FLinearColor(1.000f, 0.100f, 0.450f, 1.0f);
+        break;
+    case FightCore::CharacterId::Brutus:
+        P.Suit = FLinearColor(0.170f, 0.110f, 0.050f, 1.0f);
+        P.SuitDark = FLinearColor(0.105f, 0.068f, 0.030f, 1.0f);
+        P.Skin = FLinearColor(0.660f, 0.460f, 0.320f, 1.0f);
+        P.Hair = FLinearColor(0.100f, 0.060f, 0.040f, 1.0f);
+        P.Weapon = FLinearColor(1.000f, 0.620f, 0.180f, 1.0f);
+        P.WeaponGlow = FLinearColor(1.000f, 0.400f, 0.080f, 1.0f);
+        break;
+    default:
+        P.Suit = FLinearColor(0.10f, 0.12f, 0.20f, 1.0f);
+        P.SuitDark = FLinearColor(0.06f, 0.07f, 0.12f, 1.0f);
+        P.Skin = FLinearColor(0.90f, 0.80f, 0.70f, 1.0f);
+        P.Hair = FLinearColor(0.30f, 0.30f, 0.40f, 1.0f);
+        P.Weapon = FLinearColor(1.0f, 0.70f, 0.30f, 1.0f);
+        P.WeaponGlow = FLinearColor(1.0f, 0.50f, 0.20f, 1.0f);
+        break;
+    }
+    return P;
+}
+
+FPose ComputePose(const FightCore::Fighter& F, const FightCore::CharacterDef& Def, bool bWalking, float TimeSec, int32 Index)
+{
+    using namespace FightCore;
+    const float Breath = FMath::Sin(TimeSec * 2.4f + static_cast<float>(Index) * 1.9f);
+
+    FPose N;
+    N.Crouch = 6.0f - Breath * 1.4f;
+    N.Torso = 9.0f + Breath * 1.5f;
+    N.FrontArmA = 58.0f + Breath * 2.5f;
+    N.FrontArmB = 70.0f;
+    N.BackArmA = 26.0f;
+    N.BackArmB = 88.0f + Breath * 2.0f;
+    N.FrontLegA = 20.0f;
+    N.FrontLegB = -15.0f;
+    N.BackLegA = -22.0f;
+    N.BackLegB = 17.0f;
+
+    if (F.Guarding || F.State == ActorState::Blockstun)
+    {
+        FPose B;
+        B.Torso = 2.0f;
+        B.Crouch = 12.0f;
+        B.FrontArmA = 76.0f;
+        B.FrontArmB = 104.0f;
+        B.BackArmA = 62.0f;
+        B.BackArmB = 96.0f;
+        B.FrontLegA = 26.0f;
+        B.FrontLegB = -24.0f;
+        B.BackLegA = -26.0f;
+        B.BackLegB = 26.0f;
+        if (F.State == ActorState::Blockstun)
+        {
+            B.Torso = -6.0f;
+            B.Crouch = 14.0f;
+        }
+        return B;
+    }
+
+    if (F.State == ActorState::Hitstun)
+    {
+        const float Flail = FMath::Sin(TimeSec * 26.0f + static_cast<float>(Index));
+        FPose H;
+        H.Torso = -20.0f - 6.0f * Flail;
+        H.Crouch = 4.0f;
+        H.FrontArmA = 100.0f + 14.0f * Flail;
+        H.FrontArmB = 30.0f;
+        H.BackArmA = -40.0f;
+        H.BackArmB = 10.0f + 20.0f * Flail;
+        H.FrontLegA = 34.0f;
+        H.FrontLegB = -24.0f;
+        H.BackLegA = -34.0f;
+        H.BackLegB = 34.0f;
+        return H;
+    }
+
+    if (F.State == ActorState::Neutral)
+    {
+        if (F.IsAirborne())
+        {
+            FPose A2;
+            A2.Torso = 6.0f;
+            A2.FrontLegA = 64.0f;
+            A2.FrontLegB = -92.0f;
+            A2.BackLegA = -16.0f;
+            A2.BackLegB = 58.0f;
+            A2.FrontArmA = 96.0f;
+            A2.FrontArmB = 24.0f;
+            A2.BackArmA = -32.0f;
+            A2.BackArmB = 26.0f;
+            return A2;
+        }
+        if (bWalking)
+        {
+            const float Cycle = FMath::Sin(TimeSec * 13.0f);
+            FPose Wk = N;
+            Wk.FrontLegA = 20.0f + Cycle * 30.0f;
+            Wk.FrontLegB = -14.0f - FMath::Max(0.0f, Cycle) * 30.0f;
+            Wk.BackLegA = -22.0f - Cycle * 30.0f;
+            Wk.BackLegB = 16.0f + FMath::Max(0.0f, -Cycle) * 30.0f;
+            Wk.FrontArmA = 54.0f - Cycle * 14.0f;
+            Wk.FrontArmB = 72.0f + Cycle * 10.0f;
+            Wk.BackArmA = 26.0f + Cycle * 18.0f;
+            Wk.BackArmB = 86.0f - Cycle * 12.0f;
+            Wk.Crouch = 5.0f + FMath::Abs(Cycle) * 3.0f;
+            return Wk;
+        }
+        return N;
+    }
+
+    if (F.State == ActorState::Attacking)
+    {
+        const MoveData& Move = Def.GetMove(F.CurrentMove);
+        const int32 Frame = F.MoveFrame;
+        const int32 ActiveEnd = Move.Startup + Move.Active;
+
+        FPose Wind = N;
+        FPose Strike = N;
+        switch (F.CurrentMove)
+        {
+        case MoveId::Light:
+            Wind.Torso = 4.0f;
+            Wind.Crouch = 8.0f;
+            Wind.FrontArmA = 40.0f;
+            Wind.FrontArmB = 128.0f;
+            Wind.BackArmA = 20.0f;
+            Wind.BackArmB = 80.0f;
+            Strike.Torso = 14.0f;
+            Strike.Crouch = 9.0f;
+            Strike.FrontArmA = 84.0f;
+            Strike.FrontArmB = 4.0f;
+            Strike.BackArmA = 18.0f;
+            Strike.BackArmB = 96.0f;
+            Strike.FrontLegA = 26.0f;
+            Strike.FrontLegB = -12.0f;
+            Strike.BackLegA = -30.0f;
+            Strike.BackLegB = 20.0f;
+            Strike.Reach = 1.0f;
+            break;
+        case MoveId::Heavy:
+            Wind.Torso = -8.0f;
+            Wind.Crouch = 10.0f;
+            Wind.FrontLegA = 30.0f;
+            Wind.FrontLegB = -30.0f;
+            Wind.BackLegA = -44.0f;
+            Wind.BackLegB = 88.0f;
+            Wind.FrontArmA = 30.0f;
+            Wind.FrontArmB = 70.0f;
+            Wind.BackArmA = -10.0f;
+            Wind.BackArmB = 60.0f;
+            Strike.Torso = -18.0f;
+            Strike.Crouch = 6.0f;
+            Strike.FrontLegA = 26.0f;
+            Strike.FrontLegB = -10.0f;
+            Strike.BackLegA = 82.0f;
+            Strike.BackLegB = -6.0f;
+            Strike.FrontArmA = 20.0f;
+            Strike.FrontArmB = 102.0f;
+            Strike.BackArmA = -48.0f;
+            Strike.BackArmB = 20.0f;
+            Strike.Reach = 1.0f;
+            break;
+        case MoveId::Aerial:
+            Wind.Torso = 6.0f;
+            Wind.FrontLegA = 76.0f;
+            Wind.FrontLegB = -96.0f;
+            Wind.BackLegA = -18.0f;
+            Wind.BackLegB = 60.0f;
+            Wind.FrontArmA = 96.0f;
+            Wind.FrontArmB = 20.0f;
+            Strike.Torso = 24.0f;
+            Strike.FrontLegA = 54.0f;
+            Strike.FrontLegB = 6.0f;
+            Strike.BackLegA = -24.0f;
+            Strike.BackLegB = 56.0f;
+            Strike.FrontArmA = 74.0f;
+            Strike.FrontArmB = 54.0f;
+            Strike.BackArmA = -20.0f;
+            Strike.BackArmB = 40.0f;
+            Strike.Reach = 1.0f;
+            break;
+        case MoveId::Throw:
+            Wind.Torso = 8.0f;
+            Wind.FrontArmA = 68.0f;
+            Wind.FrontArmB = 96.0f;
+            Wind.BackArmA = 60.0f;
+            Wind.BackArmB = 100.0f;
+            Strike.Torso = 20.0f;
+            Strike.Crouch = 8.0f;
+            Strike.FrontArmA = 92.0f;
+            Strike.FrontArmB = 12.0f;
+            Strike.BackArmA = 86.0f;
+            Strike.BackArmB = 16.0f;
+            Strike.FrontLegA = 30.0f;
+            Strike.FrontLegB = -18.0f;
+            Strike.BackLegA = -30.0f;
+            Strike.BackLegB = 26.0f;
+            Strike.Reach = 0.6f;
+            break;
+        case MoveId::Special:
+            Wind.Torso = -4.0f;
+            Wind.Crouch = 12.0f;
+            Wind.FrontArmA = 26.0f;
+            Wind.FrontArmB = 122.0f;
+            Wind.BackArmA = 18.0f;
+            Wind.BackArmB = 128.0f;
+            Wind.FrontLegA = 28.0f;
+            Wind.FrontLegB = -26.0f;
+            Wind.BackLegA = -30.0f;
+            Wind.BackLegB = 30.0f;
+            Strike.Torso = 16.0f;
+            Strike.Crouch = 10.0f;
+            Strike.FrontArmA = 86.0f;
+            Strike.FrontArmB = 2.0f;
+            Strike.BackArmA = 78.0f;
+            Strike.BackArmB = 6.0f;
+            Strike.FrontLegA = 32.0f;
+            Strike.FrontLegB = -14.0f;
+            Strike.BackLegA = -34.0f;
+            Strike.BackLegB = 24.0f;
+            Strike.Reach = 1.0f;
+            break;
+        default:
+            break;
+        }
+
+        if (Frame < Move.Startup)
+        {
+            const float T = Move.Startup > 0
+                ? FMath::Clamp(static_cast<float>(Frame) / static_cast<float>(Move.Startup), 0.0f, 1.0f)
+                : 1.0f;
+            const float E = FMath::InterpEaseOut(0.0f, 1.0f, T, 2.0f);
+            return BlendPose(N, Wind, E);
+        }
+        if (Frame < ActiveEnd)
+        {
+            const float T = Move.Active > 0
+                ? FMath::Clamp(static_cast<float>(Frame - Move.Startup) / static_cast<float>(Move.Active), 0.0f, 1.0f)
+                : 1.0f;
+            const float E = FMath::InterpEaseOut(0.0f, 1.0f, T, 3.0f);
+            return BlendPose(Wind, Strike, E);
+        }
+        const float T = Move.Recovery > 0
+            ? FMath::Clamp(static_cast<float>(Frame - ActiveEnd) / static_cast<float>(Move.Recovery), 0.0f, 1.0f)
+            : 1.0f;
+        const float Settle = T < 0.18f ? (T / 0.18f) * 0.06f : 0.06f + (T - 0.18f) / 0.82f * 0.94f;
+        const float E = FMath::InterpEaseInOut(0.0f, 1.0f, FMath::Clamp(Settle, 0.0f, 1.0f), 2.0f);
+        FPose R = BlendPose(Strike, N, E);
+        R.Reach = 1.0f - E;
+        R.Crouch += (1.0f - E) * 4.0f;
+        return R;
+    }
+
+    return N;
+}
+
+void PaintFighterArt(const FBrush& B, const FightCore::Fighter& F, const FightCore::CharacterDef& Def,
+    float CenterX, float FeetY, float Dir, const FLinearColor& Main, const FLinearColor& Accent,
+    bool bWalking, float TimeSec, int32 Index, float FloorY)
+{
+    using namespace FightCore;
+    const float H = static_cast<float>(Def.BodyHeight) * 0.8f;
+    const float W = static_cast<float>(Def.BodyWidth) * 0.8f;
+    const FCharPalette Pal = PaletteFor(F.Character);
+
+    const float Height01 = FMath::Clamp(static_cast<float>(F.Y) / 600.0f, 0.0f, 1.0f);
+    const float ShadowW = W * (1.08f - 0.55f * Height01);
+    const float ShadowA = 0.42f - 0.24f * Height01;
+    B.Rect(CenterX - ShadowW * 0.5f, FloorY - 4.0f, ShadowW, 9.0f, FLinearColor(0.0f, 0.0f, 0.0f, ShadowA));
+    B.Rect(CenterX - ShadowW * 0.34f, FloorY - 7.0f, ShadowW * 0.68f, 13.0f, FLinearColor(0.0f, 0.0f, 0.0f, ShadowA * 0.7f));
+
+    if (F.Meter >= 50 && F.State != ActorState::KO)
+    {
+        const float Pulse = 0.5f + 0.5f * FMath::Sin(TimeSec * 5.0f + static_cast<float>(Index) * 1.3f);
+        B.Rect(CenterX - W * 0.62f, FloorY - 3.0f, W * 1.24f, 5.0f, A(Main, 0.20f + 0.20f * Pulse));
+        B.Rect(CenterX - W * 0.40f, FloorY - 5.0f, W * 0.80f, 7.0f, A(Accent, 0.16f + 0.14f * Pulse));
+    }
+
+    if (F.State == ActorState::KO || F.State == ActorState::Knockdown)
+    {
+        const float LieY = FeetY - 0.16f * H;
+        PaintLimb(B, CenterX - Dir * 0.30f * H, LieY, CenterX - Dir * 0.50f * H, LieY - 0.06f * H, 0.075f * H, Pal.SuitDark, Pal.Outline);
+        PaintLimb(B, CenterX - Dir * 0.30f * H, LieY + 6.0f, CenterX - Dir * 0.46f * H, LieY + 0.03f * H, 0.070f * H, Pal.Suit, Pal.Outline);
+        PaintLimb(B, CenterX - Dir * 0.26f * H, LieY, CenterX + Dir * 0.14f * H, LieY - 0.02f * H, 0.20f * H, Pal.Suit, Pal.Outline);
+        PaintLimb(B, CenterX + Dir * 0.10f * H, LieY - 0.04f * H, CenterX + Dir * 0.29f * H, LieY - 0.12f * H, 0.060f * H, Pal.Suit, Pal.Outline);
+        const float HeadCX = CenterX + Dir * 0.235f * H;
+        const float HeadCY = LieY - 0.035f * H;
+        const float HeadR = 0.088f * H;
+        PaintCircle(B, HeadCX, HeadCY, HeadR + 3.0f, Pal.Outline);
+        PaintCircle(B, HeadCX, HeadCY, HeadR, Pal.Skin);
+        PaintCircle(B, HeadCX - Dir * HeadR * 0.35f, HeadCY - HeadR * 0.35f, HeadR * 0.85f, Pal.Hair);
+        if (F.State == ActorState::KO)
+        {
+            for (int32 S = 0; S < 3; ++S)
+            {
+                const float Ang = TimeSec * 4.0f + static_cast<float>(S) * 2.094f;
+                const float SX = HeadCX + FMath::Cos(Ang) * HeadR * 2.0f;
+                const float SY = HeadCY - HeadR * 2.4f + FMath::Sin(Ang) * HeadR * 0.6f;
+                PaintCircle(B, SX, SY, 5.0f, FLinearColor(1.0f, 0.86f, 0.35f, 0.9f));
+            }
+        }
+        return;
+    }
+
+    const FPose Pose = ComputePose(F, Def, bWalking, TimeSec, Index);
+    const float Crouch = Pose.Crouch;
+    const float HipY = FeetY - 0.50f * H + Crouch;
+    const float HipX = CenterX;
+    const float LeanPx = (Pose.Torso / 45.0f) * 0.115f * H;
+    const float ShoulderX = CenterX + Dir * LeanPx;
+    const float ShoulderY = FeetY - 0.805f * H + Crouch;
+    const float HeadR = 0.088f * H;
+    const float HeadCX = CenterX + Dir * (LeanPx * 1.45f);
+    const float HeadCY = FeetY - 0.925f * H + Crouch + FMath::Abs(Pose.Torso) * 0.0012f * H;
+
+    auto PX = [&](float Deg) { return Dir * FMath::Sin(FMath::DegreesToRadians(Deg)); };
+    auto PY = [&](float Deg) { return FMath::Cos(FMath::DegreesToRadians(Deg)); };
+    auto Joint = [&](float X, float Y, float Len, float Deg, FVector2D& Out)
+    {
+        Out.X = X + Len * PX(Deg);
+        Out.Y = Y + Len * PY(Deg);
+    };
+
+    const float UpperArm = 0.150f * H;
+    const float ForeArm = 0.150f * H;
+    const float Thigh = 0.245f * H;
+    const float Shin = 0.250f * H;
+
+    const FVector2D FrontShoulder(ShoulderX + Dir * 0.070f * W, ShoulderY + 3.0f);
+    const FVector2D BackShoulder(ShoulderX - Dir * 0.085f * W, ShoulderY + 5.0f);
+    FVector2D FrontElbow;
+    FVector2D FrontHand;
+    FVector2D BackElbow;
+    FVector2D BackHand;
+    Joint(FrontShoulder.X, FrontShoulder.Y, UpperArm, Pose.FrontArmA, FrontElbow);
+    Joint(FrontElbow.X, FrontElbow.Y, ForeArm, Pose.FrontArmB, FrontHand);
+    Joint(BackShoulder.X, BackShoulder.Y, UpperArm, Pose.BackArmA, BackElbow);
+    Joint(BackElbow.X, BackElbow.Y, ForeArm, Pose.BackArmB, BackHand);
+
+    const FVector2D FrontHip(HipX + Dir * 0.055f * W, HipY);
+    const FVector2D BackHip(HipX - Dir * 0.065f * W, HipY);
+    FVector2D FrontKnee;
+    FVector2D FrontFoot;
+    FVector2D BackKnee;
+    FVector2D BackFoot;
+    Joint(FrontHip.X, FrontHip.Y, Thigh, Pose.FrontLegA, FrontKnee);
+    Joint(FrontKnee.X, FrontKnee.Y, Shin, Pose.FrontLegB, FrontFoot);
+    Joint(BackHip.X, BackHip.Y, Thigh, Pose.BackLegA, BackKnee);
+    Joint(BackKnee.X, BackKnee.Y, Shin, Pose.BackLegB, BackFoot);
+
+    if (!F.IsAirborne())
+    {
+        FrontFoot.Y = FMath::Min(FrontFoot.Y, FeetY + 2.0f);
+        BackFoot.Y = FMath::Min(BackFoot.Y, FeetY + 2.0f);
+    }
+
+    // Back leg and back arm behind the torso.
+    PaintLimb(B, BackHip.X, BackHip.Y, BackKnee.X, BackKnee.Y, 0.098f * H, Pal.SuitDark, Pal.Outline);
+    PaintLimb(B, BackKnee.X, BackKnee.Y, BackFoot.X, BackFoot.Y, 0.080f * H, Pal.SuitDark, Pal.Outline);
+    PaintCircle(B, BackFoot.X, BackFoot.Y, 0.050f * H, Pal.SuitDark);
+    PaintLimb(B, BackShoulder.X, BackShoulder.Y, BackElbow.X, BackElbow.Y, 0.072f * H, Pal.SuitDark, Pal.Outline);
+    PaintLimb(B, BackElbow.X, BackElbow.Y, BackHand.X, BackHand.Y, 0.060f * H, Pal.SuitDark, Pal.Outline);
+    PaintCircle(B, BackHand.X, BackHand.Y, 0.036f * H, A(Accent, 0.72f));
+
+    // Torso capsule, core stripe, belt.
+    PaintLimb(B, HipX, HipY - 2.0f, ShoulderX, ShoulderY + 8.0f, 0.215f * H, Pal.Suit, Pal.Outline);
+    B.Line(HipX + Dir * 0.01f * W, HipY - 6.0f, ShoulderX, ShoulderY + 14.0f, A(Main, 0.50f), 0.055f * H);
+    PaintCircle(B, HipX, HipY, 0.050f * H, Pal.Outline);
+    PaintCircle(B, HipX, HipY, 0.032f * H, Main);
+    PaintCircle(B, FrontShoulder.X, FrontShoulder.Y, 0.052f * H, Pal.Outline);
+    PaintCircle(B, FrontShoulder.X, FrontShoulder.Y, 0.040f * H, Main);
+    PaintCircle(B, BackShoulder.X, BackShoulder.Y, 0.050f * H, Pal.Outline);
+    PaintCircle(B, BackShoulder.X, BackShoulder.Y, 0.038f * H, Pal.SuitDark);
+
+    // Front leg.
+    PaintLimb(B, FrontHip.X, FrontHip.Y, FrontKnee.X, FrontKnee.Y, 0.102f * H, Pal.Suit, Pal.Outline);
+    PaintLimb(B, FrontKnee.X, FrontKnee.Y, FrontFoot.X, FrontFoot.Y, 0.084f * H, Pal.Suit, Pal.Outline);
+    PaintCircle(B, FrontKnee.X, FrontKnee.Y, 0.046f * H, A(Main, 0.85f));
+    PaintCircle(B, FrontFoot.X, FrontFoot.Y, 0.052f * H, Pal.Outline);
+    PaintCircle(B, FrontFoot.X, FrontFoot.Y, 0.038f * H, A(Accent, 0.92f));
+
+    // Head, hair, face.
+    PaintCircle(B, HeadCX, HeadCY, HeadR + 0.022f * H, Pal.Outline);
+    PaintCircle(B, HeadCX, HeadCY, HeadR, Pal.Skin);
+    PaintCircle(B, HeadCX - Dir * HeadR * 0.30f, HeadCY - HeadR * 0.40f, HeadR * 0.95f, Pal.Hair);
+    PaintCircle(B, HeadCX + Dir * HeadR * 0.22f, HeadCY + HeadR * 0.15f, HeadR * 0.82f, Pal.Skin);
+    const float EyeX = HeadCX + Dir * HeadR * 0.36f;
+    B.Rect(EyeX - 2.5f, HeadCY - HeadR * 0.12f, 5.0f, 3.2f, Pal.Outline);
+    if (F.Character == CharacterId::Kaia)
+    {
+        const float Sway = FMath::Sin(TimeSec * 4.0f + static_cast<float>(Index) * 1.4f) * 0.05f * H;
+        const float TailX0 = HeadCX - Dir * HeadR * 0.85f;
+        const float TailY0 = HeadCY - HeadR * 0.20f;
+        PaintLimb(B, TailX0, TailY0, TailX0 - Dir * 0.12f * H, TailY0 + 0.07f * H + Sway, 0.045f * H, Pal.Hair, Pal.Outline);
+        PaintLimb(B, TailX0 - Dir * 0.12f * H, TailY0 + 0.07f * H + Sway, TailX0 - Dir * 0.19f * H, TailY0 + 0.18f * H + Sway * 1.6f, 0.034f * H, Pal.Hair, Pal.Outline);
+        B.Line(HeadCX - Dir * HeadR * 0.80f, HeadCY - HeadR * 0.30f, HeadCX + Dir * HeadR * 0.75f, HeadCY - HeadR * 0.30f, A(Main, 0.95f), 3.2f);
+    }
+    else if (F.Character == CharacterId::Riven)
+    {
+        for (int32 Spike = 0; Spike < 3; ++Spike)
+        {
+            const float BaseX = HeadCX - Dir * HeadR * (0.55f - static_cast<float>(Spike) * 0.35f);
+            const float TipX = BaseX - Dir * HeadR * (0.95f - static_cast<float>(Spike) * 0.20f);
+            const float TipY = HeadCY - HeadR * (1.35f - static_cast<float>(Spike) * 0.25f);
+            PaintLimb(B, BaseX, HeadCY - HeadR * 0.75f, TipX, TipY, 0.038f * H, Pal.Hair, Pal.Outline);
+        }
+    }
+    else
+    {
+        PaintCircle(B, HeadCX + Dir * HeadR * 0.10f, HeadCY + HeadR * 0.62f, HeadR * 0.60f, Pal.Hair);
+        B.Line(HeadCX - Dir * HeadR * 0.55f, HeadCY - HeadR * 0.42f, HeadCX + Dir * HeadR * 0.62f, HeadCY - HeadR * 0.42f, A(Accent, 0.9f), 3.6f);
+    }
+
+    // Front arm.
+    PaintLimb(B, FrontShoulder.X, FrontShoulder.Y, FrontElbow.X, FrontElbow.Y, 0.078f * H, Pal.Suit, Pal.Outline);
+    PaintLimb(B, FrontElbow.X, FrontElbow.Y, FrontHand.X, FrontHand.Y, 0.064f * H, Pal.Suit, Pal.Outline);
+    PaintCircle(B, FrontElbow.X, FrontElbow.Y, 0.042f * H, A(Main, 0.80f));
+    PaintCircle(B, FrontHand.X, FrontHand.Y, 0.045f * H, Pal.Outline);
+    PaintCircle(B, FrontHand.X, FrontHand.Y, 0.034f * H, A(Accent, 0.96f));
+
+    // Weapon aligned with the forearm.
+    const float WX = PX(Pose.FrontArmB);
+    const float WY = PY(Pose.FrontArmB);
+    if (F.Character == CharacterId::Kaia)
+    {
+        const float Len = 0.33f * H;
+        const float TipX = FrontHand.X + WX * Len;
+        const float TipY = FrontHand.Y + WY * Len;
+        B.Line(FrontHand.X, FrontHand.Y, TipX, TipY, A(Pal.WeaponGlow, 0.30f), 0.075f * H);
+        B.Line(FrontHand.X, FrontHand.Y, TipX, TipY, A(Pal.Weapon, 0.95f), 0.032f * H);
+        B.Line(FrontHand.X + WX * Len * 0.25f, FrontHand.Y + WY * Len * 0.25f, TipX, TipY, FLinearColor(1.0f, 0.95f, 0.75f, 0.90f), 0.012f * H);
+    }
+    else if (F.Character == CharacterId::Riven)
+    {
+        const float Len = 0.24f * H;
+        const float TipX = FrontHand.X + WX * Len;
+        const float TipY = FrontHand.Y + WY * Len;
+        B.Line(FrontHand.X, FrontHand.Y, TipX, TipY, A(Pal.WeaponGlow, 0.34f), 0.060f * H);
+        B.Line(FrontHand.X, FrontHand.Y, TipX, TipY, A(Pal.Weapon, 0.96f), 0.024f * H);
+        const float BX = PX(Pose.BackArmB);
+        const float BY = PY(Pose.BackArmB);
+        B.Line(BackHand.X, BackHand.Y, BackHand.X + BX * Len * 0.8f, BackHand.Y + BY * Len * 0.8f, A(Pal.Weapon, 0.85f), 0.022f * H);
+    }
+    else
+    {
+        PaintCircle(B, FrontHand.X, FrontHand.Y, 0.070f * H, Pal.Outline);
+        PaintCircle(B, FrontHand.X, FrontHand.Y, 0.055f * H, A(Pal.Weapon, 0.90f));
+        B.Line(FrontHand.X, FrontHand.Y, FrontHand.X + WX * 0.10f * H, FrontHand.Y + WY * 0.10f * H, A(Accent, 0.9f), 0.030f * H);
+    }
+
+    // Swing trail during active + recovery frames.
+    if (F.State == ActorState::Attacking && Pose.Reach > 0.12f)
+    {
+        const MoveData& Move = Def.GetMove(F.CurrentMove);
+        const int32 ActiveEnd2 = Move.Startup + Move.Active;
+        if (F.MoveFrame >= Move.Startup)
+        {
+            const FLinearColor Trail0 = FLinearColor(1.0f, 0.95f, 0.82f, 0.16f + 0.50f * Pose.Reach);
+            const FLinearColor Trail1 = A(Main, 0.12f + 0.40f * Pose.Reach);
+            const bool bRecovering = F.MoveFrame >= ActiveEnd2;
+            const float AlphaScale = bRecovering ? 0.45f : 1.0f;
+            if (F.CurrentMove == MoveId::Heavy)
+            {
+                for (int32 Seg = 1; Seg <= 5; ++Seg)
+                {
+                    FVector2D P0;
+                    FVector2D P1;
+                    Joint(BackHip.X, BackHip.Y, Thigh + Shin * 0.8f, Pose.BackLegA - Seg * 6.0f, P0);
+                    Joint(BackHip.X, BackHip.Y, Thigh + Shin * 0.8f, Pose.BackLegA - Seg * 6.0f - 5.0f, P1);
+                    B.Line(P0.X, P0.Y, P1.X, P1.Y, A(Seg % 2 == 0 ? Trail0 : Trail1, (Seg % 2 == 0 ? Trail0.A : Trail1.A) * AlphaScale), 0.05f * H);
+                }
+            }
+            else
+            {
+                for (int32 Seg = 1; Seg <= 5; ++Seg)
+                {
+                    FVector2D P0;
+                    FVector2D P1;
+                    Joint(FrontShoulder.X, FrontShoulder.Y, UpperArm + ForeArm, Pose.FrontArmA - Seg * 5.0f, P0);
+                    Joint(FrontShoulder.X, FrontShoulder.Y, UpperArm + ForeArm, Pose.FrontArmA - Seg * 5.0f - 4.0f, P1);
+                    B.Line(P0.X, P0.Y, P1.X, P1.Y, A(Seg % 2 == 0 ? Trail0 : Trail1, (Seg % 2 == 0 ? Trail0.A : Trail1.A) * AlphaScale), 0.045f * H);
+                }
+            }
+        }
+    }
+
+    // Block shield.
+    if (F.Guarding || F.State == ActorState::Blockstun)
+    {
+        const float ShieldX = CenterX + Dir * (0.34f * W + 0.06f * H);
+        const float ShieldTop = FeetY - 0.86f * H + Crouch;
+        const float ShieldH = 0.62f * H;
+        const float PulseB = 0.5f + 0.5f * FMath::Sin(TimeSec * 14.0f);
+        PaintCircle(B, ShieldX, ShieldTop + ShieldH * 0.5f, 0.15f * H, A(Accent, 0.10f + 0.06f * PulseB));
+        for (int32 Arc = 0; Arc < 4; ++Arc)
+        {
+            const float Off = (static_cast<float>(Arc) - 1.5f) * 5.0f;
+            B.Line(ShieldX + Dir * Off * 0.3f, ShieldTop, ShieldX + Dir * (Off + 6.0f), ShieldTop + ShieldH, A(Accent, 0.55f + 0.25f * PulseB), 3.4f);
+        }
+        B.Line(ShieldX - Dir * 4.0f, ShieldTop + 4.0f, ShieldX + Dir * 4.0f, ShieldTop + ShieldH - 4.0f, A(FLinearColor(0.06f, 0.78f, 0.95f, 1.0f), 0.65f), 2.6f);
+    }
+
+    // Special charge / release glow around the striking hand.
+    if (F.State == ActorState::Attacking && F.CurrentMove == MoveId::Special)
+    {
+        const MoveData& Move = Def.GetMove(MoveId::Special);
+        const bool bActiveS = F.MoveFrame >= Move.Startup && F.MoveFrame < Move.Startup + Move.Active;
+        const float Charge = F.MoveFrame < Move.Startup
+            ? static_cast<float>(F.MoveFrame) / static_cast<float>(FMath::Max(1, Move.Startup))
+            : (bActiveS ? 1.0f : 0.5f);
+        const float GlowR = (0.22f + 0.18f * Charge) * H;
+        PaintCircle(B, FrontHand.X, FrontHand.Y, GlowR, A(Pal.WeaponGlow, 0.14f + 0.10f * Charge));
+        PaintCircle(B, FrontHand.X, FrontHand.Y, GlowR * 0.6f, A(Pal.Weapon, 0.28f + 0.20f * Charge));
+        PaintCircle(B, FrontHand.X, FrontHand.Y, GlowR * 0.28f, FLinearColor(1.0f, 0.98f, 0.86f, 0.65f * Charge));
+    }
+
+    // Dash speed lines (Riven's dash-strike special).
+    if (F.State == ActorState::Attacking && F.CurrentMove == MoveId::Special && Def.Special == SpecialKind::DashStrike)
+    {
+        const MoveData& Move = Def.GetMove(MoveId::Special);
+        if (F.MoveFrame >= Move.Startup && F.MoveFrame < Move.Startup + Move.Active)
+        {
+            for (int32 L = 0; L < 6; ++L)
+            {
+                const float LY = FeetY - (0.15f + 0.12f * static_cast<float>(L)) * H + FMath::Sin(TimeSec * 30.0f + static_cast<float>(L)) * 3.0f;
+                const float LLen = (0.5f + Hash01(L * 5 + 3) * 0.5f) * H;
+                B.Line(CenterX - Dir * (0.25f * H + LLen * 0.5f), LY, CenterX - Dir * (0.25f * H - LLen * 0.5f), LY, A(Main, 0.42f), 2.6f);
+            }
+        }
+    }
+
+    // Hit flash.
+    if (F.State == ActorState::Hitstun && F.StateTimer < 7)
+    {
+        const float Fade = FMath::Clamp(static_cast<float>(F.StateTimer) / 7.0f, 0.25f, 1.0f);
+        PaintCircle(B, CenterX, FeetY - 0.5f * H, 0.42f * H, FLinearColor(1.0f, 0.96f, 0.90f, 0.22f * Fade));
+    }
+
+    // Wake-up invulnerability shimmer.
+    if (F.InvulnerableTicks > 0 && ((F.InvulnerableTicks / 3) % 2) == 0)
+    {
+        PaintRing(B, CenterX, FeetY - 0.5f * H, 0.50f * H, FLinearColor(0.95f, 0.95f, 0.85f, 0.30f), 3.0f, 26);
+    }
+}
 }
 
 void AFightHUD::DrawHUD()
@@ -114,6 +802,8 @@ void AFightHUD::DrawHUD()
         Rect(X + W - Thickness, Y, Thickness, H, Color);
     };
 
+    const FBrush Brush{ this, Scale, OffsetX, OffsetY };
+
     auto CharacterColor = [&](int32 Index) -> FLinearColor
     {
         switch (static_cast<FightCore::CharacterId>(Index))
@@ -140,90 +830,154 @@ void AFightHUD::DrawHUD()
     {
         const float ShakeX = bWithShake ? GameMode->GetShakeX() : 0.0f;
         const float ShakeY = bWithShake ? GameMode->GetShakeY() : 0.0f;
-        for (int32 Band = 0; Band < 12; ++Band)
-        {
-            const float T = static_cast<float>(Band) / 11.0f;
-            const FLinearColor Top(0.025f, 0.035f, 0.115f, 1.0f);
-            const FLinearColor Bottom(0.22f, 0.075f, 0.26f, 1.0f);
-            const FLinearColor Color(
-                FMath::Lerp(Top.R, Bottom.R, T),
-                FMath::Lerp(Top.G, Bottom.G, T),
-                FMath::Lerp(Top.B, Bottom.B, T),
-                1.0f);
-            Rect(0.0f, Band * 48.0f, 1280.0f, 50.0f, Color);
-        }
-
-        // Twinkling star field.
-        static const int32 StarSeeds[] = { 91, 37, 143, 61, 208, 119, 57, 173, 233, 81, 19, 164, 122, 249, 67, 199 };
         const float StageTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
-        for (int32 S = 0; S < 16; ++S)
+
+        // Sky gradient.
+        for (int32 Band = 0; Band < 16; ++Band)
         {
-            const float SX = 36.0f + static_cast<float>(S) * 78.0f + ShakeX * 0.1f;
-            const float SY = 26.0f + static_cast<float>(StarSeeds[S] % 150) + ShakeY * 0.1f;
-            const float Twinkle = 0.22f + 0.22f * FMath::Sin(StageTime * (1.4f + static_cast<float>(S % 5) * 0.37f) + static_cast<float>(S) * 1.3f);
-            Rect(SX, SY, 2.0f, 2.0f, FLinearColor(0.85f, 0.92f, 1.0f, Twinkle));
+            const float K = static_cast<float>(Band) / 15.0f;
+            const FLinearColor Top(0.012f, 0.018f, 0.062f, 1.0f);
+            const FLinearColor Mid(0.085f, 0.038f, 0.165f, 1.0f);
+            const FLinearColor Low(0.360f, 0.100f, 0.250f, 1.0f);
+            FLinearColor Color;
+            if (K < 0.62f)
+            {
+                const float T = K / 0.62f;
+                Color = FLinearColor(FMath::Lerp(Top.R, Mid.R, T), FMath::Lerp(Top.G, Mid.G, T), FMath::Lerp(Top.B, Mid.B, T), 1.0f);
+            }
+            else
+            {
+                const float T = (K - 0.62f) / 0.38f;
+                Color = FLinearColor(FMath::Lerp(Mid.R, Low.R, T), FMath::Lerp(Mid.G, Low.G, T), FMath::Lerp(Mid.B, Low.B, T), 1.0f);
+            }
+            Rect(-30.0f, Band * 37.0f - 6.0f, 1340.0f, 39.0f, Color);
         }
 
-        // Stylized moon made of stacked rectangles.
-        Rect(1045.0f + ShakeX * 0.25f, 92.0f + ShakeY * 0.25f, 92.0f, 92.0f, FLinearColor(0.98f, 0.85f, 0.55f, 0.16f));
-        Rect(1025.0f + ShakeX * 0.25f, 112.0f + ShakeY * 0.25f, 132.0f, 52.0f, FLinearColor(0.98f, 0.85f, 0.55f, 0.16f));
-        Rect(1057.0f + ShakeX * 0.25f, 104.0f, 68.0f, 68.0f, FLinearColor(0.99f, 0.86f, 0.56f, 0.78f));
-        Rect(1067.0f + ShakeX * 0.25f, 114.0f, 48.0f, 48.0f, FLinearColor(1.0f, 0.92f, 0.66f, 0.95f));
+        // Stars.
+        for (int32 S = 0; S < 54; ++S)
+        {
+            const float SX = Hash01(S * 3 + 11) * 1280.0f + ShakeX * 0.08f;
+            const float SY = Hash01(S * 3 + 12) * 400.0f + ShakeY * 0.08f;
+            const float Twinkle = 0.25f + 0.55f * FMath::Abs(FMath::Sin(StageTime * (0.8f + Hash01(S * 3 + 13) * 1.6f) + static_cast<float>(S)));
+            const float Size = Hash01(S * 3 + 14) > 0.82f ? 3.0f : 2.0f;
+            Rect(SX, SY, Size, Size, FLinearColor(0.85f, 0.92f, 1.0f, Twinkle * 0.75f));
+        }
 
-        static const int32 Skyline[] = {
-            88, 132, 74, 160, 96, 188, 110, 146, 82, 170, 122, 92, 150, 104, 176, 90
-        };
+        // Moon with halo and craters.
+        const float MoonX = 1042.0f + ShakeX * 0.18f;
+        const float MoonY = 138.0f + ShakeY * 0.18f;
+        PaintCircle(Brush, MoonX, MoonY, 168.0f, FLinearColor(0.95f, 0.72f, 0.42f, 0.030f));
+        PaintCircle(Brush, MoonX, MoonY, 122.0f, FLinearColor(0.97f, 0.78f, 0.48f, 0.050f));
+        PaintCircle(Brush, MoonX, MoonY, 88.0f, FLinearColor(0.99f, 0.84f, 0.56f, 0.085f));
+        PaintCircle(Brush, MoonX, MoonY, 64.0f, FLinearColor(1.000f, 0.93f, 0.70f, 0.97f));
+        PaintCircle(Brush, MoonX - 20.0f, MoonY - 16.0f, 13.0f, FLinearColor(0.92f, 0.82f, 0.62f, 0.65f));
+        PaintCircle(Brush, MoonX + 18.0f, MoonY + 18.0f, 10.0f, FLinearColor(0.92f, 0.82f, 0.62f, 0.55f));
+        PaintCircle(Brush, MoonX + 8.0f, MoonY - 28.0f, 7.0f, FLinearColor(0.92f, 0.82f, 0.62f, 0.50f));
+
+        // Drifting clouds.
+        for (int32 C = 0; C < 5; ++C)
+        {
+            const float CW = 220.0f + Hash01(C * 7 + 2) * 260.0f;
+            const float CX = FMath::Fmod(StageTime * (6.0f + Hash01(C * 7 + 3) * 8.0f) + Hash01(C * 7 + 4) * 1600.0f, 1700.0f) - 220.0f;
+            const float CY = 60.0f + C * 62.0f + Hash01(C * 7 + 5) * 24.0f;
+            Rect(CX, CY, CW, 16.0f, FLinearColor(0.62f, 0.55f, 0.80f, 0.055f));
+            Rect(CX + 40.0f, CY - 10.0f, CW * 0.62f, 12.0f, FLinearColor(0.62f, 0.55f, 0.80f, 0.050f));
+        }
+
+        // Far skyline silhouette.
+        for (int32 Far = 0; Far < 18; ++Far)
+        {
+            const float FX = 20.0f + Far * 72.0f + ShakeX * 0.25f;
+            const float FH = 120.0f + Hash01(Far * 11 + 2) * 150.0f;
+            Rect(FX, 556.0f - FH, 60.0f, FH, FLinearColor(0.045f, 0.035f, 0.115f, 0.86f));
+        }
+
+        // Near skyline with windows.
+        static const int32 Skyline[] = { 92, 138, 78, 166, 100, 196, 114, 150, 86, 176, 126, 96, 156, 108, 182, 94 };
         for (int32 Building = 0; Building < 16; ++Building)
         {
-            const float X = 40.0f + Building * 78.0f + ShakeX * 0.45f;
-            const float H = static_cast<float>(Skyline[Building]);
-            const float Y = 556.0f - H;
+            const float X = 34.0f + Building * 78.0f + ShakeX * 0.45f;
+            const float HH = static_cast<float>(Skyline[Building]);
+            const float Y = 556.0f - HH;
             const FLinearColor BodyColor = Building % 2 == 0
-                ? FLinearColor(0.035f, 0.06f, 0.13f, 0.92f)
-                : FLinearColor(0.06f, 0.045f, 0.14f, 0.92f);
-            Rect(X, Y, 62.0f, H, BodyColor);
-            Rect(X, Y, 62.0f, 4.0f, FLinearColor(0.16f, 0.32f, 0.48f, 0.5f));
-            for (int32 Row = 0; Row < 7; ++Row)
+                ? FLinearColor(0.032f, 0.052f, 0.120f, 0.95f)
+                : FLinearColor(0.058f, 0.040f, 0.130f, 0.95f);
+            Rect(X, Y, 62.0f, HH, BodyColor);
+            Rect(X, Y, 62.0f, 4.0f, FLinearColor(0.22f, 0.42f, 0.62f, 0.55f));
+            for (int32 Row = 0; Row < 8; ++Row)
             {
                 for (int32 Col = 0; Col < 3; ++Col)
                 {
                     if (((Building * 7 + Row * 3 + Col * 5) % 4) != 0)
                     {
                         const bool bWarm = ((Building + Row + Col) % 5) == 0;
+                        const float Flick = ((Building + Row * 3 + Col * 7) % 9 == 0)
+                            ? 0.35f + 0.35f * FMath::Sin(StageTime * 3.0f + Building + Row) : 1.0f;
                         Rect(
                             X + 8.0f + Col * 17.0f,
                             Y + 16.0f + Row * 19.0f,
                             8.0f,
                             10.0f,
-                            bWarm ? FLinearColor(1.0f, 0.63f, 0.25f, 0.55f)
-                                  : FLinearColor(0.16f, 0.55f, 0.8f, 0.38f));
+                            bWarm ? FLinearColor(1.0f, 0.63f, 0.25f, 0.55f * Flick)
+                                  : FLinearColor(0.16f, 0.55f, 0.8f, 0.38f * Flick));
                     }
                 }
             }
         }
 
-        // Arena floor and perspective grid.
-        Rect(0.0f, 556.0f, 1280.0f, 164.0f, FLinearColor(0.025f, 0.035f, 0.065f, 1.0f));
-        Rect(0.0f, 556.0f, 1280.0f, 5.0f, FLinearColor(0.34f, 0.72f, 0.96f, 0.72f));
-        Rect(0.0f, 561.0f, 1280.0f, 2.0f, FLinearColor(1.0f, 0.33f, 0.63f, 0.65f));
+        // Neon signs.
+        for (int32 Neon = 0; Neon < 5; ++Neon)
+        {
+            const float NX = 120.0f + Neon * 226.0f + ShakeX * 0.45f;
+            const float NY = 246.0f + (Neon % 3) * 42.0f;
+            const FLinearColor NeonColor = Neon % 3 == 0
+                ? FLinearColor(0.10f, 0.82f, 1.0f, 0.85f)
+                : (Neon % 3 == 1 ? FLinearColor(1.0f, 0.25f, 0.62f, 0.85f) : FLinearColor(1.0f, 0.68f, 0.20f, 0.85f));
+            const float Flick = 0.72f + 0.28f * FMath::Sin(StageTime * (3.0f + Neon) + Neon * 2.1f);
+            Rect(NX - 5.0f, NY - 5.0f, 44.0f, 42.0f, A(NeonColor, 0.10f * Flick));
+            Rect(NX, NY, 34.0f, 4.0f, A(NeonColor, Flick));
+            Rect(NX, NY + 10.0f, 24.0f, 4.0f, A(NeonColor, Flick * 0.9f));
+            Rect(NX, NY + 20.0f, 30.0f, 4.0f, A(NeonColor, Flick * 0.8f));
+            Rect(NX, NY + 30.0f, 18.0f, 4.0f, A(NeonColor, Flick * 0.7f));
+        }
+
+        // Floor: horizon glow, grid, railing, embers, vignette.
+        Rect(0.0f, 556.0f, 1280.0f, 164.0f, FLinearColor(0.022f, 0.030f, 0.060f, 1.0f));
+        for (int32 Glow = 0; Glow < 7; ++Glow)
+        {
+            Rect(0.0f, 548.0f + Glow * 3.0f, 1280.0f, 3.0f, FLinearColor(0.32f, 0.66f, 0.96f, 0.20f - Glow * 0.025f));
+        }
+        Rect(0.0f, 556.0f, 1280.0f, 4.0f, FLinearColor(0.36f, 0.76f, 1.0f, 0.72f));
+        Rect(0.0f, 561.0f, 1280.0f, 2.0f, FLinearColor(1.0f, 0.33f, 0.63f, 0.60f));
         for (int32 LineIndex = 0; LineIndex < 12; ++LineIndex)
         {
             const float X = 80.0f + LineIndex * 102.0f + ShakeX * 0.5f;
-            Line(X, 564.0f, 640.0f + (X - 640.0f) * 1.7f, 720.0f, FLinearColor(0.12f, 0.25f, 0.4f, 0.3f), 1.0f);
+            Line(X, 564.0f, 640.0f + (X - 640.0f) * 1.7f, 720.0f, FLinearColor(0.12f, 0.25f, 0.4f, 0.30f), 1.0f);
         }
-        Rect(0.0f, 640.0f, 1280.0f, 1.0f, FLinearColor(0.18f, 0.42f, 0.64f, 0.28f));
-        Rect(0.0f, 686.0f, 1280.0f, 1.0f, FLinearColor(0.18f, 0.42f, 0.64f, 0.28f));
-    };
-
-    auto DrawArm = [&](float StartX, float StartY, float EndX, float EndY, float Thickness, const FLinearColor& Color)
-    {
-        const int32 Steps = 4;
-        for (int32 Step = 0; Step < Steps; ++Step)
+        for (int32 Row2 = 0; Row2 < 4; ++Row2)
         {
-            const float T = static_cast<float>(Step) / static_cast<float>(Steps - 1);
-            const float X = FMath::Lerp(StartX, EndX, T);
-            const float Y = FMath::Lerp(StartY, EndY, T);
-            Rect(X - Thickness * 0.5f, Y - Thickness * 0.5f, Thickness, Thickness, Color);
+            const float GY = 580.0f + Row2 * Row2 * 11.0f + Row2 * 18.0f;
+            Rect(0.0f, GY, 1280.0f, 1.4f, FLinearColor(0.18f, 0.42f, 0.64f, 0.24f));
+        }
+        Rect(0.0f, 612.0f, 1280.0f, 3.0f, FLinearColor(0.012f, 0.016f, 0.036f, 0.85f));
+        for (int32 Post = 0; Post < 17; ++Post)
+        {
+            Rect(30.0f + Post * 78.0f + ShakeX * 0.5f, 606.0f, 5.0f, 30.0f, FLinearColor(0.012f, 0.016f, 0.036f, 0.80f));
+        }
+        for (int32 E = 0; E < 30; ++E)
+        {
+            const float Speed = 16.0f + Hash01(E * 5 + 11) * 44.0f;
+            const float EX = 40.0f + Hash01(E * 5 + 12) * 1200.0f + FMath::Sin(StageTime * 0.8f + E) * 20.0f;
+            const float EY = 720.0f - FMath::Fmod(StageTime * Speed + Hash01(E * 5 + 13) * 760.0f, 760.0f);
+            const float EA = 0.14f + 0.34f * Hash01(E * 5 + 14);
+            const float EFlick = 0.5f + 0.5f * FMath::Sin(StageTime * 3.0f + E * 1.7f);
+            Rect(EX, EY, 3.0f, 3.0f, FLinearColor(1.0f, 0.66f, 0.26f, EA * EFlick));
+        }
+        for (int32 V = 0; V < 5; ++V)
+        {
+            const float VW = 130.0f - V * 24.0f;
+            Rect(0.0f, 0.0f, VW, 720.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.05f));
+            Rect(1280.0f - VW, 0.0f, VW, 720.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.05f));
         }
     };
 
@@ -233,13 +987,36 @@ void AFightHUD::DrawHUD()
         {
             return;
         }
+        const float ProjTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
         const float CenterX = 640.0f + (static_cast<float>(Projectile.X) - 600.0f) * 0.8f + GameMode->GetShakeX();
         const float CenterY = 560.0f - static_cast<float>(Projectile.Y) * 0.8f + GameMode->GetShakeY();
-        const float Core = static_cast<float>(Projectile.Radius) * 0.8f;
-        Rect(CenterX - Core * 1.6f, CenterY - Core * 0.7f, Core * 3.2f, Core * 1.4f, FLinearColor(1.0f, 0.35f, 0.12f, 0.18f));
-        Rect(CenterX - Core, CenterY - Core, Core * 2.0f, Core * 2.0f, FLinearColor(1.0f, 0.48f, 0.12f, 0.55f));
-        Rect(CenterX - Core * 0.62f, CenterY - Core * 0.62f, Core * 1.24f, Core * 1.24f, FLinearColor(1.0f, 0.92f, 0.52f, 0.95f));
-        Rect(CenterX - Core * 0.25f, CenterY - Core * 0.25f, Core * 0.5f, Core * 0.5f, FLinearColor(1.0f, 1.0f, 0.92f, 1.0f));
+        const float R = static_cast<float>(Projectile.Radius) * 0.8f;
+        const float Pulse = 0.5f + 0.5f * FMath::Sin(ProjTime * 26.0f);
+        const float DirF = Projectile.VX >= 0 ? 1.0f : -1.0f;
+
+        for (int32 T = 1; T <= 7; ++T)
+        {
+            const float TX = CenterX - DirF * (R * 1.1f + static_cast<float>(T) * 13.0f);
+            const float Jitter = (Hash01(T * 7 + 3) - 0.5f) * 20.0f * FMath::Sin(ProjTime * 20.0f + T);
+            const float TR = R * (0.55f - static_cast<float>(T) * 0.055f);
+            PaintCircle(Brush, TX, CenterY + Jitter, TR, FLinearColor(1.0f, 0.42f + 0.1f * Pulse, 0.12f, 0.30f - static_cast<float>(T) * 0.030f));
+        }
+        PaintCircle(Brush, CenterX, CenterY, R * 1.9f, FLinearColor(1.0f, 0.32f, 0.10f, 0.13f));
+        PaintCircle(Brush, CenterX, CenterY, R * 1.35f, FLinearColor(1.0f, 0.48f, 0.12f, 0.55f));
+        PaintCircle(Brush, CenterX, CenterY, R * 0.9f, FLinearColor(1.0f, 0.82f, 0.36f, 0.95f));
+        PaintCircle(Brush, CenterX, CenterY, R * 0.45f, FLinearColor(1.0f, 1.0f, 0.92f, 1.0f));
+        for (int32 S = 0; S < 6; ++S)
+        {
+            const float Ang = (6.2831853f / 6.0f) * static_cast<float>(S) + ProjTime * 6.0f * DirF;
+            const float L = R * (1.3f + 0.5f * Pulse);
+            Line(
+                CenterX + FMath::Cos(Ang) * R * 0.6f,
+                CenterY + FMath::Sin(Ang) * R * 0.6f,
+                CenterX + FMath::Cos(Ang) * L,
+                CenterY + FMath::Sin(Ang) * L,
+                FLinearColor(1.0f, 0.72f, 0.28f, 0.8f),
+                3.5f);
+        }
     };
 
     auto DrawFighter = [&](int32 Index)
@@ -248,237 +1025,77 @@ void AFightHUD::DrawHUD()
         const FightCore::CharacterDef& Def = GameMode->GetSimulation().GetCharacterFor(Index);
         const FLinearColor Main = CharacterColor(static_cast<int32>(Fighter.Character));
         const FLinearColor Accent = CharacterAccent(static_cast<int32>(Fighter.Character));
-        const float BW = static_cast<float>(Def.BodyWidth) * 0.8f;
-        const float BH = static_cast<float>(Def.BodyHeight) * 0.8f;
         const float CenterX = 640.0f + (static_cast<float>(Fighter.X) - 600.0f) * 0.8f + GameMode->GetShakeX();
         const float FeetY = 560.0f - static_cast<float>(Fighter.Y) * 0.8f + GameMode->GetShakeY();
-        const float Dir = static_cast<float>(Fighter.Facing);
-        const float FloorY = 560.0f;
-
-        // Ground shadow.
-        const float ShadowScale = FMath::Clamp(1.0f - static_cast<float>(Fighter.Y) / 700.0f, 0.35f, 1.0f);
-        Rect(CenterX - BW * 0.55f * ShadowScale, FloorY - 5.0f, BW * 1.1f * ShadowScale, 8.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.36f));
-        Rect(CenterX - BW * 0.38f * ShadowScale, FloorY - 8.0f, BW * 0.76f * ShadowScale, 14.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.25f));
-
-        if (Fighter.State == FightCore::ActorState::KO || Fighter.State == FightCore::ActorState::Knockdown)
+        const float TimeSec = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
+        bool bWalking = false;
+        if (bLastXValid[Index])
         {
-            const float LieY = FloorY - BH * 0.25f;
-            Rect(CenterX - BH * 0.45f, LieY, BH * 0.9f, BH * 0.22f, A(Main, 0.95f));
-            Rect(CenterX + Dir * BH * 0.34f - 16.0f, LieY - 12.0f, 32.0f, 32.0f, A(Accent, 0.95f));
-            Rect(CenterX - BH * 0.46f, LieY - 3.0f, BH * 0.92f, BH * 0.28f, A(Ink, 0.45f));
-            return;
+            bWalking = Fighter.State == FightCore::ActorState::Neutral && Fighter.Y == 0 &&
+                FMath::Abs(Fighter.X - LastFighterX[Index]) >= 2;
         }
-
-        float Lean = 0.0f;
-        float Crouch = 0.0f;
-        bool bBlockPose = Fighter.Guarding || Fighter.State == FightCore::ActorState::Blockstun;
-        if (bBlockPose)
-        {
-            Crouch = 20.0f;
-        }
-        if (Fighter.State == FightCore::ActorState::Hitstun)
-        {
-            Lean = -Dir * 15.0f;
-            Crouch = 6.0f;
-        }
-        const float ActorTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
-        const float BobOffset = (Fighter.State == FightCore::ActorState::Neutral && Fighter.Y == 0 && Fighter.VX == 0)
-            ? FMath::Sin(ActorTime * 5.2f + static_cast<float>(Index) * 1.7f) * 1.8f : 0.0f;
-        const float BaseY = FeetY + Crouch + BobOffset;
-        const float TorsoBottom = BaseY - BH * 0.4f;
-        const float TorsoTop = BaseY - BH * 0.78f;
-        const float HeadSize = FMath::Clamp(BW * 0.44f, 26.0f, 38.0f);
-        const float HeadX = CenterX - HeadSize * 0.5f + Lean + Dir * 4.0f;
-        const float HeadY = BaseY - BH * 0.99f;
-        const bool bAirborne = Fighter.IsAirborne();
-
-        bool bActiveAttack = false;
-        float AttackExtension = 0.0f;
-        float AttackHeight = 0.0f;
-        FightCore::MoveId AttackMove = FightCore::MoveId::None;
-        if (Fighter.State == FightCore::ActorState::Attacking)
-        {
-            AttackMove = Fighter.CurrentMove;
-            const FightCore::MoveData& Move = Def.GetMove(AttackMove);
-            bActiveAttack =
-                Fighter.MoveFrame >= Move.Startup &&
-                Fighter.MoveFrame < Move.Startup + Move.Active;
-            const float StartupT = Move.Startup > 0
-                ? FMath::Clamp(static_cast<float>(Fighter.MoveFrame) / static_cast<float>(Move.Startup), 0.0f, 1.0f)
-                : 1.0f;
-            const float ActiveT = Move.Active > 0
-                ? FMath::Clamp(static_cast<float>(Fighter.MoveFrame - Move.Startup) / static_cast<float>(Move.Active), 0.0f, 1.0f)
-                : 0.0f;
-            if (bActiveAttack)
-            {
-                switch (AttackMove)
-                {
-                case FightCore::MoveId::Light: AttackExtension = 30.0f + ActiveT * 30.0f; AttackHeight = -0.05f; break;
-                case FightCore::MoveId::Heavy: AttackExtension = 40.0f + ActiveT * 60.0f; AttackHeight = -0.02f; break;
-                case FightCore::MoveId::Aerial: AttackExtension = 40.0f + ActiveT * 50.0f; AttackHeight = 0.34f; break;
-                case FightCore::MoveId::Throw: AttackExtension = 30.0f + ActiveT * 20.0f; AttackHeight = 0.04f; break;
-                case FightCore::MoveId::Special: AttackExtension = 46.0f + ActiveT * 58.0f; AttackHeight = 0.10f; break;
-                default: break;
-                }
-            }
-            else
-            {
-                AttackExtension = 18.0f * StartupT;
-            }
-        }
-
-        const float LegTop = TorsoBottom;
-        const float LegBottom = BaseY;
-        const float LegWidth = FMath::Clamp(BW * 0.18f, 10.0f, 18.0f);
-        const float WalkCycle = (Fighter.State == FightCore::ActorState::Neutral && Fighter.Y == 0 && Fighter.VX != 0)
-            ? FMath::Sin(ActorTime * 16.0f) : 0.0f;
-        const float LegOffset = (bAirborne ? BW * 0.14f : BW * 0.2f) + WalkCycle * 5.0f;
-        const float LegKick = bActiveAttack && (AttackMove == FightCore::MoveId::Heavy || AttackMove == FightCore::MoveId::Aerial)
-            ? AttackExtension * 0.55f
-            : 0.0f;
-        if (bAirborne)
-        {
-            Rect(CenterX - LegOffset - LegWidth * 0.5f, LegTop + 8.0f, LegWidth, (LegBottom - LegTop) * 0.62f, A(Ink, 0.9f));
-            Rect(CenterX + LegOffset - LegWidth * 0.5f, LegTop + 4.0f, LegWidth, (LegBottom - LegTop) * 0.55f, A(Main, 0.9f));
-        }
-        else
-        {
-            Rect(CenterX - LegOffset - LegWidth * 0.5f, LegTop, LegWidth, LegBottom - LegTop, A(Ink, 0.92f));
-            Rect(CenterX + LegOffset - LegWidth * 0.5f, LegTop, LegWidth, LegBottom - LegTop, A(Main, 0.92f));
-            if (LegKick > 0.0f)
-            {
-                const float KickY = LegTop + 8.0f + AttackHeight * 20.0f;
-                DrawArm(CenterX + Dir * BW * 0.16f, KickY, CenterX + Dir * (BW * 0.25f + LegKick), KickY, LegWidth + 2.0f, Main);
-            }
-        }
-
-        // Back arm.
-        const float ShoulderY = BaseY - BH * 0.67f;
-        if (Fighter.State == FightCore::ActorState::Hitstun)
-        {
-            DrawArm(CenterX - Dir * BW * 0.26f, ShoulderY, CenterX - Dir * BW * 0.62f, ShoulderY - 28.0f, 11.0f, A(Accent, 0.9f));
-        }
-        else
-        {
-            DrawArm(CenterX - Dir * BW * 0.25f, ShoulderY, CenterX - Dir * BW * 0.42f, ShoulderY + BH * 0.22f, 11.0f, A(Ink, 0.95f));
-        }
-
-        // Torso and belt.
-        Rect(CenterX - BW * 0.34f + Lean, TorsoTop, BW * 0.68f, TorsoBottom - TorsoTop, A(Main, 0.97f));
-        Rect(CenterX - BW * 0.38f + Lean, TorsoTop + 6.0f, BW * 0.76f, 8.0f, A(Accent, 0.96f));
-        Rect(CenterX - BW * 0.28f + Lean, TorsoBottom - 8.0f, BW * 0.56f, 8.0f, A(Ink, 0.85f));
-        Rect(CenterX - BW * 0.09f + Lean, TorsoTop + 14.0f, BW * 0.18f, 8.0f, A(Accent, 0.8f));
-
-        // Head.
-        Rect(HeadX, HeadY, HeadSize, HeadSize, A(Accent, 0.98f));
-        Rect(HeadX + 4.0f, HeadY + 4.0f, HeadSize - 8.0f, HeadSize - 8.0f, A(Main, 0.52f));
-        Rect(
-            HeadX + (Dir > 0.0f ? HeadSize - 11.0f : 5.0f),
-            HeadY + HeadSize * 0.34f,
-            7.0f,
-            5.0f,
-            Ink);
-        if (Fighter.State == FightCore::ActorState::Hitstun)
-        {
-            Rect(HeadX - 4.0f, HeadY - 4.0f, HeadSize + 8.0f, 4.0f, A(Bad, 0.8f));
-        }
-
-        // Front arm / guard shield / attack limb.
-        if (bBlockPose)
-        {
-            const float ShieldX = CenterX + Dir * BW * 0.34f;
-            Rect(ShieldX - 9.0f, BaseY - BH * 0.84f, 18.0f, BH * 0.56f, A(Accent, 0.85f));
-            Rect(ShieldX - 4.0f, BaseY - BH * 0.78f, 8.0f, BH * 0.44f, A(Cyan, 0.65f));
-            Rect(ShieldX - 24.0f, BaseY - BH * 0.62f, 48.0f, 18.0f, A(Cyan, 0.26f));
-        }
-        else if (AttackExtension > 0.0f)
-        {
-            const float StartX = CenterX + Dir * BW * 0.27f;
-            const float EndX = StartX + Dir * AttackExtension;
-            const float EndY = ShoulderY + AttackHeight * 36.0f;
-            DrawArm(StartX, ShoulderY, EndX, EndY, AttackMove == FightCore::MoveId::Heavy ? 15.0f : 12.0f, Accent);
-            if (bActiveAttack)
-            {
-                const float SlashLength = AttackMove == FightCore::MoveId::Heavy ? 54.0f : 34.0f;
-                const FLinearColor EffectColor = AttackMove == FightCore::MoveId::Special
-                    ? FLinearColor(1.0f, 0.7f, 0.18f, 0.9f)
-                    : A(Accent, 0.82f);
-                Rect(
-                    CenterX + Dir * (BW * 0.35f + AttackExtension * 0.55f) - SlashLength * 0.5f,
-                    EndY - 5.0f,
-                    SlashLength,
-                    7.0f,
-                    EffectColor);
-            }
-        }
-        else
-        {
-            DrawArm(
-                CenterX + Dir * BW * 0.25f,
-                ShoulderY,
-                CenterX + Dir * BW * 0.42f,
-                ShoulderY + BH * 0.22f,
-                11.0f,
-                A(Accent, 0.94f));
-        }
-
-        // Per-character weapon / silhouette accent.
-        const float HandFrontX = CenterX + Dir * BW * 0.40f;
-        const float HandY = ShoulderY + BH * 0.16f;
-        if (Fighter.Character == FightCore::CharacterId::Kaia)
-        {
-            DrawArm(CenterX - Dir * BW * 0.10f, ShoulderY + BH * 0.30f, HandFrontX + Dir * 30.0f, HandY - BH * 0.24f, 4.0f, A(Cyan, 0.9f));
-            Rect(HandFrontX + Dir * 30.0f - 5.0f, HandY - BH * 0.24f - 5.0f, 10.0f, 10.0f, FLinearColor(0.55f, 0.95f, 1.0f, 0.95f));
-        }
-        else if (Fighter.Character == FightCore::CharacterId::Riven)
-        {
-            DrawArm(HandFrontX, HandY, HandFrontX + Dir * 20.0f, HandY - 26.0f, 4.0f, A(Accent, 0.95f));
-            DrawArm(CenterX - Dir * BW * 0.30f, ShoulderY + 8.0f, CenterX - Dir * BW * 0.55f, ShoulderY - 18.0f, 3.5f, A(Accent, 0.9f));
-        }
-        else
-        {
-            Rect(HandFrontX - 12.0f, HandY - 10.0f, 24.0f, 20.0f, A(Ink, 0.96f));
-            Rect(HandFrontX - 9.0f, HandY - 7.0f, 18.0f, 6.0f, A(Accent, 0.85f));
-            Rect(CenterX - Dir * BW * 0.30f - 10.0f, ShoulderY - 12.0f, 20.0f, 20.0f, A(Ink, 0.96f));
-        }
-
-        // Hit flash (first ticks of hitstun).
-        if (Fighter.State == FightCore::ActorState::Hitstun && Fighter.StateTimer < 6)
-        {
-            Rect(CenterX - BW * 0.45f, TorsoTop - 8.0f, BW * 0.9f, BH * 0.98f, FLinearColor(1.0f, 1.0f, 1.0f, 0.35f));
-        }
-
-        if (bActiveAttack && AttackMove == FightCore::MoveId::Special)
-        {
-            Rect(CenterX - BW * 0.8f, TorsoTop - 12.0f, BW * 1.6f, BH * 0.86f, FLinearColor(1.0f, 0.55f, 0.12f, 0.16f));
-            Rect(CenterX - BW * 0.56f, TorsoTop + 4.0f, BW * 1.12f, BH * 0.66f, FLinearColor(1.0f, 0.74f, 0.26f, 0.18f));
-        }
-
-        if (Fighter.InvulnerableTicks > 0 && (Fighter.InvulnerableTicks / 3) % 2 == 0)
-        {
-            Rect(CenterX - BW * 0.45f, TorsoTop - 8.0f, BW * 0.9f, BH * 1.08f, A(Cream, 0.18f));
-        }
+        LastFighterX[Index] = Fighter.X;
+        bLastXValid[Index] = true;
+        PaintFighterArt(
+            Brush,
+            Fighter,
+            Def,
+            CenterX,
+            FeetY,
+            static_cast<float>(Fighter.Facing),
+            Main,
+            Accent,
+            bWalking,
+            TimeSec,
+            Index,
+            560.0f);
     };
 
     auto DrawHitEffect = [&]()
     {
         const FightCore::Simulation& Sim = GameMode->GetSimulation();
-        if (Sim.GetHitFlashTicks() <= 0)
+        const int32 Flash = Sim.GetHitFlashTicks();
+        if (Flash <= 0)
         {
             return;
         }
-        const float Age = 7.0f - static_cast<float>(Sim.GetHitFlashTicks());
-        const float X = 640.0f + (static_cast<float>(Sim.GetLastHitX()) - 600.0f) * 0.8f;
-        const float Y = 560.0f - static_cast<float>(Sim.GetLastHitY()) * 0.8f;
-        const float Length = 18.0f + Age * 5.0f;
-        const float Thickness = 5.0f - Age * 0.45f;
-        const FLinearColor FlashColor = A(Amber, FMath::Clamp(1.0f - Age * 0.1f, 0.25f, 1.0f));
-        Rect(X - Length, Y - Thickness * 0.5f, Length * 2.0f, Thickness, FlashColor);
-        Rect(X - Thickness * 0.5f, Y - Length, Thickness, Length * 2.0f, FlashColor);
-        Rect(X - Length * 0.62f, Y - Length * 0.62f, Length * 0.3f, Length * 0.3f, A(Cream, 0.8f));
-        Rect(X + Length * 0.32f, Y - Length * 0.62f, Length * 0.3f, Length * 0.3f, A(Cream, 0.8f));
-        Rect(X - Length * 0.62f, Y + Length * 0.32f, Length * 0.3f, Length * 0.3f, A(Cream, 0.8f));
-        Rect(X + Length * 0.32f, Y + Length * 0.32f, Length * 0.3f, Length * 0.3f, A(Cream, 0.8f));
+        const float Age = 7.0f - static_cast<float>(Flash);
+        const float X = 640.0f + (static_cast<float>(Sim.GetLastHitX()) - 600.0f) * 0.8f + GameMode->GetShakeX();
+        const float Y = 560.0f - static_cast<float>(Sim.GetLastHitY()) * 0.8f + GameMode->GetShakeY();
+        const bool bBlocked = Sim.WasLastHitBlocked();
+        const FLinearColor Core0 = bBlocked ? FLinearColor(0.70f, 0.92f, 1.0f, 1.0f) : FLinearColor(1.0f, 0.92f, 0.62f, 1.0f);
+        const FLinearColor Core1 = bBlocked ? FLinearColor(0.10f, 0.50f, 0.90f, 1.0f) : FLinearColor(1.0f, 0.50f, 0.12f, 1.0f);
+        const float Fade = FMath::Clamp(1.0f - Age * 0.11f, 0.35f, 1.0f);
+
+        PaintRing(Brush, X, Y, 12.0f + Age * 7.0f, A(Core0, 0.75f * Fade), 3.0f, 26);
+        PaintRing(Brush, X, Y, 6.0f + Age * 4.5f, A(Core1, 0.55f * Fade), 2.5f, 22);
+        for (int32 R = 0; R < 8; ++R)
+        {
+            const float Ang = (6.2831853f / 8.0f) * static_cast<float>(R) + 0.35f;
+            const float L = (R % 2 == 0 ? 46.0f : 26.0f) * (0.5f + Age * 0.10f) * Fade;
+            Line(
+                X + FMath::Cos(Ang) * 6.0f, Y + FMath::Sin(Ang) * 6.0f,
+                X + FMath::Cos(Ang) * L, Y + FMath::Sin(Ang) * L,
+                A(Core0, 0.85f * Fade), 4.0f);
+            Line(
+                X + FMath::Cos(Ang) * 6.0f, Y + FMath::Sin(Ang) * 6.0f,
+                X + FMath::Cos(Ang) * L, Y + FMath::Sin(Ang) * L,
+                A(Core1, 0.55f * Fade), 1.8f);
+        }
+        PaintCircle(Brush, X, Y, 14.0f + Age * 1.4f, A(Core0, 0.95f * Fade));
+        PaintCircle(Brush, X, Y, 7.0f + Age * 0.8f, FLinearColor(1.0f, 1.0f, 1.0f, 0.95f * Fade));
+        for (int32 S = 0; S < 10; ++S)
+        {
+            const float Ang = Hash01(S * 3 + 5) * 6.2831853f;
+            const float D = 14.0f + Age * (8.0f + Hash01(S * 3 + 6) * 12.0f);
+            const float SX = X + FMath::Cos(Ang) * D;
+            const float SY = Y + FMath::Sin(Ang) * D + Age * Age * 0.4f;
+            Rect(SX - 2.0f, SY - 2.0f, 4.0f, 4.0f, A(Core1, 0.9f * Fade));
+        }
+        if (Sim.GetHitstopTicks() > 0)
+        {
+            PaintCircle(Brush, X, Y, 84.0f, FLinearColor(1.0f, 0.95f, 0.80f, 0.05f));
+        }
     };
 
     auto DrawPortrait = [&](int32 CharacterIndex, float CenterX, float CenterY, float Size)
@@ -487,16 +1104,33 @@ void AFightHUD::DrawHUD()
             static_cast<FightCore::CharacterId>(CharacterIndex));
         const FLinearColor Main = CharacterColor(CharacterIndex);
         const FLinearColor Accent = CharacterAccent(CharacterIndex);
-        const float Head = Size * 0.28f;
-        Rect(CenterX - Size * 0.27f, CenterY - Size * 0.02f, Size * 0.54f, Size * 0.54f, A(Main, 0.95f));
-        Rect(CenterX - Size * 0.32f, CenterY + 8.0f, Size * 0.64f, 8.0f, A(Accent, 0.95f));
-        Rect(CenterX - Head * 0.5f, CenterY - Size * 0.3f, Head, Head, A(Accent, 0.98f));
-        Rect(CenterX - Head * 0.36f, CenterY - Size * 0.25f, Head * 0.72f, Head * 0.72f, A(Main, 0.55f));
-        Rect(CenterX + Head * 0.12f, CenterY - Size * 0.18f, 5.0f, 5.0f, Ink);
-        Rect(CenterX - Size * 0.44f, CenterY - Size * 0.02f, Size * 0.12f, Size * 0.42f, A(Ink, 0.94f));
-        Rect(CenterX + Size * 0.32f, CenterY - Size * 0.02f, Size * 0.12f, Size * 0.42f, A(Main, 0.94f));
-        Rect(CenterX - Size * 0.22f, CenterY + Size * 0.46f, Size * 0.16f, Size * 0.3f, A(Ink, 0.92f));
-        Rect(CenterX + Size * 0.06f, CenterY + Size * 0.46f, Size * 0.16f, Size * 0.3f, A(Main, 0.92f));
+        const FCharPalette Pal = PaletteFor(static_cast<FightCore::CharacterId>(CharacterIndex));
+        const float Head = Size * 0.34f;
+        PaintCircle(Brush, CenterX - Size * 0.03f, CenterY + Size * 0.20f, Size * 0.40f, A(Main, 0.25f));
+        PaintLimb(Brush, CenterX, CenterY + Size * 0.10f, CenterX, CenterY + Size * 0.42f, Size * 0.24f, Pal.Suit, Pal.Outline);
+        PaintCircle(Brush, CenterX, CenterY + Size * 0.30f, Size * 0.10f, A(Main, 0.9f));
+        PaintCircle(Brush, CenterX, CenterY - Size * 0.18f, Head + 4.0f, Pal.Outline);
+        PaintCircle(Brush, CenterX, CenterY - Size * 0.18f, Head, Pal.Skin);
+        PaintCircle(Brush, CenterX - Head * 0.28f, CenterY - Size * 0.24f, Head * 0.95f, Pal.Hair);
+        PaintCircle(Brush, CenterX + Head * 0.20f, CenterY - Size * 0.16f, Head * 0.80f, Pal.Skin);
+        Rect(CenterX + Head * 0.24f, CenterY - Size * 0.20f, 5.0f, 3.4f, Pal.Outline);
+        if (static_cast<FightCore::CharacterId>(CharacterIndex) == FightCore::CharacterId::Kaia)
+        {
+            PaintLimb(Brush, CenterX - Head * 0.8f, CenterY - Size * 0.22f, CenterX - Head * 1.7f, CenterY - Size * 0.02f, 7.0f, Pal.Hair, Pal.Outline);
+            Line(CenterX - Head * 0.75f, CenterY - Size * 0.235f, CenterX + Head * 0.70f, CenterY - Size * 0.235f, A(Main, 0.95f), 3.2f);
+        }
+        else if (static_cast<FightCore::CharacterId>(CharacterIndex) == FightCore::CharacterId::Riven)
+        {
+            for (int32 Spike = 0; Spike < 3; ++Spike)
+            {
+                PaintLimb(Brush, CenterX - Head * (0.3f + Spike * 0.28f), CenterY - Size * 0.26f, CenterX - Head * (0.9f + Spike * 0.26f), CenterY - Size * (0.36f + Spike * 0.06f), 6.0f, Pal.Hair, Pal.Outline);
+            }
+        }
+        else
+        {
+            PaintCircle(Brush, CenterX + 2.0f, CenterY - Size * 0.06f, Head * 0.60f, Pal.Hair);
+            Line(CenterX - Head * 0.55f, CenterY - Size * 0.265f, CenterX + Head * 0.60f, CenterY - Size * 0.265f, A(Accent, 0.9f), 3.6f);
+        }
         Rect(CenterX - 42.0f, CenterY + Size * 0.77f, 84.0f, 5.0f, A(Main, 0.8f));
     };
 
@@ -552,19 +1186,21 @@ void AFightHUD::DrawHUD()
         const float Pulse = 0.5f + 0.5f * FMath::Sin(Time * 2.4f);
         Rect(180.0f, 112.0f, 920.0f, 6.0f, A(Cyan, 0.4f + Pulse * 0.45f));
         TextCentered(TEXT("SIDEWINDER ARENA"), 640.0f, 145.0f, 2.5f, Cream, FontLarge);
-        TextCentered(TEXT("A DETERMINISTIC SIDE-VIEW FIGHTING GAME"), 640.0f, 220.0f, 1.0f, Cyan, FontMedium);
-        TextCentered(TEXT("UNREAL ENGINE 5.3  /  REFERENCE BUILD  /  3 FIGHTERS  /  60 HZ SIMULATION"), 640.0f, 252.0f, 0.82f, Muted, FontSmall);
+        TextCentered(TEXT("A DETERMINISTIC SIDE-VIEW FIGHTER  /  KOF-STYLE FRAME SYSTEM"), 640.0f, 220.0f, 1.0f, Cyan, FontMedium);
+        TextCentered(TEXT("UNREAL ENGINE 5.3  /  REFERENCE BUILD 1.3  /  3 FIGHTERS  /  60 HZ SIMULATION"), 640.0f, 252.0f, 0.82f, Muted, FontSmall);
 
-        Rect(300.0f, 330.0f, 680.0f, 182.0f, A(Ink, 0.72f));
-        Border(300.0f, 330.0f, 680.0f, 182.0f, FLinearColor(0.22f, 0.35f, 0.52f, 0.85f), 2.0f);
-        Text(TEXT("MOVE"), 336.0f, 348.0f, 0.9f, Amber, FontSmall);
-        Text(TEXT("A / D or Arrows   Walk          W / Up   Jump"), 336.0f, 378.0f, 0.92f, Cream, FontSmall);
-        Text(TEXT("J  Light        K  Heavy        J in air  Aerial"), 336.0f, 404.0f, 0.92f, Cream, FontSmall);
-        Text(TEXT("S / Down  Guard      U  Throw      L  Special (50 meter)"), 336.0f, 430.0f, 0.92f, Cream, FontSmall);
-        Text(TEXT("Light hit -> Heavy cancels for combos. Guard drains on block and breaks at zero."), 336.0f, 470.0f, 0.76f, Muted, FontSmall);
+        Rect(280.0f, 320.0f, 720.0f, 200.0f, A(Ink, 0.72f));
+        Border(280.0f, 320.0f, 720.0f, 200.0f, FLinearColor(0.22f, 0.35f, 0.52f, 0.85f), 2.0f);
+        Text(TEXT("MOVE"), 316.0f, 336.0f, 0.9f, Amber, FontSmall);
+        Text(TEXT("A / D or Arrows   Walk          W / Up   Jump"), 316.0f, 364.0f, 0.92f, Cream, FontSmall);
+        Text(TEXT("J  Light        K  Heavy        J in air  Aerial"), 316.0f, 390.0f, 0.92f, Cream, FontSmall);
+        Text(TEXT("S / Down  Guard      U  Throw      L  Special (50 meter)"), 316.0f, 416.0f, 0.92f, Cream, FontSmall);
+        Text(TEXT("KOF rules: hitstop on impact, real recovery frames, Light>Light>Heavy>Special cancels."), 316.0f, 452.0f, 0.76f, Muted, FontSmall);
+        Text(TEXT("Combos cap at 8 hits (forced knockdown); air juggles cap at 3; hitstun decays every hit."), 316.0f, 474.0f, 0.76f, Muted, FontSmall);
+        Text(TEXT("Guard drains on block and breaks at zero."), 316.0f, 496.0f, 0.76f, Muted, FontSmall);
 
         TextCentered(TEXT("PRESS ENTER / SPACE TO BEGIN"), 640.0f, 566.0f, 1.35f + Pulse * 0.12f, Cream, FontMedium);
-        TextCentered(TEXT("Esc: back     F1: not used     Build 1.0.0"), 640.0f, 650.0f, 0.78f, Muted, FontSmall);
+        TextCentered(TEXT("Esc: back     Build 1.3.0"), 640.0f, 650.0f, 0.78f, Muted, FontSmall);
         return;
     }
 
@@ -615,6 +1251,7 @@ void AFightHUD::DrawHUD()
     const float P1HealthRatio = FMath::Clamp(static_cast<float>(P1.Health) / FMath::Max(1, P1.MaxHealth), 0.0f, 1.0f);
     Rect(62.0f, 52.0f, 512.0f * P1HealthRatio, 20.0f, P1Color);
     Rect(62.0f, 52.0f, 512.0f * P1HealthRatio, 5.0f, A(Cream, 0.36f));
+    Rect(62.0f, 66.0f, 512.0f * P1HealthRatio, 4.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.22f));
     for (int32 Tick = 1; Tick < 5; ++Tick)
     {
         Rect(58.0f + 520.0f * Tick / 5.0f, 48.0f, 1.0f, 28.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.45f));
@@ -629,6 +1266,7 @@ void AFightHUD::DrawHUD()
     const float P2HealthRatio = FMath::Clamp(static_cast<float>(P2.Health) / FMath::Max(1, P2.MaxHealth), 0.0f, 1.0f);
     Rect(706.0f + 512.0f * (1.0f - P2HealthRatio), 52.0f, 512.0f * P2HealthRatio, 20.0f, P2Color);
     Rect(706.0f + 512.0f * (1.0f - P2HealthRatio), 52.0f, 512.0f * P2HealthRatio, 5.0f, A(Cream, 0.36f));
+    Rect(706.0f + 512.0f * (1.0f - P2HealthRatio), 66.0f, 512.0f * P2HealthRatio, 4.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.22f));
     for (int32 Tick = 1; Tick < 5; ++Tick)
     {
         Rect(702.0f + 520.0f * Tick / 5.0f, 48.0f, 1.0f, 28.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.45f));
@@ -671,6 +1309,56 @@ void AFightHUD::DrawHUD()
     Text(FString::Printf(TEXT("SPECIAL %d/100  [L]"), P1.Meter), 70.0f, 650.0f, 0.78f, P1.Meter >= 50 ? Cyan : Muted, FontSmall);
     TextCentered(FString::Printf(TEXT("SPECIAL %d/100  [L]"), P2.Meter), 1030.0f, 690.0f, 0.72f, P2.Meter >= 50 ? Magenta : Muted, FontSmall);
     Text(TEXT("A/D MOVE   W JUMP   S GUARD   J LIGHT   K HEAVY   U THROW   L SPECIAL"), 640.0f, 705.0f, 0.62f, Muted, FontSmall);
+
+    // Training-style frame readout for P1: shows startup / active / recovery and hitstop.
+    {
+        FString PhaseText;
+        FLinearColor PhaseColor = Muted;
+        if (P1.State == FightCore::ActorState::Attacking)
+        {
+            const FightCore::MoveData& Move = C1.GetMove(P1.CurrentMove);
+            if (P1.MoveFrame < Move.Startup)
+            {
+                PhaseText = FString::Printf(TEXT("%s  STARTUP %d/%d"), ANSI_TO_TCHAR(Move.Name), P1.MoveFrame, Move.Startup);
+                PhaseColor = Amber;
+            }
+            else if (P1.MoveFrame < Move.Startup + Move.Active)
+            {
+                PhaseText = FString::Printf(TEXT("%s  ACTIVE %d/%d"), ANSI_TO_TCHAR(Move.Name), P1.MoveFrame - Move.Startup, Move.Active);
+                PhaseColor = Good;
+            }
+            else
+            {
+                PhaseText = FString::Printf(TEXT("%s  RECOVERY %d/%d"), ANSI_TO_TCHAR(Move.Name), P1.MoveFrame - Move.Startup - Move.Active, Move.Recovery);
+                PhaseColor = Bad;
+            }
+        }
+        else if (P1.State == FightCore::ActorState::Hitstun)
+        {
+            PhaseText = FString::Printf(TEXT("HITSTUN %d"), P1.StateTimer);
+            PhaseColor = Bad;
+        }
+        else if (P1.State == FightCore::ActorState::Blockstun)
+        {
+            PhaseText = FString::Printf(TEXT("BLOCKSTUN %d"), P1.StateTimer);
+            PhaseColor = Cyan;
+        }
+        else if (P1.State == FightCore::ActorState::Knockdown)
+        {
+            PhaseText = FString::Printf(TEXT("KNOCKDOWN %d"), P1.StateTimer);
+            PhaseColor = Muted;
+        }
+        else
+        {
+            PhaseText = TEXT("READY");
+        }
+        if (Sim.GetHitstopTicks() > 0)
+        {
+            PhaseText += FString::Printf(TEXT("   HITSTOP %d"), Sim.GetHitstopTicks());
+            PhaseColor = Cream;
+        }
+        Text(PhaseText, 70.0f, 628.0f, 0.72f, PhaseColor, FontSmall);
+    }
 
     // Combo counters.
     if (Sim.GetComboTimer(0) > 0 && Sim.GetComboCount(0) >= 2)

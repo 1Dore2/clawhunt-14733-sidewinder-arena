@@ -35,6 +35,14 @@
   8. `PROVENANCE.md` 来源/许可/AI 训练授权；
   9. `verification/` 真实构建、运行、试玩日志与截图；`CHANGELOG.md` 设计改版记录、`AI_DEV_TRACE.md` AI 开发轨迹。
 
+## 第 4 轮（v4，2026-12-28）— 手感对标拳皇：命中停顿 + 真实后摇 + 美术升级
+
+- 每个招式必须有可感知的前摇 / 判定 / 后摇；**后摇是硬锁**：`Recovery` 期间不能移动、防御、跳跃或再次出招；空挥不开启取消窗。
+- 命中 / 格挡加入 **Hitstop**：命中瞬间冻结整个核心 `Hitstop` 帧（数值见 `inputs/frame_data.csv` 的 `hitstop` 列），停顿期间的攻击输入进入缓冲并在停顿结束后生效。
+- 取消链加入 KOF target combo：`Light → Light`（最多两下）、`Light → Heavy / Special / Throw`、`Heavy / Aerial → Special`。
+- HUD 增加帧阶段读条（`STARTUP i/n` / `ACTIVE i/n` / `RECOVERY i/n` / `HITSTOP n` / `HITSTUN n`），让后摇与停顿可被直接观察。
+- 画面升级（仍禁止外部美术素材，全部 `AHUD` / `FCanvas` 运行时绘制）：关节骨架人物（前摇=蓄力、判定=出招、后摇=收招回位）、角色武器与发光、挥击残影、格挡护盾、倒地/击倒动画、月晕与月坑、霓虹招牌、楼群窗灯闪烁、余烬粒子、护栏前景。
+
 ## 硬约束
 
 - 不得含真实生产数据、有效凭证、个人隐私或无权对外交付的第三方内容；

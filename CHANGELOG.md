@@ -1,3 +1,24 @@
+# CHANGELOG
+
+## 1.3.0 — 2026-12-28（KOF 手感：命中停顿 + 后摇硬锁 + 美术重绘）
+
+- 实玩反馈：后摇也没有、出招太快、美术不合格 → 按拳皇（KOF）帧规则重做手感，并把 FCanvas 角色从“矩形拼贴”重绘为带骨架姿态的矢量人物
+- `FightCore` 帧数据（`SetMove(...)` 新增第 24 参 `Hitstop`；`inputs/frame_data.csv` 重新导出为 26 列）：
+  - 总帧（KAIA/RIVEN/BRUTUS）：Light 15/13/20 → 19/15/23，Heavy 33/28/41 → 38/30/44，Aerial 22/20/27 → 26/22/28，Throw 27/24/31 → 33/28/35，Special 33/30/43 → 44/37/49
+  - `Hitstop`：KAIA 6/10/7/10/8，RIVEN 5/8/6/9/8，BRUTUS 7/11/8/10/12（Light/Heavy/Aerial/Throw/Special）
+- **Hitstop（命中停顿）**：命中/格挡时整个核心冻结 `Hitstop` 帧（格挡、弹道 -2，下限 3）；`Simulation::Step` 在停顿期间只把玩家攻击输入写入 14 帧缓冲，停顿结束后立刻生效；`DebugForceNeutral` 一并清空 hitstop 与输入缓冲
+- **后摇硬锁**：`Recovery` 期间保持 Attacking，不能移动/防御/跳跃/再出招；空挥（未命中）无取消窗（TC-18 实测 KAIA Light 共 19 帧，第 18 步 Heavy 才起手）
+- **取消链**：新增 `Light → Light`（`ComboCount < 2` 才允许，KOF target combo），其余不变
+- AI 节奏放缓：`DecisionCooldown` 18/10/4 → 24/14/7；Rookie 发呆概率 28% → 32%（冷却 16 → 22）
+- 新测试：`TC-17`（hitstop 冻结 N 帧后恢复）、`TC-18`（后摇硬锁）、`TC-19`（Light→Light 两段）→ `RunTests.bat` **20/20 PASS**；`-fightauto` **14/14 PASS**
+- `FightHUD.cpp` 美术重写（约 1100 行）：
+  - 角色 = 关节骨架（髋/肩/肘/手/膝/脚）+ 描边胶囊肢体 + 高光；头/发（KAIA 马尾、RIVEN 尖发、BRUTUS 胡须）/武器（KAIA 火焰刃、RIVEN 双匕、BRUTUS 拳套）
+  - 姿态：待机呼吸、行走摆腿（用帧间 X 位移检测，顺带修掉旧版 `VX != 0` 恒为假的行走动画 bug）、跳跃收腿、前摇蓄力、判定出招、后摇收招回位、格挡护盾、受击后仰、倒地、KO 旋转星星
+  - 命中火花 = 双层冲击环 + 8 向射线 + 粒子（格挡为蓝色）；必杀蓄力光球、突进速度线；必杀辉光/无敌闪烁
+  - 场景：16 段夜空渐变、54 颗闪烁星、月晕 + 月坑、飘云、远近两层楼群（窗灯闪烁）、5 组霓虹招牌、地平线辉光、透视网格、护栏剪影、30 颗上升余烬、暗角
+  - HUD：血条高光/阴影、训练读条 `STARTUP i/n` / `ACTIVE i/n` / `RECOVERY i/n` / `HITSTOP n` / `HITSTUN n`、标题页 KOF 规则说明、选人卡头像重绘
+- `FightGameMode`：`HitstopTicks > 0` 时屏幕震动不衰减
+- 文档：`task_brief.md` §3.3 帧表重写 + 新增 R-04c；`task_prompt.md` 第 4 轮；`rubric.md` 增 P-17/P-18、B4/D3 与门槛更新；`ACCEPTANCE_MATRIX.md` §7；`verification/README.md` v1.3 证据
 ## 1.2.0 — 2026-12-28（KOF 风格防无限连）
 
 - 实玩反馈：被打一下就被连死 → 复现：角落连按 Light 可无限连（旧规则 TC-16 实测 31 HIT）

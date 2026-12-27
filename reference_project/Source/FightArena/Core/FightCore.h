@@ -124,6 +124,7 @@ struct MoveData
     int GuardDamage = 0;
     int ProjectileSpeed = 0;
     int DashSpeed = 0;
+    int Hitstop = 6;
     bool AirOnly = false;
     bool GroundOnly = true;
     bool Unblockable = false;
@@ -207,6 +208,7 @@ struct Projectile
     int GuardDamage = 0;
     int MeterGain = 0;
     int CancelWindow = 0;
+    int Hitstop = 0;
 };
 
 struct Event
@@ -260,6 +262,8 @@ public:
     int GetLastHitX() const { return LastHitX; }
     int GetLastHitY() const { return LastHitY; }
     int GetHitFlashTicks() const { return HitFlashTicks; }
+    int GetHitstopTicks() const { return HitstopTicks; }
+    bool WasLastHitBlocked() const { return bLastHitBlocked; }
     std::uint64_t GetTotalTicks() const { return TotalTicks; }
     std::uint32_t GetRngState() const { return RngState; }
 
@@ -294,8 +298,9 @@ private:
     Input ChooseAiIntent(int DistanceToOpponent);
 
     void ProcessFighterInput(int Index, const Input& In);
+    MoveId ResolveInputMove(int Index, const Input& In) const;
     bool TryStartMove(int Index, MoveId Requested);
-    bool CanCancelInto(MoveId From, MoveId To) const;
+    bool CanCancelInto(int Index, MoveId From, MoveId To) const;
     void StartMove(int Index, MoveId Requested);
     void ApplyAttackMotion(int Index);
 
@@ -334,6 +339,8 @@ private:
     int LastHitX = 600;
     int LastHitY = 120;
     int HitFlashTicks = 0;
+    int HitstopTicks = 0;
+    bool bLastHitBlocked = false;
     std::uint64_t TotalTicks = 0;
     std::uint32_t RngState = 1;
     std::vector<Event> Events;

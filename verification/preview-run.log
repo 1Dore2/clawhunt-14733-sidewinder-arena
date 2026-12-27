@@ -1,0 +1,70 @@
+﻿05:03:26.581 === preview start ===
+05:03:26.623 window title='FightArena （64-位 Development PCD3D_SM5） ' pid=9460
+05:03:35.732 shot v2-01-title ok=True 1296x759
+05:03:35.924 press vk=0x0D ms=160
+05:03:37.171 shot v2-02-select ok=True 1296x759
+05:03:37.350 press vk=0x0D ms=160
+05:03:40.609 shot v2-03-idle ok=True 1296x759
+05:03:41.239 hold vk=0x44 ms=620
+05:03:41.404 shot v2-04-walk ok=True 1296x759
+05:03:41.503 press vk=0x4A ms=80
+05:03:41.635 shot v2-05-light-startup ok=True 1296x759
+05:03:41.787 shot v2-06-light-active ok=True 1296x759
+05:03:41.957 shot v2-07-light-recovery ok=True 1296x759
+05:03:42.665 press vk=0x4B ms=80
+05:03:42.921 shot v2-08-heavy ok=True 1296x759
+05:03:43.204 shot v2-09-heavy-recovery ok=True 1296x759
+05:03:44.029 press vk=0x57 ms=80
+05:03:44.369 press vk=0x4A ms=80
+05:03:44.538 shot v2-10-aerial ok=True 1296x759
+05:03:45.532 press vk=0x4A ms=70
+05:03:45.919 press vk=0x4B ms=70
+05:03:46.430 press vk=0x4A ms=70
+05:03:46.771 press vk=0x4B ms=70
+05:03:47.283 press vk=0x4A ms=70
+05:03:47.624 press vk=0x4B ms=70
+05:03:48.136 press vk=0x4A ms=70
+05:03:48.476 press vk=0x4B ms=70
+05:03:48.988 press vk=0x4A ms=70
+05:03:49.329 press vk=0x4B ms=70
+05:03:49.808 shot v2-11-meter ok=True 1296x759
+05:03:49.903 press vk=0x4C ms=80
+05:03:50.218 shot v2-12-special ok=True 1296x759
+05:03:50.571 shot v2-13-special2 ok=True 1296x759
+05:03:50.741 copied to A
+05:03:50.742 === preview done ===
+05:27:59.192 === preview start ===
+05:27:59.229 window title='FightArena  ' pid=5228
+05:28:08.349 shot v13-01-title ok=True 1296x759
+05:28:08.551 press vk=0x0D ms=160
+05:28:09.803 shot v13-02-select ok=True 1296x759
+05:28:09.977 press vk=0x0D ms=160
+05:28:13.222 shot v13-03-idle ok=True 1296x759
+05:28:13.852 hold vk=0x44 ms=620
+05:28:14.020 shot v13-04-walk ok=True 1296x759
+05:28:14.115 press vk=0x4A ms=80
+05:28:14.250 shot v13-05-light-startup ok=True 1296x759
+05:28:14.406 shot v13-06-light-active ok=True 1296x759
+05:28:14.589 shot v13-07-light-recovery ok=True 1296x759
+05:28:15.293 press vk=0x4B ms=80
+05:28:15.554 shot v13-08-heavy ok=True 1296x759
+05:28:15.820 shot v13-09-heavy-recovery ok=True 1296x759
+05:28:16.626 press vk=0x57 ms=80
+05:28:16.967 press vk=0x4A ms=80
+05:28:17.138 shot v13-10-aerial ok=True 1296x759
+05:28:18.160 press vk=0x4A ms=70
+05:28:18.501 press vk=0x4B ms=70
+05:28:19.014 press vk=0x4A ms=70
+05:28:19.369 press vk=0x4B ms=70
+05:28:19.881 press vk=0x4A ms=70
+05:28:20.222 press vk=0x4B ms=70
+05:28:20.733 press vk=0x4A ms=70
+05:28:21.090 press vk=0x4B ms=70
+05:28:21.601 press vk=0x4A ms=70
+05:28:21.942 press vk=0x4B ms=70
+05:28:22.424 shot v13-11-meter ok=True 1296x759
+05:28:22.516 press vk=0x4C ms=80
+05:28:22.836 shot v13-12-special ok=True 1296x759
+05:28:23.191 shot v13-13-special2 ok=True 1296x759
+05:28:23.355 copied to A
+05:28:23.356 === preview done ===
