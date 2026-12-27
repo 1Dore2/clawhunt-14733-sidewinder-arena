@@ -23,6 +23,7 @@ public:
     FightCore::Difficulty GetSelectedDifficulty() const { return SelectedDifficulty; }
     float GetShakeX() const { return ShakeX; }
     float GetShakeY() const { return ShakeY; }
+    bool IsAutoRun() const { return bAutoRun; }
 
 private:
     FightApp::Screen Screen = FightApp::Screen::Title;
@@ -36,10 +37,18 @@ private:
     float ShakeX = 0.0f;
     float ShakeY = 0.0f;
 
+    // -fightauto: in-game scripted self-test (reads no keyboard; logs [AUTO] PASS/FAIL lines)
+    bool bAutoRun = false;
+    int32 AutoPhaseTicks = 0;
+    int32 AutoPassed = 0;
+    int32 AutoFailed = 0;
+
     class AFightPlayerController* GetFightController() const;
     void UpdateTitle(AFightPlayerController* Controller);
     void UpdateCharacterSelect(AFightPlayerController* Controller);
     void UpdateFight(float DeltaSeconds, AFightPlayerController* Controller);
     void StartFight();
     void UpdateShake(float DeltaSeconds);
+    void RunAutoSequence();
+    void AutoCheck(const TCHAR* Name, bool bOk, const FString& Detail);
 };
