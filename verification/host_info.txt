@@ -1,0 +1,9 @@
+﻿OS: Microsoft Windows 10 IoT 企业版 LTSC | Version 10.0.19044 | 64 位
+Model: RHEL | RAM_GB=32
+CPU: AMD EPYC 7Y43 48-Core Processor | cores=16 | logical=16
+GPU: NVIDIA GeForce RTX 3060 | driver 32.0.15.6636
+GPU: RayLink Virtual Display Adapter | driver 1.0.2.0
+GPU: Microsoft 基本显示适配器 | driver 10.0.19041.868
+VsDevCmd: present (C:\BuildTools\Common7\Tools\VsDevCmd.bat)
+UE_BUILD_VERSION: { 	"MajorVersion": 5, 	"MinorVersion": 3, 	"PatchVersion": 2, 	"Changelist": 29314046, 	"CompatibleChangelist": 27405482, 	"IsLicenseeVersion": 0, 	"IsPromotedBuild": 1, 	"BranchName": "++UE5+Release-5.3" }
+Generated: 2026-12-27T20:35:13.0566512+08:00

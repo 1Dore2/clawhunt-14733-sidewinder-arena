@@ -3,6 +3,7 @@
 #include "FightArena.h"
 #include "FightHUD.h"
 #include "FightPlayerController.h"
+#include "Engine/World.h"
 #include "HAL/PlatformTime.h"
 
 namespace

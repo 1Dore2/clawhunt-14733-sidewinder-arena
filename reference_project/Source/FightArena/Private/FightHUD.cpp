@@ -2,6 +2,7 @@
 
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
+#include "Engine/World.h"
 #include "FightGameMode.h"
 #include "FightPlayerController.h"
 
@@ -671,9 +672,9 @@ void AFightHUD::DrawHUD()
         TextCentered(bKO ? TEXT("K.O.") : TEXT("TIME"), 640.0f, 290.0f, 2.4f, Bad, FontLarge);
         const int32 Winner = Sim.GetRoundWinner();
         const FString WinnerText = Winner == 0
-            ? FString::Printf(TEXT("%s TAKES THE ROUND"), CoreString(C1.Name))
+            ? FString::Printf(TEXT("%s TAKES THE ROUND"), *CoreString(C1.Name))
             : (Winner == 1
-                ? FString::Printf(TEXT("%s TAKES THE ROUND"), CoreString(C2.Name))
+                ? FString::Printf(TEXT("%s TAKES THE ROUND"), *CoreString(C2.Name))
                 : TEXT("DRAW ROUND"));
         TextCentered(WinnerText, 640.0f, 356.0f, 1.05f, Cream, FontMedium);
     }

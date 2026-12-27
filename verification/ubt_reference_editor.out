@@ -1,0 +1,33 @@
+Using bundled DotNet SDK version: 6.0.302
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" FightArenaEditor Win64 Development -Project="C:\work\fight3\14733\reference_project\FightArena.uproject" -WaitMutex -FromMsBuild -log="C:\work\fight3\14733\verification\ubt_reference_editor.log"
+Log file: C:\work\fight3\14733\verification\ubt_reference_editor.log
+Creating makefile for FightArenaEditor (no existing makefile)
+Parsing headers for FightArenaEditor
+  Running Internal UnrealHeaderTool C:\work\fight3\14733\reference_project\FightArena.uproject C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\FightArenaEditor\Development\FightArenaEditor.uhtmanifest -WarningsAsErrors -installed
+Total of 8 written
+Reflection code generated for FightArenaEditor in 1.0857209 seconds
+Building FightArenaEditor...
+Using Visual Studio 2022 14.44.35230 toolchain (C:\BuildTools\VC\Tools\MSVC\14.44.35207) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+Determining max actions to execute in parallel (16 physical cores, 16 logical cores)
+  Executing up to 16 processes, one per physical core
+------ Building 14 action(s) started ------
+[1/14] Resource Default.rc2
+[2/14] Compile [x64] SharedPCH.Engine.Cpp20.cpp
+Detected compiler newer than Visual Studio 2022, please update min version checking in WindowsPlatformCompilerSetup.h
+C:\Users\Administrator\Epic Games\UE_5.3\Engine\Source\Runtime\Engine\Classes\Engine\SkeletalMesh.h(799): warning C4996: 'FBoneMirrorInfo': FBoneMirrorInfo is deprecated. Please use UMirrorDataTable for mirroring support. Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+[3/14] Compile [x64] FightArena.init.gen.cpp
+[4/14] Compile [x64] FightArena.cpp
+[5/14] Compile [x64] FightPlayerController.gen.cpp
+[6/14] Compile [x64] FightHUD.gen.cpp
+[7/14] Compile [x64] FightCore.cpp
+[8/14] Compile [x64] FightGameMode.gen.cpp
+[9/14] Compile [x64] FightGameMode.cpp
+[10/14] Compile [x64] FightPlayerController.cpp
+[11/14] Compile [x64] FightHUD.cpp
+[12/14] Link [x64] UnrealEditor-FightArena.lib
+  ���ڴ����� C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.lib �Ͷ��� C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.exp
+[13/14] Link [x64] UnrealEditor-FightArena.dll
+  ���ڴ����� C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.sup.lib �Ͷ��� C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.sup.exp
+[14/14] WriteMetadata FightArenaEditor.target
+Total time in Parallel executor: 38.19 seconds
+Total execution time: 47.52 seconds

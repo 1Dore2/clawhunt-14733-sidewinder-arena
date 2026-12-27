@@ -119,6 +119,31 @@ C:\work\fight3\14733\verifier\RunTests.bat
 
 `RunTests.bat` 使用 `C:\BuildTools\Common7\Tools\VsDevCmd.bat` + `cl /std:c++17 /EHsc /W4 /utf-8`，编译 `FightCore.cpp` + `FightCoreTests.cpp` 并运行，打印每条 `[PASS]/[FAIL]` 与 `SUMMARY passed= failed=`，返回失败条数作为退出码。
 
+## 实测结果（摘要，原始证据见 `verification/`）
+
+| 步骤 | 命令 / 产物 | 结果 |
+|---|---|---|
+| 规则层自动测试 | `C:\work\fight3\14733\verifier\RunTests.bat` | `SUMMARY passed=16 failed=0`，`RC=0`（`verification/RunTests.actual.log`） |
+| 参考工程 clean build | `Build.bat FightArenaEditor Win64 Development -Project=...\FightArena.uproject -WaitMutex -FromMsBuild` | `Building 14 action(s)`，`47.52 s`，`EXIT=0`（`verification/ubt_reference_editor.out`） |
+| 起始工程 build | `Build.bat FightArenaStarterEditor Win64 Development -Project=...\FightArenaStarter.uproject` | `11 actions`，`46.97 s`，`EXIT=0`（`verification/ubt_starter_editor.out`） |
+| 运行 | `UnrealEditor.exe ...\FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=...\verification\run_reference.log` | `Game class is 'FightGameMode'`；`LogFightArena: Match start` ×2；无 Fatal（`verification/run_reference.log`） |
+| 自动试玩 | `powershell -File verification\playtest.ps1`（`keybd_event` + `PrintWindow` 只截游戏窗口） | 21 张截图、`playtest-run.log`、`playtest-notes.md`；`12-result.png` = `RIVAL WINS / ROUNDS 0 - 2`；`13-restart.png` = 新一场 `ROUND 1` |
+
+### 工具链注意（实测踩到，如实记录）
+
+- 本机是 **MSVC 14.44（VS 2022 17.14）+ Windows SDK 10.0.26100.0**，比 UE 5.3 发布时认识的编译器新。UBT 会打印 `Detected compiler newer than Visual Studio 2022...`，并因引擎头 `Engine/Source/Runtime/Core/Public/Experimental/ConcurrentLinearAllocator.h` 里的 `#elif __has_feature(address_sanitizer)` 报 `C4668`。处理方式：把该行改成等价的 `#elif defined(__has_feature)` + 嵌套 `#if`（只改本地引擎副本；用 UE 5.3 官方支持的 VS 2022 17.8 / MSVC 14.38 工具链不需要这一步）。
+- 构建前若 UE 编辑器开着，UBT 会报 `Unable to build while Live Coding is active` —— 先关编辑器再构建。
+- 运行之前需要 .NET Framework 4.8 Developer Pack（`NETFXSDK`），否则 UBT 报 `Could not find NetFxSDK install dir ... SwarmInterface`。
+- 运行命令也可以写成批处理（`verification/` 的实测就是这样启动的）：
+
+```bat
+@echo off
+set UE=C:\Users\Administrator\Epic Games\UE_5.3
+set PROJ=C:\work\fight3\14733\reference_project\FightArena.uproject
+set LOG=C:\work\fight3\14733\verification\run_reference.log
+start "" "%UE%\Engine\Binaries\Win64\UnrealEditor.exe" "%PROJ%" -game -windowed -ResX=1280 -ResY=720 -abslog="%LOG%"
+```
+
 ## 验收
 
 1. **自动测试**：`verifier/RunTests.actual.log` 退出码 0、16/16 PASS

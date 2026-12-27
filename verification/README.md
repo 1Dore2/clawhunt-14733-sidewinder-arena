@@ -1,0 +1,57 @@
+# 构建、运行与试玩证据（verification）
+
+全部原始日志与截图来自同一台云 Windows 机器，时间为北京时间（UTC+8）。
+
+## 环境（实测，见 `host_info.txt` / `engine_version.txt`）
+
+| 项 | 值 |
+|---|---|
+| 主机 | 云桌面，Windows 10 IoT Enterprise LTSC 10.0.19044 x64 |
+| CPU / 内存 | AMD EPYC 7Y43 16 vCPU（16 逻辑核）/ 32 GB |
+| GPU | NVIDIA GeForce RTX 3060，驱动 32.0.15.6636（另有两个虚拟显示适配器） |
+| 引擎 | Unreal Engine 5.3.2，CL 29314046，Branch `++UE5+Release-5.3`（`engine_version.txt` 为 Build.version 原文） |
+| 引擎安装路径 | `C:\Users\Administrator\Epic Games\UE_5.3`（Epic Games Launcher 5.30 / 新启动器，UE_5.3 全量含 engine_source/templates） |
+| 编译器 | Visual Studio 2022 Build Tools，MSVC 14.44.35207（VS 17.14），Windows SDK 10.0.26100.0 |
+| .NET | 系统自带 + `ndp48-devpack`（.NET Framework 4.8 Developer Pack，提供 NETFXSDK） |
+| 工程路径 | `C:\work\fight3\14733\reference_project\FightArena.uproject` |
+
+## 文件清单
+
+| 文件 | 内容 |
+|---|---|
+| `RunTests.actual.log` | 规则层 16 用例自动测试（`cmd /v:on /c "cd /d ...\verifier & call RunTests.bat & echo RC=!ERRORLEVEL!"`） |
+| `ubt_reference_editor.out` / `.log` / `.exit` | 参考工程 **clean build**：删除 `Intermediate/` + `Binaries/` 后 `Build.bat FightArenaEditor Win64 Development -Project=... -WaitMutex -FromMsBuild` 原始输出（14 actions，47.52 s），退出码见 `.exit`（EXIT=0） |
+| `ubt_starter_editor.out` / `.log` / `.exit` | 起始工程构建：`Build.bat FightArenaStarterEditor Win64 Development -Project=...`（11 actions，46.97 s），`EXIT=0` |
+| `run_reference.log` | 运行日志：`UnrealEditor.exe FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=...`（`Game class is 'FightGameMode'`、`Viewport resized to 1280x720, mode Windowed`、`LogFightArena: Match start` ×2，无 Fatal） |
+| `playtest-run.log` | `playtest.ps1` 的逐条操作记录（每次按键 VK/时长、每张截图的 ok 与分辨率） |
+| `playtest.ps1` | 试玩脚本：`keybd_event` 发键 + `PrintWindow` 只截游戏窗口（不截桌面） |
+| `screenshots/` | 21 张游戏窗口截图（01-title … 15-idle-60s）+ `probe-title.png` |
+| `playtest-notes.md` | 按 `rubric.md` P-01..P-16 的实际观察与 20 项打分 |
+
+## 结果摘要
+
+1. **规则层自动测试**：`verifier/RunTests.bat` → `SUMMARY passed=16 failed=0`，进程退出码 `RC=0`（2026-12-27 20:44）。
+2. **参考工程 clean build**：`EXIT=0`。输出关键行：
+   ```
+   Using Visual Studio 2022 14.44.35230 toolchain (C:\BuildTools\VC\Tools\MSVC\14.44.35207) and Windows 10.0.26100.0 SDK
+   ------ Building 14 action(s) started ------
+   [11/14] Compile [x64] FightHUD.cpp
+   [13/14] Link [x64] UnrealEditor-FightArena.dll
+   Total execution time: 47.52 seconds
+   ```
+3. **起始工程**：`EXIT=0`（`Building 11 action(s)`，`Total execution time: 46.97 seconds`，`UnrealEditor-FightArenaStarter.dll`）。
+4. **运行**：窗口标题 `FightArena （64-位 Development PCD3D_SM5）`，客户区 1280×720（窗口 1296×759 含边框），
+   `LogLoad: Game class is 'FightGameMode'`，两次 `LogFightArena: Match start: P1=1 P2=0 Difficulty=FIGHTER Seed=4142297195 / Seed=663533354`。
+5. **试玩**：`playtest-run.log` 显示 00:47:01 开始、00:49:44 结束（含 60 秒无输入段落），所有 21 张截图 `ok=True`。
+   `12-result.png` / `11b-late-match.png` = `RIVAL WINS / ROUNDS 0 - 2 / TIME 52`；
+   `12b-back-to-select.png` 回到选人；`13-restart.png` 重新开赛为 `ROUND 1`、计时 59、双方面板重置。
+
+## 与本机编译器有关的两个已解决点（如实记录）
+
+1. **MSVC 14.44 比 UE 5.3 认识的版本新**：UBT 提示 `Detected compiler newer than Visual Studio 2022, please update min version checking in WindowsPlatformCompilerSetup.h`，
+   随后 `Engine/Source/Runtime/Core/Public/Experimental/ConcurrentLinearAllocator.h(31): error C4668: __has_feature 未定义`。
+   处理：把该行 `#elif __has_feature(address_sanitizer)` 改为 `#elif defined(__has_feature)` + 嵌套 `#if __has_feature(...)` 的等价结构（引擎副本本地修改，只影响此机；用 VS 17.8 / MSVC 14.38 等 UE 5.3 官方支持的工具链不需要）。
+2. **项目自身一处 FString::Printf 用 FString 走 `%s`**：`FightHUD.cpp` 中 `FString::Printf(TEXT("%s TAKES THE ROUND"), CoreString(C1.Name))`
+   在 UE 5.3 的编译期格式检查下 `static_assert failed: 'Invalid argument(s) passed to FString::Printf'`；改成 `*CoreString(C1.Name)`（`const TCHAR*`）后通过，已同步到仓库源码。
+3. **构建时编辑器占用**：先 `taskkill /im UnrealEditor.exe /f` 再构建（否则 UBT 报 `Unable to build while Live Coding is active`）。
+4. **运行提交方式**：通过 `Win32_Process.Create`（WMI）启动游戏，使其脱离青椒命令通道的进程树，避免命令结束后被回收；`run_reference.bat` 内容见 `../README.md`。

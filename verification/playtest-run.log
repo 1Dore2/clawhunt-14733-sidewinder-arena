@@ -1,0 +1,218 @@
+﻿00:47:01.165 === playtest start ===
+00:47:01.211 window title='FightArena （64-位 Development PCD3D_SM5） ' pid=8576
+00:47:11.324 shot 01-title ok=True 1296x759
+00:47:11.561 press vk=0x0D ms=160
+00:47:13.099 shot 02-select ok=True 1296x759
+00:47:13.235 press vk=0x44 ms=120
+00:47:13.684 press vk=0x51 ms=120
+00:47:14.118 press vk=0x32 ms=120
+00:47:14.670 shot 02b-select-changed ok=True 1296x759
+00:47:14.800 press vk=0x33 ms=120
+00:47:15.250 shot 02c-select-master ok=True 1296x759
+00:47:15.374 press vk=0x32 ms=120
+00:47:15.870 press vk=0x0D ms=160
+00:47:16.418 shot 03-round-intro ok=True 1296x759
+00:47:18.965 shot 03b-fighting-start ok=True 1296x759
+00:47:19.977 hold vk=0x44 ms=1000
+00:47:20.232 shot 04-walk-right ok=True 1296x759
+00:47:20.334 press vk=0x57 ms=90
+00:47:20.629 shot 04b-jump ok=True 1296x759
+00:47:20.721 press vk=0x4A ms=90
+00:47:21.283 shot 04c-aerial ok=True 1296x759
+00:47:22.705 hold vk=0x44 ms=500
+00:47:22.798 press vk=0x4A ms=80
+00:47:23.015 press vk=0x4B ms=80
+00:47:23.264 shot 05-light-heavy ok=True 1296x759
+00:47:25.480 hold vk=0x53 ms=1500
+00:47:25.514 shot 07-guard-hold ok=True 1296x759
+00:47:25.728 hold2 vk1=0x53 vk2=0x55 ms=200
+00:47:25.945 hold2 vk1=0x53 vk2=0x55 ms=200
+00:47:26.496 shot 08-throw ok=True 1296x759
+00:47:27.386 press vk=0x4A ms=70
+00:47:27.851 press vk=0x4B ms=70
+00:47:28.456 press vk=0x4A ms=70
+00:47:28.921 press vk=0x4B ms=70
+00:47:29.541 press vk=0x4A ms=70
+00:47:30.006 press vk=0x4B ms=70
+00:47:30.610 press vk=0x4A ms=70
+00:47:31.091 press vk=0x4B ms=70
+00:47:31.695 press vk=0x4A ms=70
+00:47:32.160 press vk=0x4B ms=70
+00:47:32.765 press vk=0x4A ms=70
+00:47:33.245 press vk=0x4B ms=70
+00:47:33.812 shot 09a-meter ok=True 1296x759
+00:47:33.912 press vk=0x4C ms=90
+00:47:34.297 shot 09b-special ok=True 1296x759
+00:47:35.524 hold vk=0x44 ms=300
+00:47:35.617 press vk=0x4A ms=80
+00:47:35.834 press vk=0x4B ms=80
+00:47:36.067 shot 10-combo ok=True 1296x759
+00:47:37.213 hold vk=0x44 ms=420
+00:47:37.291 press vk=0x4A ms=70
+00:47:37.523 press vk=0x4B ms=70
+00:47:37.864 press vk=0x4C ms=70
+00:47:38.608 hold vk=0x44 ms=420
+00:47:38.712 press vk=0x4A ms=70
+00:47:38.949 press vk=0x4B ms=70
+00:47:39.290 press vk=0x4C ms=70
+00:47:40.034 hold vk=0x44 ms=420
+00:47:40.112 press vk=0x4A ms=70
+00:47:40.344 press vk=0x4B ms=70
+00:47:40.716 press vk=0x4C ms=70
+00:47:41.476 hold vk=0x44 ms=420
+00:47:41.553 press vk=0x4A ms=70
+00:47:41.786 press vk=0x4B ms=70
+00:47:42.127 press vk=0x4C ms=70
+00:47:42.871 hold vk=0x44 ms=420
+00:47:42.948 press vk=0x4A ms=70
+00:47:43.181 press vk=0x4B ms=70
+00:47:43.522 press vk=0x4C ms=70
+00:47:44.266 hold vk=0x44 ms=420
+00:47:44.343 press vk=0x4A ms=70
+00:47:44.607 press vk=0x4B ms=70
+00:47:44.948 press vk=0x4C ms=70
+00:47:45.692 hold vk=0x44 ms=420
+00:47:45.769 press vk=0x4A ms=70
+00:47:46.002 press vk=0x4B ms=70
+00:47:46.343 press vk=0x4C ms=70
+00:47:47.102 hold vk=0x44 ms=420
+00:47:47.180 press vk=0x4A ms=70
+00:47:47.412 press vk=0x4B ms=70
+00:47:47.753 press vk=0x4C ms=70
+00:47:48.497 hold vk=0x44 ms=420
+00:47:48.590 press vk=0x4A ms=70
+00:47:48.823 press vk=0x4B ms=70
+00:47:49.164 press vk=0x4C ms=70
+00:47:49.908 hold vk=0x44 ms=420
+00:47:49.985 press vk=0x4A ms=70
+00:47:50.218 press vk=0x4B ms=70
+00:47:50.574 press vk=0x4C ms=70
+00:47:51.328 hold vk=0x44 ms=420
+00:47:51.427 press vk=0x4A ms=70
+00:47:51.659 press vk=0x4B ms=70
+00:47:52.000 press vk=0x4C ms=70
+00:47:52.760 hold vk=0x44 ms=420
+00:47:52.837 press vk=0x4A ms=70
+00:47:53.070 press vk=0x4B ms=70
+00:47:53.411 press vk=0x4C ms=70
+00:47:54.155 hold vk=0x44 ms=420
+00:47:54.248 press vk=0x4A ms=70
+00:47:54.496 press vk=0x4B ms=70
+00:47:54.837 press vk=0x4C ms=70
+00:47:55.182 shot 11-mid-match ok=True 1296x759
+00:47:55.612 hold vk=0x44 ms=420
+00:47:55.689 press vk=0x4A ms=70
+00:47:55.937 press vk=0x4B ms=70
+00:47:56.294 press vk=0x4C ms=70
+00:47:57.038 hold vk=0x44 ms=420
+00:47:57.115 press vk=0x4A ms=70
+00:47:57.348 press vk=0x4B ms=70
+00:47:57.689 press vk=0x4C ms=70
+00:47:58.433 hold vk=0x44 ms=420
+00:47:58.510 press vk=0x4A ms=70
+00:47:58.743 press vk=0x4B ms=70
+00:47:59.084 press vk=0x4C ms=70
+00:47:59.828 hold vk=0x44 ms=420
+00:47:59.905 press vk=0x4A ms=70
+00:48:00.153 press vk=0x4B ms=70
+00:48:00.510 press vk=0x4C ms=70
+00:48:01.254 hold vk=0x44 ms=420
+00:48:01.331 press vk=0x4A ms=70
+00:48:01.564 press vk=0x4B ms=70
+00:48:01.905 press vk=0x4C ms=70
+00:48:02.664 hold vk=0x44 ms=420
+00:48:02.742 press vk=0x4A ms=70
+00:48:02.974 press vk=0x4B ms=70
+00:48:03.315 press vk=0x4C ms=70
+00:48:04.059 hold vk=0x44 ms=420
+00:48:04.137 press vk=0x4A ms=70
+00:48:04.369 press vk=0x4B ms=70
+00:48:04.711 press vk=0x4C ms=70
+00:48:05.454 hold vk=0x44 ms=420
+00:48:05.532 press vk=0x4A ms=70
+00:48:05.764 press vk=0x4B ms=70
+00:48:06.121 press vk=0x4C ms=70
+00:48:06.865 hold vk=0x44 ms=420
+00:48:06.942 press vk=0x4A ms=70
+00:48:07.175 press vk=0x4B ms=70
+00:48:07.516 press vk=0x4C ms=70
+00:48:08.276 hold vk=0x44 ms=420
+00:48:08.353 press vk=0x4A ms=70
+00:48:08.585 press vk=0x4B ms=70
+00:48:08.926 press vk=0x4C ms=70
+00:48:09.670 hold vk=0x44 ms=420
+00:48:09.763 press vk=0x4A ms=70
+00:48:10.011 press vk=0x4B ms=70
+00:48:10.353 press vk=0x4C ms=70
+00:48:11.096 hold vk=0x44 ms=420
+00:48:11.174 press vk=0x4A ms=70
+00:48:11.406 press vk=0x4B ms=70
+00:48:11.763 press vk=0x4C ms=70
+00:48:12.522 hold vk=0x44 ms=420
+00:48:12.600 press vk=0x4A ms=70
+00:48:12.832 press vk=0x4B ms=70
+00:48:13.173 press vk=0x4C ms=70
+00:48:13.917 hold vk=0x44 ms=420
+00:48:13.995 press vk=0x4A ms=70
+00:48:14.227 press vk=0x4B ms=70
+00:48:14.568 press vk=0x4C ms=70
+00:48:15.312 hold vk=0x44 ms=420
+00:48:15.390 press vk=0x4A ms=70
+00:48:15.638 press vk=0x4B ms=70
+00:48:15.979 press vk=0x4C ms=70
+00:48:16.723 hold vk=0x44 ms=420
+00:48:16.801 press vk=0x4A ms=70
+00:48:17.033 press vk=0x4B ms=70
+00:48:17.375 press vk=0x4C ms=70
+00:48:18.133 hold vk=0x44 ms=420
+00:48:18.211 press vk=0x4A ms=70
+00:48:18.443 press vk=0x4B ms=70
+00:48:18.784 press vk=0x4C ms=70
+00:48:19.528 hold vk=0x44 ms=420
+00:48:19.621 press vk=0x4A ms=70
+00:48:19.854 press vk=0x4B ms=70
+00:48:20.195 press vk=0x4C ms=70
+00:48:20.939 hold vk=0x44 ms=420
+00:48:21.016 press vk=0x4A ms=70
+00:48:21.249 press vk=0x4B ms=70
+00:48:21.605 press vk=0x4C ms=70
+00:48:22.351 hold vk=0x44 ms=420
+00:48:22.427 press vk=0x4A ms=70
+00:48:22.659 press vk=0x4B ms=70
+00:48:23.000 press vk=0x4C ms=70
+00:48:23.760 hold vk=0x44 ms=420
+00:48:23.838 press vk=0x4A ms=70
+00:48:24.070 press vk=0x4B ms=70
+00:48:24.411 press vk=0x4C ms=70
+00:48:25.155 hold vk=0x44 ms=420
+00:48:25.248 press vk=0x4A ms=70
+00:48:25.496 press vk=0x4B ms=70
+00:48:25.837 press vk=0x4C ms=70
+00:48:26.581 hold vk=0x44 ms=420
+00:48:26.658 press vk=0x4A ms=70
+00:48:26.891 press vk=0x4B ms=70
+00:48:27.247 press vk=0x4C ms=70
+00:48:28.007 hold vk=0x44 ms=420
+00:48:28.084 press vk=0x4A ms=70
+00:48:28.317 press vk=0x4B ms=70
+00:48:28.658 press vk=0x4C ms=70
+00:48:29.402 hold vk=0x44 ms=420
+00:48:29.479 press vk=0x4A ms=70
+00:48:29.712 press vk=0x4B ms=70
+00:48:30.053 press vk=0x4C ms=70
+00:48:30.797 hold vk=0x44 ms=420
+00:48:30.874 press vk=0x4A ms=70
+00:48:31.122 press vk=0x4B ms=70
+00:48:31.479 press vk=0x4C ms=70
+00:48:32.223 hold vk=0x44 ms=420
+00:48:32.300 press vk=0x4A ms=70
+00:48:32.533 press vk=0x4B ms=70
+00:48:32.874 press vk=0x4C ms=70
+00:48:33.229 shot 11b-late-match ok=True 1296x759
+00:48:35.280 shot 12-result ok=True 1296x759
+00:48:36.067 press vk=0x0D ms=160
+00:48:37.315 shot 12b-back-to-select ok=True 1296x759
+00:48:37.493 press vk=0x0D ms=160
+00:48:40.130 shot 13-restart ok=True 1296x759
+00:49:44.179 shot 15-idle-60s ok=True 1296x759
+00:49:44.180 sequence complete
