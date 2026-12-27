@@ -4,6 +4,23 @@
 
 所有画面由代码在运行时绘制，不依赖任何外部美术 / 音频 / 字体素材。
 
+## 订单验收条款（原文 1:1）
+
+> 本单由平台方代客户发布。完整游戏开发题（引擎：Unreal）：从原始需求出发做出可玩、可验收的游戏版本。
+> 本单玩法：横版格斗；难度：专家。每题须含：原始需求、起始工程或素材、可复现运行环境、参考成品。
+> 验收材料优先同时给：1. 可执行测试程序（预设操作校验行为）；2. Agent 试玩方案（操作说明/目标/评分 rubric）。
+> 加分：设计改版记录、AI 开发轨迹、试玩反馈。
+
+| # | 验收条款原文 | 对应交付物 | 状态 |
+|---|---|---|---|
+| 1 | 一道完整的「横版格斗·Unreal」题：原始需求、起始工程/素材、运行环境、参考成品齐全。 | `task_brief.md`、`starter_project/`、`inputs/README.md`、`README.md` 环境节、`reference_project/` | 已交付（UE 构建证据见 `verification/`） |
+| 2 | 参考工程能在所述环境运行，游戏可玩、任务可验收。 | `reference_project/` + `verification/` 中构建/运行/试玩日志 | 已交付（实测记录见 `verification/README.md`） |
+| 3 | 至少一种验收材料（可执行测试或 Agent 试玩含 rubric），两种更佳。 | `verifier/`（16 用例自动测试）+ `rubric.md`（16 步 / 20 项试玩 rubric） | 两种齐全 |
+| 4 | 每项验收对应原始需求，有明确达标条件。 | `ACCEPTANCE_MATRIX.md` 的 R-01..R-10 映射 + `rubric.md` 打分条件 | 已映射 |
+| 5 | 附工程与素材来源及授权说明。 | `PROVENANCE.md`、`LICENSE` | 已附（含 AI 训练/评测授权） |
+
+加分项对应：设计改版记录 → `CHANGELOG.md`；AI 开发轨迹 → `AI_DEV_TRACE.md`；试玩反馈 → `verification/` 试玩记录与 `rubric.md` 打分表。
+
 ## 目录
 
 | 路径 | 内容 |
