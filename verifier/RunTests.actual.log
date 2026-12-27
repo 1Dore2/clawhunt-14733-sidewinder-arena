@@ -1,0 +1,24 @@
+UTC=2026-12-27T11:45:07.067372Z
+RETURN_CODE=0
+
+FightCoreTests.cpp
+FightCore.cpp
+正在生成代码...
+[PASS] TC-01 3 characters x 6 defined moves, valid frame data and 50-meter specials
+[PASS] TC-02 Light attack connects, reports Hit, and subtracts exact damage
+[PASS] TC-03 Heavy attack has longer startup and higher damage than light
+[PASS] TC-04 Jump + attack starts and lands the aerial move while airborne
+[PASS] TC-05 Guard produces chip damage, Block event, and guard-meter loss
+[PASS] TC-06 Throw is unblockable, causes knockdown in range, and whiffs outside range
+[PASS] TC-07 Special is meter-gated, consumes 50, spawns projectile, and deals 120
+[PASS] TC-08 Light cancels into heavy; second hit is scaled to 76 and combo counter is 2
+[PASS] TC-09 Two knockout rounds win the best-of-three match
+[PASS] TC-10 Timeout awards the round to the fighter with more health
+[PASS] TC-11 Heavy knockback is applied and clamped at the arena edge
+[PASS] TC-12 Depleting guard meter emits GuardBreak and puts the defender in hitstun
+[PASS] TC-13A Repeated no-input rounds reach a finite MatchOver state
+[PASS] TC-13B Five equal-health timeouts resolve as a drawn match
+[PASS] TC-14 Fixed-step simulation is deterministic for identical seed and inputs
+[PASS] TC-15 Master AI deals more damage than Rookie over the same scripted window
+[INFO] TC-15 AI damage Rookie=1530 Fighter=2039 Master=2048
+SUMMARY passed=16 failed=0

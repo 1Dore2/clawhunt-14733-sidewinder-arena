@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.3",
+  "Category": "Games",
+  "Description": "Sidewinder Arena - deterministic side-view fighting game reference project for the ClawHunt Unreal task package.",
+  "Modules": [
+    {
+      "Name": "FightArena",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}

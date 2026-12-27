@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.3",
+  "Category": "Games",
+  "Description": "Sidewinder Arena starter skeleton for the ClawHunt Unreal task pack (UE 5.3, Windows).",
+  "Modules": [
+    {
+      "Name": "FightArenaStarter",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
