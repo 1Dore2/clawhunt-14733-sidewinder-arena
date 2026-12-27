@@ -153,6 +153,17 @@ void AFightHUD::DrawHUD()
             Rect(0.0f, Band * 48.0f, 1280.0f, 50.0f, Color);
         }
 
+        // Twinkling star field.
+        static const int32 StarSeeds[] = { 91, 37, 143, 61, 208, 119, 57, 173, 233, 81, 19, 164, 122, 249, 67, 199 };
+        const float StageTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
+        for (int32 S = 0; S < 16; ++S)
+        {
+            const float SX = 36.0f + static_cast<float>(S) * 78.0f + ShakeX * 0.1f;
+            const float SY = 26.0f + static_cast<float>(StarSeeds[S] % 150) + ShakeY * 0.1f;
+            const float Twinkle = 0.22f + 0.22f * FMath::Sin(StageTime * (1.4f + static_cast<float>(S % 5) * 0.37f) + static_cast<float>(S) * 1.3f);
+            Rect(SX, SY, 2.0f, 2.0f, FLinearColor(0.85f, 0.92f, 1.0f, Twinkle));
+        }
+
         // Stylized moon made of stacked rectangles.
         Rect(1045.0f + ShakeX * 0.25f, 92.0f + ShakeY * 0.25f, 92.0f, 92.0f, FLinearColor(0.98f, 0.85f, 0.55f, 0.16f));
         Rect(1025.0f + ShakeX * 0.25f, 112.0f + ShakeY * 0.25f, 132.0f, 52.0f, FLinearColor(0.98f, 0.85f, 0.55f, 0.16f));
@@ -270,7 +281,10 @@ void AFightHUD::DrawHUD()
             Lean = -Dir * 15.0f;
             Crouch = 6.0f;
         }
-        const float BaseY = FeetY + Crouch;
+        const float ActorTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
+        const float BobOffset = (Fighter.State == FightCore::ActorState::Neutral && Fighter.Y == 0 && Fighter.VX == 0)
+            ? FMath::Sin(ActorTime * 5.2f + static_cast<float>(Index) * 1.7f) * 1.8f : 0.0f;
+        const float BaseY = FeetY + Crouch + BobOffset;
         const float TorsoBottom = BaseY - BH * 0.4f;
         const float TorsoTop = BaseY - BH * 0.78f;
         const float HeadSize = FMath::Clamp(BW * 0.44f, 26.0f, 38.0f);
@@ -316,7 +330,9 @@ void AFightHUD::DrawHUD()
         const float LegTop = TorsoBottom;
         const float LegBottom = BaseY;
         const float LegWidth = FMath::Clamp(BW * 0.18f, 10.0f, 18.0f);
-        const float LegOffset = bAirborne ? BW * 0.14f : BW * 0.2f;
+        const float WalkCycle = (Fighter.State == FightCore::ActorState::Neutral && Fighter.Y == 0 && Fighter.VX != 0)
+            ? FMath::Sin(ActorTime * 16.0f) : 0.0f;
+        const float LegOffset = (bAirborne ? BW * 0.14f : BW * 0.2f) + WalkCycle * 5.0f;
         const float LegKick = bActiveAttack && (AttackMove == FightCore::MoveId::Heavy || AttackMove == FightCore::MoveId::Aerial)
             ? AttackExtension * 0.55f
             : 0.0f;
@@ -404,6 +420,32 @@ void AFightHUD::DrawHUD()
                 ShoulderY + BH * 0.22f,
                 11.0f,
                 A(Accent, 0.94f));
+        }
+
+        // Per-character weapon / silhouette accent.
+        const float HandFrontX = CenterX + Dir * BW * 0.40f;
+        const float HandY = ShoulderY + BH * 0.16f;
+        if (Fighter.Character == FightCore::CharacterId::Kaia)
+        {
+            DrawArm(CenterX - Dir * BW * 0.10f, ShoulderY + BH * 0.30f, HandFrontX + Dir * 30.0f, HandY - BH * 0.24f, 4.0f, A(Cyan, 0.9f));
+            Rect(HandFrontX + Dir * 30.0f - 5.0f, HandY - BH * 0.24f - 5.0f, 10.0f, 10.0f, FLinearColor(0.55f, 0.95f, 1.0f, 0.95f));
+        }
+        else if (Fighter.Character == FightCore::CharacterId::Riven)
+        {
+            DrawArm(HandFrontX, HandY, HandFrontX + Dir * 20.0f, HandY - 26.0f, 4.0f, A(Accent, 0.95f));
+            DrawArm(CenterX - Dir * BW * 0.30f, ShoulderY + 8.0f, CenterX - Dir * BW * 0.55f, ShoulderY - 18.0f, 3.5f, A(Accent, 0.9f));
+        }
+        else
+        {
+            Rect(HandFrontX - 12.0f, HandY - 10.0f, 24.0f, 20.0f, A(Ink, 0.96f));
+            Rect(HandFrontX - 9.0f, HandY - 7.0f, 18.0f, 6.0f, A(Accent, 0.85f));
+            Rect(CenterX - Dir * BW * 0.30f - 10.0f, ShoulderY - 12.0f, 20.0f, 20.0f, A(Ink, 0.96f));
+        }
+
+        // Hit flash (first ticks of hitstun).
+        if (Fighter.State == FightCore::ActorState::Hitstun && Fighter.StateTimer < 6)
+        {
+            Rect(CenterX - BW * 0.45f, TorsoTop - 8.0f, BW * 0.9f, BH * 0.98f, FLinearColor(1.0f, 1.0f, 1.0f, 0.35f));
         }
 
         if (bActiveAttack && AttackMove == FightCore::MoveId::Special)
