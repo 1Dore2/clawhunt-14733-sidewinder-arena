@@ -71,7 +71,7 @@ Match start: P1=0 P2=1 Difficulty=MASTER  Seed=1344300599
 
 | 维度 | 得分 | 依据 |
 |---|---:|---|
-| A 操作与招式 | 25 / 25 | A1–A5：截图 + `[AUTO]` 断言（A2 三档见 `run_difficulty.log`） |
+| A 操作与招式 | 25 / 25 | A1–A5：截图 + `[AUTO]` 断言（A2 三档见 `run_difficulty.log`；三名角色均实机：KAIA/RIVEN 在 `[AUTO]` 与 combo 截图，BRUTUS 见 `run_brutus.log` P1=2 + `brutus-*.png`） |
 | B 战斗系统 | 25 / 25 | B1 `[AUTO] throw→knockdown`；B2 `[AUTO] special`；B3 `[AUTO] combo 76 / count 2`；B4 同一断言 + HUD 连段文字 `4 HIT COMBO`(`combo-2-a.png`) / `3 HIT COMBO`(`combo-4-a.png`)；B5 截图 + `[AUTO] KO` |
 | C 回合、AI 与状态 | 25 / 25 | C1 `[AUTO] next_round round=2` + `09b ROUND 2` 截图；C2 TC-15 + 三档 Match start；C3 截图 + `[AUTO] matchOver`；C4 Enter/Esc（`12b`、difficulty 脚本 Esc×3）；C5 `13-restart` + `[AUTO]` 重置 |
 | D 稳定、表现与证据 | 25 / 25 | D1 HUD（`03b` 等）；D2 1280 与 1920（`packaged-1080p.png`）；D3 命中火花（`03b`）、震动/必杀代码 + 09b；D4 64s 无输入 + 10 分钟连续（§4）；D5 `RunTests.actual.log` + PROVENANCE/LICENSE |

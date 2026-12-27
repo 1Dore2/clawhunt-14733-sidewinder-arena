@@ -65,6 +65,7 @@
 | `screenshots/packaged-title.png` / `packaged-1080p.png` | 打包版 Shipping 运行：1280×720（窗口 1296×759）与 1920×1080（窗口 1936×1119） |
 | `soak-run.log` + `screenshots/soaked-10min.png` | 10 分钟连续运行（打包版 1280×720，无输入） |
 | `shot_packaged.ps1` | 按进程名截取窗口（PrintWindow）的小脚本 |
+| `run_brutus.log` / `brutus-run.log` / `playtest_brutus.ps1` / `screenshots/brutus-*.png` | 选人界面切到第三名角色 BRUTUS（`Match start: P1=2 P2=1`），跑特殊技/重击并截图 |
 | `combo-run.log` / `playtest_combo.ps1` / `screenshots/combo-*a|b.png` | 6 次连打抓 HUD 连段文字：`combo-2-a.png` 显示 `4 HIT COMBO`，`combo-4-a.png` 显示 `3 HIT COMBO`（均为 AI(RIVEN) 打出的连段） |
 
 自测 `-fightauto` 的断言（输出见 `run_auto.log`）：

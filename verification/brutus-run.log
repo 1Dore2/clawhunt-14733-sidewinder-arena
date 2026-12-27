@@ -1,0 +1,12 @@
+﻿02:21:12.617 press vk=0x0D
+02:21:13.653 press vk=0x44
+02:21:14.025 press vk=0x44
+02:21:14.512 shot brutus-select ok=True
+02:21:14.645 press vk=0x0D
+02:21:17.604 shot brutus-fight ok=True
+02:21:18.520 hold vk=0x44 ms=900
+02:21:18.613 press vk=0x4C
+02:21:19.165 shot brutus-special ok=True
+02:21:19.264 press vk=0x4B
+02:21:19.633 shot brutus-heavy ok=True
+02:21:19.634 brutus sequence complete
