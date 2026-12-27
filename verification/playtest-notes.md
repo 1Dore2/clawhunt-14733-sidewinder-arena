@@ -10,7 +10,7 @@
 | **游戏内自测** | `run_auto.log` | `FightArena.uproject -game -windowed ... -fightauto` → 9 条 `[AUTO] PASS/FAIL`，`SUMMARY passed=9 failed=0` |
 | 键盘试玩 | `playtest-run.log` + `screenshots/01..15*.png` | `playtest.ps1`（`keybd_event` + `PrintWindow` 窗口截图）21 张 |
 | 三档 AI | `run_difficulty.log` + `difficulty-run.log` + `screenshots/difficulty-*.png` | 选人界面按 1/2/3 各开一局：`Difficulty=ROOKIE / FIGHTER / MASTER` |
-| 打包版 | `uat_package.log` + `uat_package.exit`（EXIT=0）+ `screenshots/packaged-title.png`、`packaged-1080p.png` | `RunUAT BuildCookRun -platform=Win64 -clientconfig=Shipping`，`BUILD SUCCESSFUL`；Shipping exe SHA256 `481fe744…d6aaf`，包体 210.9 MB；1920×1080 窗口 1936×1119（客户区 1920×1080） |
+| 打包版 | `uat_package.log` + `uat_package.exit`（EXIT=0）+ `screenshots/packaged-title.png`、`packaged-1080p.png` | `RunUAT BuildCookRun -platform=Win64 -clientconfig=Shipping`，`BUILD SUCCESSFUL`；Shipping exe SHA256 `2ce058ed…1457`，包体 210.9 MB；1920×1080 窗口 1936×1119（客户区 1920×1080） |
 | 连续运行 | `soak-run.log`（10 分钟无输入） | 见 §4 |
 
 ### 游戏内自测（-fightauto）原始输出
@@ -83,7 +83,7 @@ Match start: P1=0 P2=1 Difficulty=MASTER  Seed=1344300599
 
 - 命令：`RunUAT.bat BuildCookRun -project="C:\work\fight3\14733\reference_project\FightArena.uproject" -noP4 -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive -archivedirectory="C:\work\fight3\14733\packaged" -pak -nodebuginfo -utf8output`
 - 结果：`BUILD SUCCESSFUL`，`uat_package.exit` = `EXIT=0`；BUILD / COOK / STAGE / ARCHIVE 四段全部 COMPLETED
-- 产物：`...\packaged\Windows\FightArena.exe`（146,432 B）+ `FightArena\Binaries\Win64\FightArena-Win64-Shipping.exe`（114,746,880 B，SHA256 `481fe7448e048ba3589f69608d7959d24f88f4169b1f336727b263d4129d6aaf`），总 210.9 MB
+- 产物：`...\packaged\Windows\FightArena.exe`（146,432 B）+ `FightArena\Binaries\Win64\FightArena-Win64-Shipping.exe`（114,748,928 B，SHA256 `2ce058ed00d5a761485ec75831f3ad14df2ffb11c7732c4f4ff2c59111351457`），总 210.9 MB
 - 运行：`FightArena.exe -windowed -ResX=1280 -ResY=720` 与 `-ResX=1920 -ResY=1080` 均起窗成功（`packaged-title.png`、`packaged-1080p.png`）
 
 ## 4. 10 分钟连续运行（soak）

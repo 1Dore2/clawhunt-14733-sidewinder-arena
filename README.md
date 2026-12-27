@@ -124,7 +124,7 @@ C:\work\fight3\14733\verifier\RunTests.bat
 | 步骤 | 命令 / 产物 | 结果 |
 |---|---|---|
 | 规则层自动测试 | `C:\work\fight3\14733\verifier\RunTests.bat` | `SUMMARY passed=16 failed=0`，`RC=0`（`verification/RunTests.actual.log`） |
-| 参考工程 clean build | `Build.bat FightArenaEditor Win64 Development -Project=...\FightArena.uproject -WaitMutex -FromMsBuild` | `Building 14 action(s)`，`47.52 s`，`EXIT=0`（`verification/ubt_reference_editor.out`） |
+| 参考工程 clean build | `Build.bat FightArenaEditor Win64 Development -Project=...\FightArena.uproject -WaitMutex -FromMsBuild` | `Building 14 action(s)`，`46.51 s`，`EXIT=0`（`verification/ubt_reference_editor.out`） |
 | 起始工程 build | `Build.bat FightArenaStarterEditor Win64 Development -Project=...\FightArenaStarter.uproject` | `11 actions`，`46.97 s`，`EXIT=0`（`verification/ubt_starter_editor.out`） |
 | 运行 | `UnrealEditor.exe ...\FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=...\verification\run_reference.log` | `Game class is 'FightGameMode'`；`LogFightArena: Match start` ×2；无 Fatal（`verification/run_reference.log`） |
 | 自动试玩 | `powershell -File verification\playtest.ps1`（`keybd_event` + `PrintWindow` 只截游戏窗口） | 21 张截图、`playtest-run.log`、`playtest-notes.md`；`12-result.png` = `RIVAL WINS / ROUNDS 0 - 2`；`13-restart.png` = 新一场 `ROUND 1` |
@@ -175,7 +175,7 @@ RunUAT.bat BuildCookRun -project="C:\work\fight3\14733\reference_project\FightAr
 ```
 
 实测：`BUILD SUCCESSFUL`，`EXIT=0`（`verification/uat_package.log`，`verification/uat_package.exit`）；产物 `packaged\Windows\FightArena.exe`
-（`FightArena-Win64-Shipping.exe` 114,746,880 B，SHA256 `481fe7448e048ba3589f69608d7959d24f88f4169b1f336727b263d4129d6aaf`，总 210.9 MB）。
+（`FightArena-Win64-Shipping.exe` 114,748,928 B，SHA256 `2ce058ed00d5a761485ec75831f3ad14df2ffb11c7732c4f4ff2c59111351457`，总 210.9 MB）。
 Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `verification/screenshots/packaged-title.png`；
 `-ResX=1920 -ResY=1080` → `packaged-1080p.png`（窗口 1936×1119，客户区 1920×1080）。
 

@@ -20,7 +20,7 @@
 | 文件 | 内容 |
 |---|---|
 | `RunTests.actual.log` | 规则层 16 用例自动测试（`cmd /v:on /c "cd /d ...\verifier & call RunTests.bat & echo RC=!ERRORLEVEL!"`） |
-| `ubt_reference_editor.out` / `.log` / `.exit` | 参考工程 **clean build**：删除 `Intermediate/` + `Binaries/` 后 `Build.bat FightArenaEditor Win64 Development -Project=... -WaitMutex -FromMsBuild` 原始输出（14 actions，47.52 s），退出码见 `.exit`（EXIT=0） |
+| `ubt_reference_editor.out` / `.log` / `.exit` | 参考工程 **clean build**：删除 `Intermediate/` + `Binaries/` 后 `Build.bat FightArenaEditor Win64 Development -Project=... -WaitMutex -FromMsBuild` 原始输出（14 actions，46.51 s），退出码见 `.exit`（EXIT=0） |
 | `ubt_starter_editor.out` / `.log` / `.exit` | 起始工程构建：`Build.bat FightArenaStarterEditor Win64 Development -Project=...`（11 actions，46.97 s），`EXIT=0` |
 | `run_reference.log` | 运行日志：`UnrealEditor.exe FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=...`（`Game class is 'FightGameMode'`、`Viewport resized to 1280x720, mode Windowed`、`LogFightArena: Match start` ×2，无 Fatal） |
 | `playtest-run.log` | `playtest.ps1` 的逐条操作记录（每次按键 VK/时长、每张截图的 ok 与分辨率） |
@@ -37,7 +37,7 @@
    ------ Building 14 action(s) started ------
    [11/14] Compile [x64] FightHUD.cpp
    [13/14] Link [x64] UnrealEditor-FightArena.dll
-   Total execution time: 47.52 seconds
+   Total execution time: 46.51 seconds
    ```
 3. **起始工程**：`EXIT=0`（`Building 11 action(s)`，`Total execution time: 46.97 seconds`，`UnrealEditor-FightArenaStarter.dll`）。
 4. **运行**：窗口标题 `FightArena （64-位 Development PCD3D_SM5）`，客户区 1280×720（窗口 1296×759 含边框），
@@ -61,7 +61,7 @@
 |---|---|
 | `run_auto.log` / `run_auto.bat` | **游戏内脚本化自测**：`UnrealEditor.exe FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=run_auto.log -fightauto` → `[AUTO] PASS ...` 9 条，`[AUTO] SUMMARY passed=9 failed=0` |
 | `run_difficulty.log` / `difficulty-run.log` / `playtest_difficulty.ps1` | 由选人界面按 1/2/3 开三局：`Difficulty=ROOKIE` / `FIGHTER` / `MASTER`；`screenshots/difficulty-{1,2,3}-{select,fight}.png` |
-| `uat_package.log` / `uat_package.exit` / `package.bat` | `RunUAT BuildCookRun ... -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive ... -pak` → BUILD/COOK/STAGE/ARCHIVE COMPLETED，`BUILD SUCCESSFUL`，`EXIT=0`（Shipping exe SHA256 `481fe7448e048ba3589f69608d7959d24f88f4169b1f336727b263d4129d6aaf`，包 210.9 MB） |
+| `uat_package.log` / `uat_package.exit` / `package.bat` | `RunUAT BuildCookRun ... -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive ... -pak` → BUILD/COOK/STAGE/ARCHIVE COMPLETED，`BUILD SUCCESSFUL`，`EXIT=0`（Shipping exe SHA256 `2ce058ed00d5a761485ec75831f3ad14df2ffb11c7732c4f4ff2c59111351457`，包 210.9 MB） |
 | `screenshots/packaged-title.png` / `packaged-1080p.png` | 打包版 Shipping 运行：1280×720（窗口 1296×759）与 1920×1080（窗口 1936×1119） |
 | `soak-run.log` + `screenshots/soaked-10min.png` | 10 分钟连续运行（打包版 1280×720，无输入） |
 | `shot_packaged.ps1` | 按进程名截取窗口（PrintWindow）的小脚本 |

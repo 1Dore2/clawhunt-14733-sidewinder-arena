@@ -62,7 +62,7 @@ SUMMARY passed=16 failed=0
   2. `Unable to build while Live Coding is active` → `taskkill /im UnrealEditor.exe /f` 后重试。
   3. `ConcurrentLinearAllocator.h(31): error C4668: __has_feature 未定义` —— MSVC 14.44（VS 17.14）比 UE 5.3 认识的版本新（UBT 也打印 `Detected compiler newer than Visual Studio 2022`）；把该行 `#elif __has_feature(address_sanitizer)` 改成等价的 `#elif defined(__has_feature)` + 嵌套 `#if`（清掉只读属性后改，引擎安装路径 `C:\Users\Administrator\Epic Games\UE_5.3`）。
   4. `FightHUD.cpp(675): error C2338: static_assert failed: 'Invalid argument(s) passed to FString::Printf'` —— `FString::Printf(TEXT("%s TAKES THE ROUND"), CoreString(C1.Name))` 传了 FString；改为 `*CoreString(C1.Name)`（`const TCHAR*`）。**这是交付源码里唯一的编译修正**，仓库中的 `FightHUD.cpp` 已是修正后版本。
-- 00:25 参考工程 **clean build**（删除 `Intermediate/` 与 `Binaries/` 后）：`Building 14 action(s)`，`Total execution time: 47.52 seconds`，`EXIT=0`（`verification/ubt_reference_editor.{out,log,exit}`）。
+- 00:25 参考工程 **clean build**（删除 `Intermediate/` 与 `Binaries/` 后）：`Building 14 action(s)`，`Total execution time: 46.51 seconds`，`EXIT=0`（`verification/ubt_reference_editor.{out,log,exit}`）。
 - 00:30 起始工程构建：`Building 11 action(s)`，`46.97 seconds`，`EXIT=0`（`verification/ubt_starter_editor.*`）。
 - 运行踩坑：命令行 `run_reference.bat` 由青椒命令通道启动时，命令结束后游戏进程被一同回收（日志停在 `LogD3D12RHI: Cannot end block when stack is empty` 后无异常、无 Crash 报告）。改用 `Invoke-CimMethod Win32_Process Create` 启动后进程稳定存活（PID 8576，Session 1 Console），窗口标题 `FightArena （64-位 Development PCD3D_SM5）`，1296×759（客户区 1280×720）。
 - 00:47:01–00:49:44 自动试玩（`verification/playtest.ps1`：`keybd_event` 发键 + `PrintWindow` 只截游戏窗口）：21 张截图 + `playtest-run.log`；`run_reference.log` 两次 `LogFightArena: Match start: P1=1 P2=0 Difficulty=FIGHTER`（Seed 4142297195 / 663533354），全程无 Fatal/Error。

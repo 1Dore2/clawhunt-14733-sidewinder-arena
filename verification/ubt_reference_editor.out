@@ -5,7 +5,7 @@ Creating makefile for FightArenaEditor (no existing makefile)
 Parsing headers for FightArenaEditor
   Running Internal UnrealHeaderTool C:\work\fight3\14733\reference_project\FightArena.uproject C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\FightArenaEditor\Development\FightArenaEditor.uhtmanifest -WarningsAsErrors -installed
 Total of 8 written
-Reflection code generated for FightArenaEditor in 1.0857209 seconds
+Reflection code generated for FightArenaEditor in 1.2044676 seconds
 Building FightArenaEditor...
 Using Visual Studio 2022 14.44.35230 toolchain (C:\BuildTools\VC\Tools\MSVC\14.44.35207) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
 Determining max actions to execute in parallel (16 physical cores, 16 logical cores)
@@ -21,13 +21,13 @@ C:\Users\Administrator\Epic Games\UE_5.3\Engine\Source\Runtime\Engine\Classes\En
 [6/14] Compile [x64] FightHUD.gen.cpp
 [7/14] Compile [x64] FightCore.cpp
 [8/14] Compile [x64] FightGameMode.gen.cpp
-[9/14] Compile [x64] FightGameMode.cpp
-[10/14] Compile [x64] FightPlayerController.cpp
+[9/14] Compile [x64] FightPlayerController.cpp
+[10/14] Compile [x64] FightGameMode.cpp
 [11/14] Compile [x64] FightHUD.cpp
 [12/14] Link [x64] UnrealEditor-FightArena.lib
-  ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.lib ï¿½Í¶ï¿½ï¿½ï¿½ C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.exp
+  ÕýÔÚ´´½¨¿â C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.lib ºÍ¶ÔÏó C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.exp
 [13/14] Link [x64] UnrealEditor-FightArena.dll
-  ï¿½ï¿½ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.sup.lib ï¿½Í¶ï¿½ï¿½ï¿½ C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.sup.exp
+  ÕýÔÚ´´½¨¿â C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.sup.lib ºÍ¶ÔÏó C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.sup.exp
 [14/14] WriteMetadata FightArenaEditor.target
-Total time in Parallel executor: 38.19 seconds
-Total execution time: 47.52 seconds
+Total time in Parallel executor: 40.09 seconds
+Total execution time: 46.51 seconds

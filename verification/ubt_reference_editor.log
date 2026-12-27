@@ -1,8 +1,9 @@
-Log started at 12/28/2026 00:54:46 (2026-12-27T16:54:46Z)
+Log started at 12/28/2026 02:34:05 (2026-12-27T18:34:05Z)
 No config file at C:\Users\Administrator\Documents\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
 Configuration will be read from:
   C:\Users\Administrator\AppData\Roaming\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml
 Log file: C:\work\fight3\14733\verification\ubt_reference_editor.log
+Deleting old log file: C:\work\fight3\14733\verification\ubt_reference_editor-backup-2026.12.27-13.49.32.log
 
 Setting temp directory to 'C:\Users\Administrator\AppData\Local\Temp\UnrealBuildTool\4610d1b2'
     Registering build platform: UnrealBuildTool.AndroidPlatformFactory
@@ -43,7 +44,7 @@ Step - Exports
        Exporter Json skipped
        Running exporter CodeGen
 Total of 8 written
-Reflection code generated for FightArenaEditor in 1.0857209 seconds
+Reflection code generated for FightArenaEditor in 1.2044676 seconds
 UnrealEd SharedPCH - Could not find include directory for 'sal.h' found in 'C:\Users\Administrator\Epic Games\UE_5.3\Engine\Source\Runtime\Core\Public\Windows\WindowsPlatform.h'.
 UnrealEd SharedPCH - Skipping 'atomic' found in 'C:\Users\Administrator\Epic Games\UE_5.3\Engine\Source\Runtime\Core\Public\Clang\ClangPlatformCodeAnalysis.h' because it doesn't appear to be a module header.
 UnrealEd SharedPCH - Could not find include directory for 'stddef.h' found in 'C:\Users\Administrator\Epic Games\UE_5.3\Engine\Source\Runtime\Core\Public\HAL\Platform.h'.
@@ -2686,32 +2687,32 @@ Compile module: FightArena
      Command: @"C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.lib.rsp"
      Linking: UnrealEditor-FightArena.dll
      Command: @"C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.dll.rsp"
-FightArenaEditor.target: Produced item "C:\work\fight3\14733\reference_project\Binaries\Win64\FightArenaEditor.target" doesn't exist.
-FightCore.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightCore.cpp.obj" doesn't exist.
-FightPlayerController.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightPlayerController.cpp.obj" doesn't exist.
-Default.rc2: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\Default.rc2.res" doesn't exist.
-UnrealEditor-FightArena.dll: Produced item "C:\work\fight3\14733\reference_project\Binaries\Win64\UnrealEditor-FightArena.dll" doesn't exist.
-FightArena.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightArena.cpp.obj" doesn't exist.
-FightPlayerController.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightPlayerController.gen.cpp.obj" doesn't exist.
-FightGameMode.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightGameMode.gen.cpp.obj" doesn't exist.
-FightArena.init.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightArena.init.gen.cpp.obj" doesn't exist.
 FightHUD.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightHUD.gen.cpp.obj" doesn't exist.
+FightArena.init.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightArena.init.gen.cpp.obj" doesn't exist.
+FightPlayerController.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightPlayerController.cpp.obj" doesn't exist.
+FightArena.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightArena.cpp.obj" doesn't exist.
+FightGameMode.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightGameMode.gen.cpp.obj" doesn't exist.
+UnrealEditor-FightArena.dll: Produced item "C:\work\fight3\14733\reference_project\Binaries\Win64\UnrealEditor-FightArena.dll" doesn't exist.
+FightCore.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightCore.cpp.obj" doesn't exist.
 FightGameMode.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightGameMode.cpp.obj" doesn't exist.
-UnrealEditor-FightArena.lib: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.lib" doesn't exist.
-SharedPCH.Engine.Cpp20.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\FightArenaEditor\Development\Engine\SharedPCH.Engine.Cpp20.h.obj" doesn't exist.
-FightHUD.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightHUD.cpp.obj" doesn't exist.
-FightCore.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightCore.cpp.dep.json" doesn't exist.
-FightHUD.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightHUD.cpp.dep.json" doesn't exist.
-FightArenaEditor.target: Produced item "C:\work\fight3\14733\reference_project\Binaries\Win64\UnrealEditor.modules" doesn't exist.
-FightPlayerController.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightPlayerController.cpp.dep.json" doesn't exist.
-UnrealEditor-FightArena.dll: Produced item "C:\work\fight3\14733\reference_project\Binaries\Win64\UnrealEditor-FightArena.pdb" doesn't exist.
-FightArena.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightArena.cpp.dep.json" doesn't exist.
-FightPlayerController.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightPlayerController.gen.cpp.dep.json" doesn't exist.
-FightGameMode.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightGameMode.gen.cpp.dep.json" doesn't exist.
-FightArena.init.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightArena.init.gen.cpp.dep.json" doesn't exist.
 FightHUD.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightHUD.gen.cpp.dep.json" doesn't exist.
+FightArena.init.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightArena.init.gen.cpp.dep.json" doesn't exist.
+UnrealEditor-FightArena.lib: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.lib" doesn't exist.
+FightPlayerController.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightPlayerController.cpp.dep.json" doesn't exist.
+FightHUD.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightHUD.cpp.obj" doesn't exist.
+FightPlayerController.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightPlayerController.gen.cpp.obj" doesn't exist.
+FightArena.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightArena.cpp.dep.json" doesn't exist.
+SharedPCH.Engine.Cpp20.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\FightArenaEditor\Development\Engine\SharedPCH.Engine.Cpp20.h.obj" doesn't exist.
+FightArenaEditor.target: Produced item "C:\work\fight3\14733\reference_project\Binaries\Win64\FightArenaEditor.target" doesn't exist.
+FightGameMode.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightGameMode.gen.cpp.dep.json" doesn't exist.
+Default.rc2: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\Default.rc2.res" doesn't exist.
+FightCore.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightCore.cpp.dep.json" doesn't exist.
+UnrealEditor-FightArena.dll: Produced item "C:\work\fight3\14733\reference_project\Binaries\Win64\UnrealEditor-FightArena.pdb" doesn't exist.
 FightGameMode.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightGameMode.cpp.dep.json" doesn't exist.
+FightHUD.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightHUD.cpp.dep.json" doesn't exist.
+FightPlayerController.gen.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\FightPlayerController.gen.cpp.dep.json" doesn't exist.
 SharedPCH.Engine.Cpp20.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\FightArenaEditor\Development\Engine\SharedPCH.Engine.Cpp20.h.dep.json" doesn't exist.
+FightArenaEditor.target: Produced item "C:\work\fight3\14733\reference_project\Binaries\Win64\UnrealEditor.modules" doesn't exist.
 SharedPCH.Engine.Cpp20.cpp: Produced item "C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\FightArenaEditor\Development\Engine\SharedPCH.Engine.Cpp20.h.pch" doesn't exist.
 Checking for live coding mutex: Global\LiveCoding_C++Users+Administrator+Epic Games+UE_5.3+Engine+Binaries+Win64+UnrealEditor.exe
 Building FightArenaEditor...
@@ -2733,19 +2734,19 @@ C:\Users\Administrator\Epic Games\UE_5.3\Engine\Source\Runtime\Engine\Classes\En
 [6/14] Compile [x64] FightHUD.gen.cpp
 [7/14] Compile [x64] FightCore.cpp
 [8/14] Compile [x64] FightGameMode.gen.cpp
-[9/14] Compile [x64] FightGameMode.cpp
-[10/14] Compile [x64] FightPlayerController.cpp
+[9/14] Compile [x64] FightPlayerController.cpp
+[10/14] Compile [x64] FightGameMode.cpp
 [11/14] Compile [x64] FightHUD.cpp
 [12/14] Link [x64] UnrealEditor-FightArena.lib
-  ���ڴ����� C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.lib �Ͷ��� C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.exp
+  正在创建库 C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.lib 和对象 C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.exp
 [13/14] Link [x64] UnrealEditor-FightArena.dll
-  ���ڴ����� C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.sup.lib �Ͷ��� C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.sup.exp
+  正在创建库 C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.sup.lib 和对象 C:\work\fight3\14733\reference_project\Intermediate\Build\Win64\x64\UnrealEditor\Development\FightArena\UnrealEditor-FightArena.sup.exp
 [14/14] WriteMetadata FightArenaEditor.target
-Total time in Parallel executor: 38.19 seconds
-Total execution time: 47.52 seconds
+Total time in Parallel executor: 40.09 seconds
+Total execution time: 46.51 seconds
 WriteFileIfChanged() wrote 51 changed files of 51 requested writes.
 Timeline:
 
 [ 0.000]
-[ 0.000](+47.528) <unknown>
-[47.528]
+[ 0.000](+46.519) <unknown>
+[46.519]
