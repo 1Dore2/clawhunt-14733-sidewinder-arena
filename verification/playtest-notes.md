@@ -6,11 +6,11 @@
 
 | 层 | 文件 | 内容 |
 |---|---|---|
-| 规则单测 | `RunTests.actual.log` | `verifier/RunTests.bat` 16 用例，`SUMMARY passed=16 failed=0`，RC=0 |
+| 规则单测 | `RunTests.actual.log` | `verifier/RunTests.bat` 17 用例，`SUMMARY passed=17 failed=0`，RC=0 |
 | **游戏内自测** | `run_auto.log` | `FightArena.uproject -game -windowed ... -fightauto` → 14 条 `[AUTO] PASS/FAIL`，`SUMMARY passed=14 failed=0` |
 | 键盘试玩 | `playtest-run.log` + `screenshots/01..15*.png` | `playtest.ps1`（`keybd_event` + `PrintWindow` 窗口截图）21 张 |
 | 三档 AI | `run_difficulty.log` + `difficulty-run.log` + `screenshots/difficulty-*.png` | 选人界面按 1/2/3 各开一局：`Difficulty=ROOKIE / FIGHTER / MASTER` |
-| 打包版 | `uat_package.log` + `uat_package.exit`（EXIT=0）+ `screenshots/packaged-title.png`、`packaged-1080p.png` | `RunUAT BuildCookRun -platform=Win64 -clientconfig=Shipping`，`BUILD SUCCESSFUL`；Shipping exe SHA256 `55df2018…760f`，包体 210.9 MB；1920×1080 窗口 1936×1119（客户区 1920×1080） |
+| 打包版 | `uat_package.log` + `uat_package.exit`（EXIT=0）+ `screenshots/packaged-title.png`、`packaged-1080p.png` | `RunUAT BuildCookRun -platform=Win64 -clientconfig=Shipping`，`BUILD SUCCESSFUL`；Shipping exe SHA256 `0a56ea55…f323`，包体 210.9 MB；1920×1080 窗口 1936×1119（客户区 1920×1080） |
 | 连续运行 | `soak-run.log`（10 分钟无输入） | 见 §4 |
 
 ### 游戏内自测（-fightauto）原始输出
@@ -88,7 +88,7 @@ Match start: P1=0 P2=1 Difficulty=MASTER  Seed=1344300599
 
 - 命令：`RunUAT.bat BuildCookRun -project="C:\work\fight3\14733\reference_project\FightArena.uproject" -noP4 -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive -archivedirectory="C:\work\fight3\14733\packaged" -pak -nodebuginfo -utf8output`
 - 结果：`BUILD SUCCESSFUL`，`uat_package.exit` = `EXIT=0`；BUILD / COOK / STAGE / ARCHIVE 四段全部 COMPLETED
-- 产物：`...\packaged\Windows\FightArena.exe`（146,432 B）+ `FightArena\Binaries\Win64\FightArena-Win64-Shipping.exe`（114,753,536 B，SHA256 `55df2018b0bc498de0f79af6593433ad83859a5928892b7729073e02ea18760f`），总 210.9 MB
+- 产物：`...\packaged\Windows\FightArena.exe`（146,432 B）+ `FightArena\Binaries\Win64\FightArena-Win64-Shipping.exe`（114,753,536 B，SHA256 `0a56ea55f6f682aaec72726756478e22eb831a6b5d12d2065db147bb78bdf323`），总 210.9 MB
 - 运行：`FightArena.exe -windowed -ResX=1280 -ResY=720` 与 `-ResX=1920 -ResY=1080` 均起窗成功（`packaged-title.png`、`packaged-1080p.png`）
 
 ## 4. 10 分钟连续运行（soak）

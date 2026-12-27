@@ -15,7 +15,7 @@
 |---|---|---|---|
 | 1 | 一道完整的「横版格斗·Unreal」题：原始需求、起始工程/素材、运行环境、参考成品齐全。 | `task_brief.md`、`starter_project/`、`inputs/README.md`、`README.md` 环境节、`reference_project/` | 已交付（UE 构建证据见 `verification/`） |
 | 2 | 参考工程能在所述环境运行，游戏可玩、任务可验收。 | `reference_project/` + `verification/` 中构建/运行/试玩日志 | 已交付（实测记录见 `verification/README.md`） |
-| 3 | 至少一种验收材料（可执行测试或 Agent 试玩含 rubric），两种更佳。 | `verifier/`（16 用例自动测试）+ `rubric.md`（16 步 / 20 项试玩 rubric） | 两种齐全 |
+| 3 | 至少一种验收材料（可执行测试或 Agent 试玩含 rubric），两种更佳。 | `verifier/`（17 用例自动测试）+ `rubric.md`（16 步 / 20 项试玩 rubric） | 两种齐全 |
 | 4 | 每项验收对应原始需求，有明确达标条件。 | `ACCEPTANCE_MATRIX.md` 的 R-01..R-10 映射 + `rubric.md` 打分条件 | 已映射 |
 | 5 | 附工程与素材来源及授权说明。 | `PROVENANCE.md`、`LICENSE` | 已附（含 AI 训练/评测授权） |
 
@@ -111,7 +111,7 @@ reference_project/
 
 ## 自动测试
 
-规则层 16 个用例（不需要 Unreal）：
+规则层 17 个用例（不需要 Unreal）：
 
 ```bat
 C:\work\fight3\14733\verifier\RunTests.bat
@@ -123,8 +123,8 @@ C:\work\fight3\14733\verifier\RunTests.bat
 
 | 步骤 | 命令 / 产物 | 结果 |
 |---|---|---|
-| 规则层自动测试 | `C:\work\fight3\14733\verifier\RunTests.bat` | `SUMMARY passed=16 failed=0`，`RC=0`（`verification/RunTests.actual.log`） |
-| 参考工程 clean build | `Build.bat FightArenaEditor Win64 Development -Project=...\FightArena.uproject -WaitMutex -FromMsBuild` | `Building 14 action(s)`，`46.04 s`，`EXIT=0`（`verification/ubt_reference_editor.out`） |
+| 规则层自动测试 | `C:\work\fight3\14733\verifier\RunTests.bat` | `SUMMARY passed=17 failed=0`，`RC=0`（`verification/RunTests.actual.log`） |
+| 参考工程 clean build | `Build.bat FightArenaEditor Win64 Development -Project=...\FightArena.uproject -WaitMutex -FromMsBuild` | `Building 14 action(s)`，`58.89 s`，`EXIT=0`（`verification/ubt_reference_editor.out`） |
 | 起始工程 build | `Build.bat FightArenaStarterEditor Win64 Development -Project=...\FightArenaStarter.uproject` | `11 actions`，`46.97 s`，`EXIT=0`（`verification/ubt_starter_editor.out`） |
 | 运行 | `UnrealEditor.exe ...\FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=...\verification\run_reference.log` | `Game class is 'FightGameMode'`；`LogFightArena: Match start` ×2；无 Fatal（`verification/run_reference.log`） |
 | 自动试玩 | `powershell -File verification\playtest.ps1`（`keybd_event` + `PrintWindow` 只截游戏窗口） | 21 张截图、`playtest-run.log`、`playtest-notes.md`；`12-result.png` = `RIVAL WINS / ROUNDS 0 - 2`；`13-restart.png` = 新一场 `ROUND 1` |
@@ -175,7 +175,7 @@ RunUAT.bat BuildCookRun -project="C:\work\fight3\14733\reference_project\FightAr
 ```
 
 实测：`BUILD SUCCESSFUL`，`EXIT=0`（`verification/uat_package.log`，`verification/uat_package.exit`）；产物 `packaged\Windows\FightArena.exe`
-（`FightArena-Win64-Shipping.exe` 114,753,536 B，SHA256 `55df2018b0bc498de0f79af6593433ad83859a5928892b7729073e02ea18760f`，总 210.9 MB）。
+（`FightArena-Win64-Shipping.exe` 114,753,536 B，SHA256 `0a56ea55f6f682aaec72726756478e22eb831a6b5d12d2065db147bb78bdf323`，总 210.9 MB）。
 Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `verification/screenshots/packaged-title.png`；
 `-ResX=1920 -ResY=1080` → `packaged-1080p.png`（窗口 1936×1119，客户区 1920×1080）。
 

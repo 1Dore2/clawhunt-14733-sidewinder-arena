@@ -974,6 +974,7 @@ void Simulation::ApplyPendingHit(const PendingHit& Pending)
             Victim.LastHitBy = AttackerIndex;
             Victim.Guarding = false;
             Victim.InvulnerableTicks = 0;
+            const bool bVictimWasAirborne = Victim.Y > 0;
             Victim.VX = Attacker.Facing * Move.KnockbackX;
             if (Move.LaunchVy > 0)
             {
@@ -983,7 +984,10 @@ void Simulation::ApplyPendingHit(const PendingHit& Pending)
                     Victim.Y = 1;
                 }
             }
-            if (Move.Knockdown)
+            const int DecayedHitstun = std::max(MinHitstunTicks, Move.Hitstun - HitstunDecayPerHit * PreviousCombo);
+            const bool bComboCapReached = PreviousCombo >= MaxComboHits;
+            const bool bJuggleCapReached = bVictimWasAirborne && PreviousCombo >= MaxAirJuggleHits;
+            if (Move.Knockdown || bComboCapReached || bJuggleCapReached)
             {
                 Victim.State = ActorState::Knockdown;
                 Victim.StateTimer = Move.KnockdownFrames > 0 ? Move.KnockdownFrames : 40;
@@ -991,7 +995,7 @@ void Simulation::ApplyPendingHit(const PendingHit& Pending)
             else
             {
                 Victim.State = ActorState::Hitstun;
-                Victim.StateTimer = Move.Hitstun;
+                Victim.StateTimer = DecayedHitstun;
             }
             ComboCount[AttackerIndex] = NextCombo;
             ComboTimer[AttackerIndex] = 60;

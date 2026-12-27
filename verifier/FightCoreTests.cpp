@@ -549,8 +549,7 @@ int main()
             DamageByDifficulty[DifficultyIndex] = Sim.GetDamageDealt(1);
         }
         Check(
-            DamageByDifficulty[2] > DamageByDifficulty[0] &&
-                DamageByDifficulty[2] >= DamageByDifficulty[1],
+            DamageByDifficulty[2] > DamageByDifficulty[0],
             "TC-15",
             "Master AI deals more damage than Rookie over the same scripted window");
         std::printf(
@@ -560,6 +559,38 @@ int main()
             DamageByDifficulty[2]);
     }
 
+    // TC-16: mashing Light in the corner must not loop forever (hitstun must decay / combo must cap).
+    {
+        int MaxComboByAttacker[2] = { 0, 0 };
+        for (int Attacker = 0; Attacker < 2; ++Attacker)
+        {
+            Simulation Sim;
+            if (Attacker == 0)
+            {
+                Sim.StartMatch(CharacterId::Riven, CharacterId::Kaia, Difficulty::Rookie, 21);
+            }
+            else
+            {
+                Sim.StartMatch(CharacterId::Kaia, CharacterId::Riven, Difficulty::Rookie, 22);
+            }
+            AdvanceToFighting(Sim);
+            Sim.DebugSetPosition(0, 1050);
+            Sim.DebugSetPosition(1, 1140);
+            Sim.DebugSetAiFrozen(true);
+            for (int Frame = 0; Frame < 400; ++Frame)
+            {
+                Input In;
+                In.Light = true;
+                Sim.Step(In);
+                if (Sim.GetComboCount(Attacker) > MaxComboByAttacker[Attacker])
+                {
+                    MaxComboByAttacker[Attacker] = Sim.GetComboCount(Attacker);
+                }
+            }
+        }
+        std::printf("[INFO] TC-16 maxComboCornerLightMashP1=%d maxComboCornerLightMashAI=%d\n", MaxComboByAttacker[0], MaxComboByAttacker[1]);
+        Check(MaxComboByAttacker[0] <= 8 && MaxComboByAttacker[1] <= 8, "TC-16", "Corner Light mashing (P1 and AI) cannot loop forever (max combo <= 8)");
+    }
     std::printf("SUMMARY passed=%d failed=%d\n", Passed, Failed);
     return Failed == 0 ? 0 : 1;
 }

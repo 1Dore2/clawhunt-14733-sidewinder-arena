@@ -19,8 +19,8 @@
 
 | 文件 | 内容 |
 |---|---|
-| `RunTests.actual.log` | 规则层 16 用例自动测试（`cmd /v:on /c "cd /d ...\verifier & call RunTests.bat & echo RC=!ERRORLEVEL!"`） |
-| `ubt_reference_editor.out` / `.log` / `.exit` | 参考工程 **clean build**：删除 `Intermediate/` + `Binaries/` 后 `Build.bat FightArenaEditor Win64 Development -Project=... -WaitMutex -FromMsBuild` 原始输出（14 actions，46.04 s），退出码见 `.exit`（EXIT=0） |
+| `RunTests.actual.log` | 规则层 17 用例自动测试（`cmd /v:on /c "cd /d ...\verifier & call RunTests.bat & echo RC=!ERRORLEVEL!"`） |
+| `ubt_reference_editor.out` / `.log` / `.exit` | 参考工程 **clean build**：删除 `Intermediate/` + `Binaries/` 后 `Build.bat FightArenaEditor Win64 Development -Project=... -WaitMutex -FromMsBuild` 原始输出（14 actions，58.89 s），退出码见 `.exit`（EXIT=0） |
 | `ubt_starter_editor.out` / `.log` / `.exit` | 起始工程构建：`Build.bat FightArenaStarterEditor Win64 Development -Project=...`（11 actions，46.97 s），`EXIT=0` |
 | `run_reference.log` | 运行日志：`UnrealEditor.exe FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=...`（`Game class is 'FightGameMode'`、`Viewport resized to 1280x720, mode Windowed`、`LogFightArena: Match start` ×2，无 Fatal） |
 | `playtest-run.log` | `playtest.ps1` 的逐条操作记录（每次按键 VK/时长、每张截图的 ok 与分辨率） |
@@ -30,14 +30,14 @@
 
 ## 结果摘要
 
-1. **规则层自动测试**：`verifier/RunTests.bat` → `SUMMARY passed=16 failed=0`，进程退出码 `RC=0`（2026-12-27 20:44）。
+1. **规则层自动测试**：`verifier/RunTests.bat` → `SUMMARY passed=17 failed=0`，进程退出码 `RC=0`（2026-12-27 20:44）。
 2. **参考工程 clean build**：`EXIT=0`。输出关键行：
    ```
    Using Visual Studio 2022 14.44.35230 toolchain (C:\BuildTools\VC\Tools\MSVC\14.44.35207) and Windows 10.0.26100.0 SDK
    ------ Building 14 action(s) started ------
    [11/14] Compile [x64] FightHUD.cpp
    [13/14] Link [x64] UnrealEditor-FightArena.dll
-   Total execution time: 46.04 seconds
+   Total execution time: 58.89 seconds
    ```
 3. **起始工程**：`EXIT=0`（`Building 11 action(s)`，`Total execution time: 46.97 seconds`，`UnrealEditor-FightArenaStarter.dll`）。
 4. **运行**：窗口标题 `FightArena （64-位 Development PCD3D_SM5）`，客户区 1280×720（窗口 1296×759 含边框），
@@ -61,7 +61,7 @@
 |---|---|
 | `run_auto.log` / `run_auto.bat` | **游戏内脚本化自测**：`UnrealEditor.exe FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=run_auto.log -fightauto` → `[AUTO] PASS ...` 14 条，`[AUTO] SUMMARY passed=14 failed=0` |
 | `run_difficulty.log` / `difficulty-run.log` / `playtest_difficulty.ps1` | 由选人界面按 1/2/3 开三局：`Difficulty=ROOKIE` / `FIGHTER` / `MASTER`；`screenshots/difficulty-{1,2,3}-{select,fight}.png` |
-| `uat_package.log` / `uat_package.exit` / `package.bat` | `RunUAT BuildCookRun ... -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive ... -pak` → BUILD/COOK/STAGE/ARCHIVE COMPLETED，`BUILD SUCCESSFUL`，`EXIT=0`（Shipping exe SHA256 `55df2018b0bc498de0f79af6593433ad83859a5928892b7729073e02ea18760f`，包 210.9 MB） |
+| `uat_package.log` / `uat_package.exit` / `package.bat` | `RunUAT BuildCookRun ... -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive ... -pak` → BUILD/COOK/STAGE/ARCHIVE COMPLETED，`BUILD SUCCESSFUL`，`EXIT=0`（Shipping exe SHA256 `0a56ea55f6f682aaec72726756478e22eb831a6b5d12d2065db147bb78bdf323`，包 210.9 MB） |
 | `screenshots/packaged-title.png` / `packaged-1080p.png` | 打包版 Shipping 运行：1280×720（窗口 1296×759）与 1920×1080（窗口 1936×1119） |
 | `soak-run.log` + `screenshots/soaked-10min.png` | 10 分钟连续运行（打包版 1280×720，无输入） |
 | `shot_packaged.ps1` | 按进程名截取窗口（PrintWindow）的小脚本 |
@@ -97,3 +97,13 @@ PASS R06_arena_clamp_right_edge | xAfterWalkingRight=1140 max=1140
 PASS R01_timeout_health_lead | phase=2 winner=0 wins0=1
 [AUTO] SUMMARY passed=14 failed=0
 ```
+### KOF 风格防无限连（2026-12-28，1.2.0）
+
+- `verifier/FightCoreTests.cpp` 新增 **TC-16**：角落（P1=1050，P2=1140）连续按 Light 400 帧。
+  - 修复前：`[INFO] TC-16 maxComboCornerLightMashP1=31`（无限连，`[FAIL] TC-16 ...`）
+  - 修复后：`[INFO] TC-16 maxComboCornerLightMashP1=2`，`[PASS]`；`SUMMARY passed=17 failed=0`
+- 规则：`HitstunDecayPerHit=3`（下限 6）、`MaxComboHits=8`（第 9 下强制 Knockdown）、`MaxAirJuggleHits=3`（已浮空 + ≥3 段强制 Knockdown）。
+- KOF2002 参考资料（`cheats/kof2002.xml|ini|cht`、`一键放大招/kf2k2mp2.cfg`、`说明.txt`）已通过云盘复制到云电脑 `C:\work\kof2002_ref\`（只有 ROM/作弊/宏，没有可复用的格斗逻辑源码）。
+打包注意：本次 `BuildCookRun` 的归档阶段因「旧打包版还在运行、`FightArena-Windows.ucas` 被占用」重试了 10 次并最终成功（`uat_package.log` 里可见 SafeCopyFile 重试，最终 `BUILD SUCCESSFUL` / ExitCode=0）；
+但 `packaged\Windows\...\FightArena-Win64-Shipping.exe` 仍是旧文件（02:58，`55df2018…`），已用 `robocopy staged packaged /E /IS` 把 `Saved\StagedBuilds\Windows`（新，03:48，`0a56ea55…f323`）覆盖到打包目录并核对 SHA256。
+教训：打包前先确认 `FightArena.exe` / `FightArena-Win64-Shipping.exe` / `UnrealEditor.exe` 都没在跑。

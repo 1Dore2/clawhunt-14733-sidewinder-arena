@@ -15,6 +15,11 @@ inline constexpr int Gravity = 3;
 inline constexpr int RoundTicks = 60 * TicksPerSecond;
 inline constexpr int IntroTicks = 90;
 inline constexpr int RoundOverTicks = 120;
+// KOF-style combo rules: hitstun decays per combo hit, combos cap into a knockdown, juggles are limited.
+inline constexpr int HitstunDecayPerHit = 3;
+inline constexpr int MinHitstunTicks = 6;
+inline constexpr int MaxComboHits = 8;
+inline constexpr int MaxAirJuggleHits = 3;
 
 enum class CharacterId : std::uint8_t
 {

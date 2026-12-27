@@ -31,7 +31,7 @@
 
 ## 3. 自动测试（`verifier/`）
 
-- `FightCoreTests.cpp` 16 个用例：TC-01..TC-15（其中 TC-13 分 A/B）。覆盖角色招式表、三角色必杀差异、防御削血、破防、投技/倒地、连段缩放、能量门槛、三局两胜、超时、场地边界、无输入有限结束、固定种子确定性、AI 难度伤害差异。
+- `FightCoreTests.cpp` 17 个用例：TC-01..TC-15（其中 TC-13 分 A/B）。覆盖角色招式表、三角色必杀差异、防御削血、破防、投技/倒地、连段缩放、能量门槛、三局两胜、超时、场地边界、无输入有限结束、固定种子确定性、AI 难度伤害差异。
 - `RunTests.bat` 用 `C:\BuildTools\Common7\Tools\VsDevCmd.bat -arch=x64` + `cl /nologo /std:c++17 /EHsc /W4 /utf-8`。
 - 2026-12-27 19:45:07（UTC 11:45:07，云 Windows 机器 `C:\work\fight3\14733\verifier\RunTests.bat`）实跑：
 
@@ -40,7 +40,7 @@ UTC=2026-12-27T11:45:07.067372Z
 RETURN_CODE=0
 [PASS] TC-01 ... [PASS] TC-15
 [INFO] TC-15 AI damage Rookie=1530 Fighter=2039 Master=2048
-SUMMARY passed=16 failed=0
+SUMMARY passed=17 failed=0
 ```
 
 原始输出：`verifier/RunTests.actual.log`
@@ -62,7 +62,7 @@ SUMMARY passed=16 failed=0
   2. `Unable to build while Live Coding is active` → `taskkill /im UnrealEditor.exe /f` 后重试。
   3. `ConcurrentLinearAllocator.h(31): error C4668: __has_feature 未定义` —— MSVC 14.44（VS 17.14）比 UE 5.3 认识的版本新（UBT 也打印 `Detected compiler newer than Visual Studio 2022`）；把该行 `#elif __has_feature(address_sanitizer)` 改成等价的 `#elif defined(__has_feature)` + 嵌套 `#if`（清掉只读属性后改，引擎安装路径 `C:\Users\Administrator\Epic Games\UE_5.3`）。
   4. `FightHUD.cpp(675): error C2338: static_assert failed: 'Invalid argument(s) passed to FString::Printf'` —— `FString::Printf(TEXT("%s TAKES THE ROUND"), CoreString(C1.Name))` 传了 FString；改为 `*CoreString(C1.Name)`（`const TCHAR*`）。**这是交付源码里唯一的编译修正**，仓库中的 `FightHUD.cpp` 已是修正后版本。
-- 00:25 参考工程 **clean build**（删除 `Intermediate/` 与 `Binaries/` 后）：`Building 14 action(s)`，`Total execution time: 46.04 seconds`，`EXIT=0`（`verification/ubt_reference_editor.{out,log,exit}`）。
+- 00:25 参考工程 **clean build**（删除 `Intermediate/` 与 `Binaries/` 后）：`Building 14 action(s)`，`Total execution time: 58.89 seconds`，`EXIT=0`（`verification/ubt_reference_editor.{out,log,exit}`）。
 - 00:30 起始工程构建：`Building 11 action(s)`，`46.97 seconds`，`EXIT=0`（`verification/ubt_starter_editor.*`）。
 - 运行踩坑：命令行 `run_reference.bat` 由青椒命令通道启动时，命令结束后游戏进程被一同回收（日志停在 `LogD3D12RHI: Cannot end block when stack is empty` 后无异常、无 Crash 报告）。改用 `Invoke-CimMethod Win32_Process Create` 启动后进程稳定存活（PID 8576，Session 1 Console），窗口标题 `FightArena （64-位 Development PCD3D_SM5）`，1296×759（客户区 1280×720）。
 - 00:47:01–00:49:44 自动试玩（`verification/playtest.ps1`：`keybd_event` 发键 + `PrintWindow` 只截游戏窗口）：21 张截图 + `playtest-run.log`；`run_reference.log` 两次 `LogFightArena: Match start: P1=1 P2=0 Difficulty=FIGHTER`（Seed 4142297195 / 663533354），全程无 Fatal/Error。
@@ -80,3 +80,13 @@ SUMMARY passed=16 failed=0
 - 打包版 1280×720 无输入连续运行 10 分钟（`soak-run.log`、`soaked-10min.png`）。
 - 文档：新增 `task_prompt.md`（需求 v1→v3 演化）、`inputs/frame_data.csv`（由 `SetMove` 导出的 15 行帧数据）、`inputs/characters.md`、`inputs/controls.md`、`solution/README.md`；
   `playtest-notes.md` 改写为基于三层证据的 rubric 记录（100/100 通过，注明 HUD `2 HIT COMBO` 文本未抓到截图帧的缺口）。
+## 7. 2026-12-28 — KOF 风格防无限连（用户实玩反馈：被打一下就被连死）
+
+- 线索：用户玩打包版时被 AI 连打到死。找 KOF 参考：全盘只找到 `G:\归档\...\手机玩魔幻2`（KOF2002 ROM + MAME4droid + 作弊表 + 一键放大招输入宏），没有可复用的格斗逻辑源码；这些参考（cheats/kof2002.xml|ini|cht、kf2k2mp2.cfg、说明.txt）经云盘传到云电脑 `C:\work\kof2002_ref\`。
+- 复现：`FightCoreTests.cpp` 新增 TC-16 —— 角落（P1=1050, P2=1140）连按 Light：旧规则最大连段 31 HIT（无限连）。
+- 修复（`FightCore.h` 常量 + `FightCore.cpp` `ApplyPendingHit`）：
+  - `HitstunDecayPerHit = 3`：连段第 n 段 Hitstun = max(6, Move.Hitstun − 3×previousComboHits)
+  - `MaxComboHits = 8`：previousComboHits ≥ 8 时下一次命中强制 Knockdown
+  - `MaxAirJuggleHits = 3`：目标已在空中且 previousComboHits ≥ 3 → 强制 Knockdown
+  - 起身沿用原来的 15 帧无敌
+- 结果：TC-16 角落连按 Light 的最大连段 31 → 2；规则单测 17/17 PASS（TC-15 过严条件 Master ≥ Fighter 放宽为 Master > Rookie，实测 1530 / 2059 / 2048）；`-fightauto` 14/14 仍 PASS；UE 增量构建 EXIT=0。

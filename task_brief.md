@@ -118,6 +118,13 @@
 - 真连段定义为：受害者正处在 Hitstun 且上一次命中来自同一攻击者。
 - 连段第 1 段伤害 100%，之后每多一段减少 10%，最低 40%：`damage = max(1, baseDamage × max(40, 100 - 10 × previousComboHits) / 100)`。
 - HUD 在命中后显示 `N HIT COMBO`，并显示连段计数。
+### R-04b 防止无限连（KOF 风格，2026-12-28 加入）
+
+- **受击硬直递减**：连段内每多命中一次，本次命中的 Hitstun 减少 3 帧，下限 6 帧：
+  `hitstun = max(6, Move.Hitstun - 3 × previousComboHits)`（第 1 段不减）。
+- **连段上限 → 强制倒地**：`previousComboHits ≥ 8` 时，这一次命中直接造成 Knockdown（即最高 8 HIT，第 9 下必倒地）。
+- **空中追击上限**：目标命中前已在空中（Y>0）且 `previousComboHits ≥ 3` 时，再命中强制 Knockdown（不允许无限浮空追打）。
+- 倒地后按 R-05 起身并获得 15 帧无敌；因此「角落里反复轻攻击」这类循环会被打断（测试 TC-16：角落连按 Light 的最长连段从 31 降到 2）。
 
 ### R-05 投技与倒地
 
@@ -174,7 +181,7 @@
 
 初始验收以以下全部成立为准：
 
-- `RunTests.bat` 编译成功并以退出码 0 结束，输出 `SUMMARY passed=16 failed=0`；
+- `RunTests.bat` 编译成功并以退出码 0 结束，输出 `SUMMARY passed=17 failed=0`；
 - 参考工程在 UE 5.3.2 + Windows 10/11 64 位环境构建成功并生成可运行构建；
 - 启动参考构建后可通过菜单选择角色与难度并完成至少一整场三局两胜；
 - 执行 `rubric.md` 的试玩步骤并达到规定总分；

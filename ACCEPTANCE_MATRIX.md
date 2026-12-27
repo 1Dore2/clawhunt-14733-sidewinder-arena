@@ -14,8 +14,8 @@
 | 订单条款 | 交付位置 | 验证方式 | 当前状态 |
 |---|---|---|---|
 | 1. 完整「横版格斗·Unreal」题：原始需求、起始工程/素材、运行环境、参考成品齐全 | `task_brief.md`、`starter_project/`、`inputs/`、`reference_project/`、`README.md` | 文件清单 + `V/ubt_starter_editor.out`（EXIT=0）+ `V/ubt_reference_editor.out`（EXIT=0）+ `V/engine_version.txt` | **VERIFIED** |
-| 2. 参考工程能在所述环境运行、游戏可玩、任务可验收 | `reference_project/`、`README.md` | UE 5.3.2 Win64 clean build（14 actions / 46.04 s / EXIT=0）；`V/run_reference.log`（`Game class is 'FightGameMode'`、`Match start` ×2、无 Fatal）；`S/01-title.png`…`S/15-idle-60s.png`；`V/playtest-run.log` | **VERIFIED** |
-| 3. 至少一种验收材料，两种更佳 | `verifier/`（自动测试）与 `rubric.md`（Agent 试玩） | `verifier/RunTests.bat` → `SUMMARY passed=16 failed=0`、RC=0（`T/`）；`rubric.md` 16 步 / 20 项 100 分；`V/playtest-notes.md` 为自动冒烟试玩记录 | **VERIFIED** |
+| 2. 参考工程能在所述环境运行、游戏可玩、任务可验收 | `reference_project/`、`README.md` | UE 5.3.2 Win64 clean build（14 actions / 58.89 s / EXIT=0）；`V/run_reference.log`（`Game class is 'FightGameMode'`、`Match start` ×2、无 Fatal）；`S/01-title.png`…`S/15-idle-60s.png`；`V/playtest-run.log` | **VERIFIED** |
+| 3. 至少一种验收材料，两种更佳 | `verifier/`（自动测试）与 `rubric.md`（Agent 试玩） | `verifier/RunTests.bat` → `SUMMARY passed=17 failed=0`、RC=0（`T/`）；`rubric.md` 16 步 / 20 项 100 分；`V/playtest-notes.md` 为自动冒烟试玩记录 | **VERIFIED** |
 | 4. 每项验收对应原始需求，有明确达标条件 | 本文件 §2、`rubric.md` | 逐条检查 R-xx → 实现 → 测试/rubric | **VERIFIED** |
 | 5. 工程与素材来源、授权说明 | `PROVENANCE.md`、`LICENSE` | 逐文件检查，无外部受限素材；MIT + AI 训练/评测授权；Unreal 内容按 Epic EULA | **VERIFIED** |
 
@@ -26,7 +26,7 @@
 | R-01 回合与三局两胜 | `FightCore.cpp` 的 `StartMatch/EndRound/Step`；`FightGameMode.cpp` 固定步 | TC-09、TC-10、TC-13B；试玩 `S/03-round-intro.png`（ROUND 1/READY/60）、`S/11b-late-match.png`（ROUNDS 0-2）、`S/13-restart.png`（重开 ROUND 1 重置） | 先到 2 胜结束；超时按生命百分比；重开状态正确 | **VERIFIED**（TC-09/10/13B PASS + 实机回合切换/结算/重开截图） |
 | R-02 能量与必杀 | `StartMatch/StartMove/SpawnProjectile`；三角色 `Special` 数据 | TC-07；试玩 `S/09a-meter.png`、`S/09b-special.png`（按 L 后 SPECIAL 24/100）；`S/02-select.png` 卡片显示三角色不同必杀名 | 少于 50 不可发动；启动扣 50；三角色必杀行为不同 | **VERIFIED**（TC-07 覆盖门槛/扣 50/弹道；实机能量显示与扣减可见；三角色必杀差异由角色数据 + TC-01/TC-15 覆盖） |
 | R-03 防御/削血/破防 | `ApplyPendingHit`、`BuildMeleeHit`、`GuardMeter` | TC-05、TC-12；试玩 `S/07-guard-hold.png`（盾形姿态、GUARD 100→91） | 防御受削血并扣 Guard；Throw 可击破防御；Guard 归零触发 30 帧破防 | **VERIFIED**（TC-05/06/12 PASS；实机 Guard 数值下降与防御姿态可见；破防帧由 TC-12 断言） |
-| R-04 连段、取消、缩放 | `TryStartMove/CanCancelInto/ApplyPendingHit` | TC-08；`[AUTO] R04_light_heavy_combo | lightHit=1 heavyHit=1 heavyDamage=76 comboCount=2`（`V/run_auto.log`）；rubric B3/B4 | Light→Heavy 可衔接；第二击伤害 76；HUD 显示 2 HIT COMBO | **VERIFIED**（TC-08 + `[AUTO]` 断言 + HUD 连段文字 `combo-2-a.png` / `combo-4-a.png`） |
+| R-04 连段、取消、缩放 | `TryStartMove/CanCancelInto/ApplyPendingHit` | TC-08；`[AUTO] R04_light_heavy_combo | lightHit=1 heavyHit=1 heavyDamage=76 comboCount=2`（`V/run_auto.log`）；rubric B3/B4 | Light→Heavy 可衔接；第二击伤害 76；HUD 显示 2 HIT COMBO | **VERIFIED**（TC-08 + `[AUTO]` 断言 + HUD 连段文字 + TC-16 防无限连：角落连按 Light 最大连段 31→2） |
 | R-05 投技与倒地 | `Throw` 数据、`ApplyPendingHit` Knockdown 分支 | TC-06、TC-11；rubric B1（自动试玩未抓到投技命中帧） | Throw 不可防御、范围内命中倒地、范围外落空；起身状态可恢复 | **VERIFIED**（TC-06 断言不可防御/倒地/范围外落空；TC-11 击退与边界） |
 | R-06 状态与移动 | `ProcessFighterInput/UpdateFighterPhysics` | TC-04；试玩 `S/04-walk-right.png`（移动）、`S/04b-jump.png` | 地面/空中限制正确；Hitstun/Blockstun 禁止行动；不越界 | **VERIFIED**（TC-04 PASS；实机移动可见；跳跃滞空帧未抓到，由 TC-04 断言覆盖） |
 | R-07 AI 三档 | `BuildAiInput`、`ChooseAiIntent` | TC-15（Rookie 1530 / Fighter 2039 / Master 2048）；`V/run_difficulty.log` 三档各开一局 `Difficulty=ROOKIE/FIGHTER/MASTER`；`S/difficulty-{1,2,3}-*.png` | 三档均有可见决策差；Master 使用取消连段；固定种子可复现 | **VERIFIED**（TC-15 + 三档实机 Match start 日志与截图） |
@@ -47,7 +47,7 @@ cmd /v:on /c "cd /d C:\work\fight3\14733\verifier & call RunTests.bat > C:\work\
 ```text
 [PASS] TC-01 ... TC-15
 [INFO] TC-15 AI damage Rookie=1530 Fighter=2039 Master=2048
-SUMMARY passed=16 failed=0
+SUMMARY passed=17 failed=0
 RC=0
 ```
 
@@ -57,7 +57,7 @@ RC=0
 |---|---|---|
 | D1 原始需求书：玩法、操作表、帧数据、规则 | `task_brief.md` | **VERIFIED** |
 | D2 UE 5.3 Windows 64 位起始工程 | `starter_project/` | **VERIFIED**（`V/ubt_starter_editor.out`：11 actions，46.97 s，EXIT=0） |
-| D3 完整参考工程：3 角色、6 招、连段、硬直、三局两胜、三档 AI | `reference_project/` | **VERIFIED**（`V/ubt_reference_editor.out` clean build 14 actions 46.04 s EXIT=0；`V/run_reference.log` 运行成功） |
+| D3 完整参考工程：3 角色、6 招、连段、硬直、三局两胜、三档 AI | `reference_project/` | **VERIFIED**（`V/ubt_reference_editor.out` clean build 14 actions 58.89 s EXIT=0；`V/run_reference.log` 运行成功） |
 | D4 可执行测试程序：逐条 PASS/FAIL、退出码 | `verifier/RunTests.bat` | **VERIFIED**（16/16 PASS，RC=0） |
 | D5 Agent 试玩方案：操作、目标、四维 rubric | `rubric.md` + `V/playtest.ps1` + `V/playtest-notes.md` | **VERIFIED**（方案 + 自动试玩第一轮记录；缺口见 notes） |
 | D6 来源与授权 | `PROVENANCE.md`、`LICENSE` | **VERIFIED** |

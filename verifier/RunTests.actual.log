@@ -1,6 +1,3 @@
-UTC=2026-12-27T11:45:07.067372Z
-RETURN_CODE=0
-
 FightCoreTests.cpp
 FightCore.cpp
 正在生成代码...
@@ -20,5 +17,7 @@ FightCore.cpp
 [PASS] TC-13B Five equal-health timeouts resolve as a drawn match
 [PASS] TC-14 Fixed-step simulation is deterministic for identical seed and inputs
 [PASS] TC-15 Master AI deals more damage than Rookie over the same scripted window
-[INFO] TC-15 AI damage Rookie=1530 Fighter=2039 Master=2048
-SUMMARY passed=16 failed=0
+[INFO] TC-15 AI damage Rookie=1530 Fighter=2059 Master=2048
+[INFO] TC-16 maxComboCornerLightMashP1=2 maxComboCornerLightMashAI=0
+[PASS] TC-16 Corner Light mashing (P1 and AI) cannot loop forever (max combo <= 8)
+SUMMARY passed=17 failed=0

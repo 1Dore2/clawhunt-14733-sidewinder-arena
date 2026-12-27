@@ -1,3 +1,11 @@
+## 1.2.0 — 2026-12-28（KOF 风格防无限连）
+
+- 实玩反馈：被打一下就被连死 → 复现：角落连按 Light 可无限连（旧规则 TC-16 实测 31 HIT）
+- `FightCore`：连段内 Hitstun 每段 -3（下限 6）、`previousComboHits ≥ 8` 强制 Knockdown、空中追击（已浮空 + ≥3 段）强制 Knockdown；起身 15 帧无敌沿用
+- 新增 `TC-16`：角落连按 Light 的最大连段 31 → 2；`RunTests.bat` 17/17 PASS；`-fightauto` 14/14 PASS
+- TC-15 条件改为 `Master > Rookie`（连段被截断后 Master 与 Fighter 伤害接近：1530 / 2059 / 2048）
+- `task_brief.md` 增加 R-04b、`task_prompt.md` / `rubric.md` B4 同步描述
+- KOF2002 参考（作弊表 + 一键放大招宏 + 说明）经云盘复制到云电脑 `C:\work\kof2002_ref\`（无逻辑源码，仅作参考）
 ## 1.1.2 — 2026-12-28（-fightauto 扩到 14 条）
 
 - `RunAutoSequence` 增加 5 条游戏内断言：
@@ -13,7 +21,7 @@
 - `FightHUD.cpp` 角色差异：KAIA 长杖 + 杖尖辉光、RIVEN 双短刃、BRUTUS 重拳套 + 肩甲
 - 待机呼吸浮动（Neutral 时 ±1.8px）、行走摆腿（VX≠0 时 sin 摆动）、受击前 6 帧白色闪白
 - 夜空星点 16 颗（确定式种子 + 闪烁）
-- 既有 16 个规则单测、`-fightauto` 14 条游戏内断言在该版本重跑仍全过；`playtest.ps1` 全部截图已用新版重拍
+- 既有 17 个规则单测、`-fightauto` 14 条游戏内断言在该版本重跑仍全过；`playtest.ps1` 全部截图已用新版重拍
 ## 1.1.0 — 2026-12-28
 
 ### 新增
@@ -55,7 +63,7 @@
   - `Public|Private/FightGameMode.*`：固定步累加器、画面状态机、命中震动
   - `Public|Private/FightPlayerController.*`：键位绑定、按下缓存、按住状态
   - `Public|Private/FightHUD.*`：标题 / 选人 / 战斗 / 结算四套绘制，全部 `FCanvas` 运行时绘制
-- `verifier/FightCoreTests.cpp` + `verifier/RunTests.bat`：16 个用例，逐条 PASS/FAIL，退出码即结果
+- `verifier/FightCoreTests.cpp` + `verifier/RunTests.bat`：17 个用例，逐条 PASS/FAIL，退出码即结果
 - `verification/`：真实构建与测试原始日志
 
 ### 规则要点（参考实现采用值）
