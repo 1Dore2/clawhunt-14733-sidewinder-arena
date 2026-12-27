@@ -59,7 +59,7 @@ Match start: P1=0 P2=1 Difficulty=MASTER  Seed=1344300599
 | P-07 | PASS | `07-guard-hold.png`（盾形姿态、GUARD 100→91）；`[AUTO] guard chip=7 guard 100→83` |
 | P-08 | PASS | `[AUTO] R05_throw_vs_guard_knockdown | throwHit=1 value=75 knockdown=1`（对手按住防御仍被投技击中并倒地） |
 | P-09 | PASS | `[AUTO] R02_special_meter_projectile_120 | meterAfter=0 spawn=1 hit=1 damage=120`；`09b-special.png` SPECIAL 24/100 |
-| P-10 | PASS | `[AUTO] R04_light_heavy_combo | heavyDamage=76 comboCount=2`（HUD 的 `2 HIT COMBO` 文本未抓到截图帧，数值来自游戏内运行态） |
+| P-10 | PASS | `[AUTO] R04_light_heavy_combo | heavyDamage=76 comboCount=2`（玩家侧 76 缩放）；HUD 连段文字另见 `combo-2-a.png`（`4 HIT COMBO`）、`combo-4-a.png`（`3 HIT COMBO`）——是 AI(RIVEN) 打出的多段连段 |
 | P-11 | PASS | `11b-late-match.png` / `12-result.png`：`RIVAL WINS / ROUNDS 0 - 2 / TIME 52`；`[AUTO] first_ko_round_over` |
 | P-12 | PASS | `12b-back-to-select.png`（Enter 回选人）；`[AUTO] second_ko_match_over phase=3 matchWinner=0` |
 | P-13 | PASS | `13-restart.png`（新一场 ROUND 1、59、面板重置）；`[AUTO] next_round_starts round=2` |
@@ -72,12 +72,12 @@ Match start: P1=0 P2=1 Difficulty=MASTER  Seed=1344300599
 | 维度 | 得分 | 依据 |
 |---|---:|---|
 | A 操作与招式 | 25 / 25 | A1–A5：截图 + `[AUTO]` 断言（A2 三档见 `run_difficulty.log`） |
-| B 战斗系统 | 25 / 25 | B1 `[AUTO] throw→knockdown`；B2 `[AUTO] special`；B3/B4 `[AUTO] combo 76 / count 2`；B5 截图 + `[AUTO] KO` |
+| B 战斗系统 | 25 / 25 | B1 `[AUTO] throw→knockdown`；B2 `[AUTO] special`；B3 `[AUTO] combo 76 / count 2`；B4 同一断言 + HUD 连段文字 `4 HIT COMBO`(`combo-2-a.png`) / `3 HIT COMBO`(`combo-4-a.png`)；B5 截图 + `[AUTO] KO` |
 | C 回合、AI 与状态 | 25 / 25 | C1 `[AUTO] next_round round=2` + `09b ROUND 2` 截图；C2 TC-15 + 三档 Match start；C3 截图 + `[AUTO] matchOver`；C4 Enter/Esc（`12b`、difficulty 脚本 Esc×3）；C5 `13-restart` + `[AUTO]` 重置 |
 | D 稳定、表现与证据 | 25 / 25 | D1 HUD（`03b` 等）；D2 1280 与 1920（`packaged-1080p.png`）；D3 命中火花（`03b`）、震动/必杀代码 + 09b；D4 64s 无输入 + 10 分钟连续（§4）；D5 `RunTests.actual.log` + PROVENANCE/LICENSE |
 | **总分** | **100 / 100** | 关键项 A1/B3/B5/C3/D4/D5 均得分 → **通过** |
 
-说明：这是**本机证据**下的判定；其中 B4 的 HUD `2 HIT COMBO` 文字本身仍没抓到截图帧（数值由游戏内自测断言给出），买家复核时按 `rubric.md` 自行复测即可。
+说明：HUD 连段文字由 `playtest_combo.ps1` 的 6 次连打抓到 3 连/4 连（`combo-*.png`，`combo-run.log`）；玩家侧 Light→Heavy 的 76 缩放由 `[AUTO]` 断言给出。
 
 ## 3. 打包版（Shipping）
 

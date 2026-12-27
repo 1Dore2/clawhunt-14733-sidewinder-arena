@@ -26,7 +26,7 @@
 | R-01 回合与三局两胜 | `FightCore.cpp` 的 `StartMatch/EndRound/Step`；`FightGameMode.cpp` 固定步 | TC-09、TC-10、TC-13B；试玩 `S/03-round-intro.png`（ROUND 1/READY/60）、`S/11b-late-match.png`（ROUNDS 0-2）、`S/13-restart.png`（重开 ROUND 1 重置） | 先到 2 胜结束；超时按生命百分比；重开状态正确 | **VERIFIED**（TC-09/10/13B PASS + 实机回合切换/结算/重开截图） |
 | R-02 能量与必杀 | `StartMatch/StartMove/SpawnProjectile`；三角色 `Special` 数据 | TC-07；试玩 `S/09a-meter.png`、`S/09b-special.png`（按 L 后 SPECIAL 24/100）；`S/02-select.png` 卡片显示三角色不同必杀名 | 少于 50 不可发动；启动扣 50；三角色必杀行为不同 | **VERIFIED**（TC-07 覆盖门槛/扣 50/弹道；实机能量显示与扣减可见；三角色必杀差异由角色数据 + TC-01/TC-15 覆盖） |
 | R-03 防御/削血/破防 | `ApplyPendingHit`、`BuildMeleeHit`、`GuardMeter` | TC-05、TC-12；试玩 `S/07-guard-hold.png`（盾形姿态、GUARD 100→91） | 防御受削血并扣 Guard；Throw 可击破防御；Guard 归零触发 30 帧破防 | **VERIFIED**（TC-05/06/12 PASS；实机 Guard 数值下降与防御姿态可见；破防帧由 TC-12 断言） |
-| R-04 连段、取消、缩放 | `TryStartMove/CanCancelInto/ApplyPendingHit` | TC-08；`[AUTO] R04_light_heavy_combo | lightHit=1 heavyHit=1 heavyDamage=76 comboCount=2`（`V/run_auto.log`）；rubric B3/B4 | Light→Heavy 可衔接；第二击伤害 76；HUD 显示 2 HIT COMBO | **VERIFIED**（TC-08 + 游戏内自测断言；HUD `2 HIT COMBO` 文字帧未抓到截图，数值来自游戏内运行态） |
+| R-04 连段、取消、缩放 | `TryStartMove/CanCancelInto/ApplyPendingHit` | TC-08；`[AUTO] R04_light_heavy_combo | lightHit=1 heavyHit=1 heavyDamage=76 comboCount=2`（`V/run_auto.log`）；rubric B3/B4 | Light→Heavy 可衔接；第二击伤害 76；HUD 显示 2 HIT COMBO | **VERIFIED**（TC-08 + `[AUTO]` 断言 + HUD 连段文字 `combo-2-a.png` / `combo-4-a.png`） |
 | R-05 投技与倒地 | `Throw` 数据、`ApplyPendingHit` Knockdown 分支 | TC-06、TC-11；rubric B1（自动试玩未抓到投技命中帧） | Throw 不可防御、范围内命中倒地、范围外落空；起身状态可恢复 | **VERIFIED**（TC-06 断言不可防御/倒地/范围外落空；TC-11 击退与边界） |
 | R-06 状态与移动 | `ProcessFighterInput/UpdateFighterPhysics` | TC-04；试玩 `S/04-walk-right.png`（移动）、`S/04b-jump.png` | 地面/空中限制正确；Hitstun/Blockstun 禁止行动；不越界 | **VERIFIED**（TC-04 PASS；实机移动可见；跳跃滞空帧未抓到，由 TC-04 断言覆盖） |
 | R-07 AI 三档 | `BuildAiInput`、`ChooseAiIntent` | TC-15（Rookie 1530 / Fighter 2039 / Master 2048）；`V/run_difficulty.log` 三档各开一局 `Difficulty=ROOKIE/FIGHTER/MASTER`；`S/difficulty-{1,2,3}-*.png` | 三档均有可见决策差；Master 使用取消连段；固定种子可复现 | **VERIFIED**（TC-15 + 三档实机 Match start 日志与截图） |
@@ -76,7 +76,7 @@ RC=0
 
 ## 6. 已知缺口（如实列出）
 
-1. HUD 的 `2 HIT COMBO` 文字帧仍未抓到截图（连段数值由 `[AUTO] R04_light_heavy_combo | heavyDamage=76 comboCount=2` 断言给出）；同理滞空帧、投技命中帧也只有 `[AUTO]` 断言与 `Simulation` 状态，没有对应截图帧。
+1. HUD 连段文字已抓到（`S/combo-2-a.png` = `4 HIT COMBO`、`S/combo-4-a.png` = `3 HIT COMBO`，是 AI 打出的连段）；玩家侧 `2 HIT` 的 76 缩放由 `[AUTO] R04_light_heavy_combo | heavyDamage=76 comboCount=2` 断言给出，未抓到 `2 HIT COMBO` 那一帧。滞空帧、投技命中帧同样只有 `[AUTO]` 断言与 `Simulation` 状态。
 2. 三档 AI 的实机行为差异用 `run_difficulty.log`（三档各开一局）+ TC-15（伤害 1530/2039/2048）证明，没有逐档跑完整对局。
 3. 本机 MSVC 14.44（VS 17.14）比 UE 5.3 认识的版本新，需本地改一处引擎头（见 `V/README.md`）；用 VS 17.8 等官方支持工具链无需此改。
 4. 打包版（Shipping）只在云 Windows 上启动过并截图（1280×720 / 1920×1080 / 10 分钟 soak），没有在另一台干净机器上复测。

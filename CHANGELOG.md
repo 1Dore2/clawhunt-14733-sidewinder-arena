@@ -10,6 +10,7 @@
 - `verification/playtest_difficulty.ps1` + `run_difficulty.log`：三档 AI 实机各开一局（ROOKIE/FIGHTER/MASTER）
 - `verification/screenshots/packaged-title.png`、`packaged-1080p.png`（1920×1080）、`difficulty-*.png`、`soaked-10min.png`
 - `verification/soak-run.log`：10 分钟连续运行
+- `verification/playtest_combo.ps1` + `combo-run.log` + `screenshots/combo-*.png`：抓到 HUD 连段文字 `4 HIT COMBO` / `3 HIT COMBO`
 
 ### 变更
 
