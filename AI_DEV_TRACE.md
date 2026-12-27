@@ -68,3 +68,15 @@ SUMMARY passed=16 failed=0
 - 00:47:01–00:49:44 自动试玩（`verification/playtest.ps1`：`keybd_event` 发键 + `PrintWindow` 只截游戏窗口）：21 张截图 + `playtest-run.log`；`run_reference.log` 两次 `LogFightArena: Match start: P1=1 P2=0 Difficulty=FIGHTER`（Seed 4142297195 / 663533354），全程无 Fatal/Error。
 - 通道插曲：ntfy.sh 当日消息配额 HTTP 429 用尽 → 改走「云盘 A:\ ↔ Raysync 下载任务」的 `qj_run.py` 回路（结果 base64 写 `A:\qjo_*.b64`，本机 `D:\qjcNetDiskDownload` 取回），后续所有命令/证据都走这条。
 - 试玩记录与缺口：`verification/playtest-notes.md`（自动试玩视角 75/100，B1/B3/B4 等未抓帧；对应规则由 TC-04/06/08 断言覆盖）。
+## 6. 2026-12-28 凌晨 — 从“开环截图”到“游戏内闭环自测”
+
+- 用户指出旧自动化只是开环发键+定格截图，多项结论其实来自读代码/规则单测。随即在 `AFightGameMode` 增加 `-fightauto`
+  （`RunAutoSequence`）：游戏内逐帧 `Simulation.Step(Input)` + 读取 `GetEvents()/GetFighter()/GetComboCount()` 断言，日志 `[AUTO] PASS/FAIL`。
+  首跑 **8 PASS / 1 FAIL**（`R01_second_ko_match_over | ko=1 phase=2 matchWinner=-1`），读 `FightCore.cpp` 定位：第二次 KO 后仍处 `RoundOver`，
+  需 `RoundOverTicksLeft` 120 tick 转 `MatchOver`；自测补等待后 **9/9 PASS**（`verification/run_auto.log`）。
+- `playtest_difficulty.ps1`：选人界面按 1/2/3 各开一局 → `run_difficulty.log` 三条 `Difficulty=ROOKIE / FIGHTER / MASTER`。
+- `RunUAT BuildCookRun -platform=Win64 -clientconfig=Shipping ...` → `BUILD SUCCESSFUL`（`uat_package.log`，EXIT=0）；
+  Shipping 版 1280×720 与 1920×1080 均起窗并截图（`packaged-title.png`、`packaged-1080p.png`）。
+- 打包版 1280×720 无输入连续运行 10 分钟（`soak-run.log`、`soaked-10min.png`）。
+- 文档：新增 `task_prompt.md`（需求 v1→v3 演化）、`inputs/frame_data.csv`（由 `SetMove` 导出的 15 行帧数据）、`inputs/characters.md`、`inputs/controls.md`、`solution/README.md`；
+  `playtest-notes.md` 改写为基于三层证据的 rubric 记录（100/100 通过，注明 HUD `2 HIT COMBO` 文本未抓到截图帧的缺口）。

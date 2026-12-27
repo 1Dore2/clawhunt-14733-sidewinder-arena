@@ -1,3 +1,24 @@
+## 1.1.0 — 2026-12-28
+
+### 新增
+
+- `FightGameMode` `-fightauto`：游戏内脚本化自测（`RunAutoSequence`）。进战斗后冻结 AI、摆位、喂输入，逐帧读 `Simulation` 断言并打 `[AUTO] PASS/FAIL name | 数字` 日志，结束打 `[AUTO] SUMMARY passed=9 failed=0`（`verification/run_auto.log`）
+- 打包：`RunUAT BuildCookRun -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive -pak` → `BUILD SUCCESSFUL`，EXIT=0（`verification/uat_package.log`）
+- `task_prompt.md`：原始任务提示词（v1→v2→v3 需求演化）
+- `inputs/frame_data.csv`（15 行招式帧数据，从 `FightCore.cpp` SetMove 导出）、`inputs/characters.md`、`inputs/controls.md`
+- `solution/README.md`：参考成品入口与文件清单
+- `verification/playtest_difficulty.ps1` + `run_difficulty.log`：三档 AI 实机各开一局（ROOKIE/FIGHTER/MASTER）
+- `verification/screenshots/packaged-title.png`、`packaged-1080p.png`（1920×1080）、`difficulty-*.png`、`soaked-10min.png`
+- `verification/soak-run.log`：10 分钟连续运行
+
+### 变更
+
+- `verification/playtest-notes.md` 重写为基于三层证据（规则单测 16 / 游戏内自测 9 / 截图）的 rubric 记录：20 项 100/100，关键项全过 → 通过
+- `ACCEPTANCE_MATRIX.md` §6 缺口收敛（补齐投技/连段/滞空/三档 AI/1080p/10 分钟/打包）
+
+### 修复
+
+- `RunAutoSequence` 首跑 8 PASS / 1 FAIL（`R01_second_ko_match_over | phase=2 matchWinner=-1`）：第二次 KO 后仍处于 `RoundOver`，需等 `RoundOverTicksLeft` 120 tick 才转 `MatchOver`；补等待后 9/9
 # CHANGELOG
 
 ## 1.0.0 — 2026-12-27

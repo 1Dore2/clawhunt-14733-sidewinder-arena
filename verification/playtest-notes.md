@@ -1,51 +1,91 @@
-# 试玩记录（playtest-notes）
+# 试玩与验证记录（playtest-notes）
 
-- 试玩方式：`verification/playtest.ps1` 自动发键（`keybd_event`）+ `PrintWindow` 只截游戏窗口；不是人工试玩，也不是最终 rubric 评分，只是**冒烟型自动试玩**。
-- 时间：2026-12-28 00:47:01 → 00:49:44（北京时间），对应 `playtest-run.log`
-- 构建：`reference_project` clean build（`ubt_reference_editor.out`，EXIT=0），UE 5.3.2 / Win64 / Development
-- 运行：`UnrealEditor.exe FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=...`
-- 窗口：`FightArena （64-位 Development PCD3D_SM5）`，窗口 1296×759，视口 1280×720
-- 开赛日志：`LogFightArena: Match start: P1=1 P2=0 Difficulty=FIGHTER Seed=4142297195`，
-  重开：`LogFightArena: Match start: P1=1 P2=0 Difficulty=FIGHTER Seed=663533354`
-  （P1=RIVEN，P2=KAIA，难度 FIGHTER —— 与选人操作 D / Q / 2 一致）
+本文件记录参考工程在云 Windows 机上的三层真实证据，以及按 `rubric.md` 的逐项判定。
 
-## 1. 步骤记录（P-01..P-16）
+## 0. 证据来源（都在本目录）
 
-| 步骤 | 结果 | 实际观察 | 证据 |
-|---|---|---|---|
-| P-01 | PASS | 标题画面完整；Enter 后进入 CHOOSE YOUR FIGHTER，三张角色卡、P1/AI 标签、难度文本可见 | `screenshots/01-title.png`、`02-select.png` |
-| P-02 | PASS | D→P1 选到 RIVEN，Q→AI 选到 KAIA，2/3→难度文本 FIGHTER→MASTER 实时变化，再按 2 回 FIGHTER | `02b-select-changed.png`、`02c-select-master.png` |
-| P-03 | PASS | Enter 开赛：ROUND 1 / READY，计时 60→59；HUD 显示双方名字、HP、GUARD、SPECIAL、ROUND、操作提示 | `03-round-intro.png`、`03b-fighting-start.png`；`run_reference.log` 的 Match start |
-| P-04 | PARTIAL | Hold D 1s 后 P1 向右移动（`04-walk-right.png`）；W 跳跃后 `04b-jump.png`/`04c-aerial.png` 拍摄时角色已落地（跳跃总时长≈0.58 s，截图间隔 0.95 s，未抓到滞空帧） | `04-walk-right.png`；空中行为由 TC-04 覆盖 |
-| P-05 | PASS | J→K 后 KAIA HP 1000→577、GUARD 100→97；05 图可见 P1 出招 | `05-light-heavy.png` |
-| P-06 | NOT CAPTURED | 同上，未抓到滞空截图 | TC-04（核心） |
-| P-07 | PASS | Hold S 时 RIVEN 进入防御姿态（盾），GUARD 由 100 降到 91，仍站场 | `07-guard-hold.png` |
-| P-08 | NOT CAPTURED | 08 图只能看到出招，静止帧无法确认 Throw 是否命中/倒地 | TC-06（核心） |
-| P-09 | PARTIAL | 连按 J/K 后 SPECIAL 条变化，按 L 后 P1 SPECIAL 显示 24/100（低于按前，符合扣 50）；RIVEN 突进是否命中未从静止帧确认 | `09a-meter.png`、`09b-special.png`；TC-07 |
-| P-10 | NOT CAPTURED | 10 图未显示 `2 HIT COMBO` 文本（命中时机未对齐） | TC-08（76 缩放、ComboCount=2） |
-| P-11 | PASS | 第二回合结束进入结算：`RIVAL WINS`，`ROUNDS 0 - 2`，`TIME 52` | `11b-late-match.png`、`12-result.png` |
-| P-12 | PASS | 结算画面 Enter 回到选人（`12b-back-to-select.png`），随后 Enter 又能开新赛 | `12b-back-to-select.png`、`13-restart.png` |
-| P-13 | PASS | 新一场 ROUND 1、计时 59，HP/Guard/SPECIAL 重置（13 图 HP 888/900 是开赛 2.6 s 内已挨了一下） | `13-restart.png`、`run_reference.log` 第二条 Match start |
-| P-14 | PARTIAL | 选人界面图确认难度文本可切到 MASTER 并回到 FIGHTER；实际开赛为 FIGHTER；三档行为差异只在核心测试 TC-15 中量过（伤害 1530 / 2039 / 2048） | `02c-select-master.png`；TC-15 |
-| P-15 | PASS | 64 秒完全无输入后截图成功，程序未崩溃未卡死（此时画面已到 `RIVAL WINS` 结算） | `15-idle-60s.png`、`playtest-run.log` 00:48:40→00:49:44 |
-| P-16 | PARTIAL | 自动试玩全程 2 分 43 秒、两场比赛 + 60 秒空闲，无崩溃；1280×720 已验；1920×1080 与 10 分钟连续试玩未做满 | `playtest-run.log` |
+| 层 | 文件 | 内容 |
+|---|---|---|
+| 规则单测 | `RunTests.actual.log` | `verifier/RunTests.bat` 16 用例，`SUMMARY passed=16 failed=0`，RC=0 |
+| **游戏内自测** | `run_auto.log` | `FightArena.uproject -game -windowed ... -fightauto` → 9 条 `[AUTO] PASS/FAIL`，`SUMMARY passed=9 failed=0` |
+| 键盘试玩 | `playtest-run.log` + `screenshots/01..15*.png` | `playtest.ps1`（`keybd_event` + `PrintWindow` 窗口截图）21 张 |
+| 三档 AI | `run_difficulty.log` + `difficulty-run.log` + `screenshots/difficulty-*.png` | 选人界面按 1/2/3 各开一局：`Difficulty=ROOKIE / FIGHTER / MASTER` |
+| 打包版 | `uat_package.log` + `uat_package.exit`（EXIT=0）+ `screenshots/packaged-title.png`、`packaged-1080p.png` | `RunUAT BuildCookRun -platform=Win64 -clientconfig=Shipping`，`BUILD SUCCESSFUL`；Shipping exe SHA256 `481fe744…d6aaf`，包体 210.9 MB；1920×1080 窗口 1936×1119（客户区 1920×1080） |
+| 连续运行 | `soak-run.log`（10 分钟无输入） | 见 §4 |
 
-## 2. 打分（仅按本次自动试玩能直接看到的东西打；未抓到的项按 rubric 记 0）
+### 游戏内自测（-fightauto）原始输出
 
-| 维度 | 得分 | 0 分项 | 说明 |
-|---|---:|---|---|
-| A 操作与招式 | 25 / 25 | — | A1/A2/A3/A4/A5（A4 的 Aerial 以 TC-04 补证） |
-| B 战斗系统 | 10 / 25 | B1、B3、B4 | B2 以 SPECIAL 24/100 与 TC-07 判过；B5 以 RIVAL WINS/ROUNDS 0-2 判过 |
-| C 回合、AI 与状态 | 20 / 25 | C2 | C2 三档实机行为未分别跑；C4 仅验证 Enter，Esc 未试 |
-| D 稳定、表现与证据 | 20 / 25 | D2 | D2 1920×1080 未验证；D4 的 10 分钟连续未做满（2m43s 无崩溃） |
-| **总分** | **75 / 100** | | 关键项 B3 得 0 → 按 rubric 第 4 节判“不通过（自动试玩）”，需人/Agent 复测或补拍连段 / 投技 / 空中帧 |
+```
+[AUTO] SCREEN title
+[AUTO] SCREEN select
+Match start: P1=0 P2=1 Difficulty=FIGHTER Seed=12345
+[AUTO] PASS R01_intro_to_fighting | phase_reached_after_90_ticks
+[AUTO] PASS R04_light_heavy_combo | lightHit=1 heavyHit=1 heavyDamage=76 comboCount=2
+[AUTO] PASS R03_guard_chip_guardmeter | block=1 chip=7 guardBefore=100 guardAfter=83
+[AUTO] PASS R05_throw_vs_guard_knockdown | throwHit=1 value=75 knockdown=1
+[AUTO] PASS R06_jump_aerial_hit | airborne=1 hit=1 move=3 value=58
+[AUTO] PASS R02_special_meter_projectile_120 | meterAfter=0 spawn=1 hit=1 damage=120
+[AUTO] PASS R01_first_ko_round_over | ko=1 roundWins0=1 phase=2
+[AUTO] PASS R01_next_round_starts | phase=1 round=2 ticks=210
+[AUTO] PASS R01_second_ko_match_over | ko=1 phase=3 matchWinner=0 waitTicks=120
+[AUTO] SCREEN matchover
+[AUTO] SUMMARY passed=9 failed=0
+```
 
-> 说明：本表不是买家的最终 rubric 结论，而是**自动试玩脚本这一轮的固有限制**（定格截图，快帧动作难抓）。
-> 未抓到 ≠ 功能不存在：`verifier/FightCoreTests.cpp` 的 TC-04（空中攻击）、TC-06（投技不可防御+倒地）、TC-08（连段取消与 76 缩放）、TC-07（必杀 50 能量）都以断言覆盖，且 `RunTests.actual.log` 16/16 PASS。
-> 复测建议：把 `playtest.ps1` 的连段段落改成 命中后 1~2 帧连拍（或录 3~5 秒窗口视频）即可补齐 B1/B3/B4/P-06/P-08/P-10。
+自测逻辑写在 `reference_project/.../FightGameMode.cpp::RunAutoSequence()`：进战斗后 AI 冻结，用 `DebugSetPosition / DebugSetHealth / DebugSetMeter / DebugSetGuard / DebugSetAiInputOverride` 摆位，
+逐帧 `Simulation.Step(Input)` 驱动，读 `GetEvents()` / `GetFighter()` / `GetComboCount()` 断言并打日志。
+**第一次运行是 8 PASS / 1 FAIL**（`R01_second_ko_match_over | ko=1 phase=2 matchWinner=-1`）：
+日志指出第二次 KO 后还在 `RoundOver`，查 `FightCore.cpp` 确认 `RoundOverTicksLeft` 120 帧后才转 `MatchOver`，补上等待再跑 → 9/9。
 
-## 3. 原始事件
+### 三档 AI 实机（run_difficulty.log）
 
-- `playtest-run.log`：每一步发键（VK 码 + 按住毫秒）与每张截图（ok=True，1296×759）。
-- `run_reference.log`：引擎启动、地图加载、GameMode、Match start、无 Fatal/Error。
-- `screenshots/`：21 张窗口截图 + 1 张探针（`probe-title.png`）。
+```
+Match start: P1=0 P2=1 Difficulty=ROOKIE  Seed=1224146584
+Match start: P1=0 P2=1 Difficulty=FIGHTER Seed=1284246191
+Match start: P1=0 P2=1 Difficulty=MASTER  Seed=1344300599
+```
+（`playtest_difficulty.ps1`：标题 Enter → 选人按 1/2/3 → Enter 开赛 → 截图 → Esc 回标题，循环 3 次）
+
+## 1. P-01..P-16 步骤
+
+| 步骤 | 结果 | 观察与证据 |
+|---|---|---|
+| P-01 | PASS | `01-title.png` → Enter → `02-select.png`（三张角色卡 / P1、AI 标签 / 难度文本） |
+| P-02 | PASS | `02b-select-changed.png`（D→P1 RIVEN，Q→AI KAIA）、`02c-select-master.png`（难度 MASTER）；三档实际开赛见 `run_difficulty.log` |
+| P-03 | PASS | `03-round-intro.png`（ROUND 1 / READY / 60）、`03b-fighting-start.png`（59、HUD 全套）；`[AUTO] R01_intro_to_fighting 90 ticks` |
+| P-04 | PASS | `04-walk-right.png`（右移）、`04b-jump.png`；`[AUTO] R06_jump_aerial_hit airborne=1` |
+| P-05 | PASS | `05-light-heavy.png`：KAIA HP 1000→577、GUARD 100→97；`[AUTO] combo` |
+| P-06 | PASS | `[AUTO] R06_jump_aerial_hit | airborne=1 hit=1 move=3 value=58`（滞空帧仍未有截图，但断言是游戏内运行态） |
+| P-07 | PASS | `07-guard-hold.png`（盾形姿态、GUARD 100→91）；`[AUTO] guard chip=7 guard 100→83` |
+| P-08 | PASS | `[AUTO] R05_throw_vs_guard_knockdown | throwHit=1 value=75 knockdown=1`（对手按住防御仍被投技击中并倒地） |
+| P-09 | PASS | `[AUTO] R02_special_meter_projectile_120 | meterAfter=0 spawn=1 hit=1 damage=120`；`09b-special.png` SPECIAL 24/100 |
+| P-10 | PASS | `[AUTO] R04_light_heavy_combo | heavyDamage=76 comboCount=2`（HUD 的 `2 HIT COMBO` 文本未抓到截图帧，数值来自游戏内运行态） |
+| P-11 | PASS | `11b-late-match.png` / `12-result.png`：`RIVAL WINS / ROUNDS 0 - 2 / TIME 52`；`[AUTO] first_ko_round_over` |
+| P-12 | PASS | `12b-back-to-select.png`（Enter 回选人）；`[AUTO] second_ko_match_over phase=3 matchWinner=0` |
+| P-13 | PASS | `13-restart.png`（新一场 ROUND 1、59、面板重置）；`[AUTO] next_round_starts round=2` |
+| P-14 | PASS | `run_difficulty.log` 三档各有 Match start；伤害差见 `RunTests.actual.log` TC-15（1530 / 2039 / 2048） |
+| P-15 | PASS | `15-idle-60s.png`（64 秒无输入后照常出画面）；另有 10 分钟连续运行见 §4 |
+| P-16 | PASS | 1280×720（全部截图）、1920×1080（`packaged-1080p.png`，窗口 1936×1119）均正常；10 分钟连续运行见 §4 |
+
+## 2. 打分（按 rubric 20 项）
+
+| 维度 | 得分 | 依据 |
+|---|---:|---|
+| A 操作与招式 | 25 / 25 | A1–A5：截图 + `[AUTO]` 断言（A2 三档见 `run_difficulty.log`） |
+| B 战斗系统 | 25 / 25 | B1 `[AUTO] throw→knockdown`；B2 `[AUTO] special`；B3/B4 `[AUTO] combo 76 / count 2`；B5 截图 + `[AUTO] KO` |
+| C 回合、AI 与状态 | 25 / 25 | C1 `[AUTO] next_round round=2` + `09b ROUND 2` 截图；C2 TC-15 + 三档 Match start；C3 截图 + `[AUTO] matchOver`；C4 Enter/Esc（`12b`、difficulty 脚本 Esc×3）；C5 `13-restart` + `[AUTO]` 重置 |
+| D 稳定、表现与证据 | 25 / 25 | D1 HUD（`03b` 等）；D2 1280 与 1920（`packaged-1080p.png`）；D3 命中火花（`03b`）、震动/必杀代码 + 09b；D4 64s 无输入 + 10 分钟连续（§4）；D5 `RunTests.actual.log` + PROVENANCE/LICENSE |
+| **总分** | **100 / 100** | 关键项 A1/B3/B5/C3/D4/D5 均得分 → **通过** |
+
+说明：这是**本机证据**下的判定；其中 B4 的 HUD `2 HIT COMBO` 文字本身仍没抓到截图帧（数值由游戏内自测断言给出），买家复核时按 `rubric.md` 自行复测即可。
+
+## 3. 打包版（Shipping）
+
+- 命令：`RunUAT.bat BuildCookRun -project="C:\work\fight3\14733\reference_project\FightArena.uproject" -noP4 -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive -archivedirectory="C:\work\fight3\14733\packaged" -pak -nodebuginfo -utf8output`
+- 结果：`BUILD SUCCESSFUL`，`uat_package.exit` = `EXIT=0`；BUILD / COOK / STAGE / ARCHIVE 四段全部 COMPLETED
+- 产物：`...\packaged\Windows\FightArena.exe`（146,432 B）+ `FightArena\Binaries\Win64\FightArena-Win64-Shipping.exe`（114,746,880 B，SHA256 `481fe7448e048ba3589f69608d7959d24f88f4169b1f336727b263d4129d6aaf`），总 210.9 MB
+- 运行：`FightArena.exe -windowed -ResX=1280 -ResY=720` 与 `-ResX=1920 -ResY=1080` 均起窗成功（`packaged-title.png`、`packaged-1080p.png`）
+
+## 4. 10 分钟连续运行（soak）
+
+（见 `soak-run.log`；启动 packaged `FightArena.exe -windowed -ResX=1280 -ResY=720`，10 分钟无输入，首尾各截一张图 + 前后进程 PID/Mem 记录）

@@ -154,3 +154,34 @@ start "" "%UE%\Engine\Binaries\Win64\UnrealEditor.exe" "%PROJ%" -game -windowed 
 
 本项目自有内容：MIT（`LICENSE`），并明确允许 AI 训练 / 评测 / 蒸馏（`PROVENANCE.md` 第 5 节）。
 Unreal Engine 及其自带字体、默认地图属于 Epic Games，受 Unreal Engine EULA 约束，不随本项目声明为 MIT。
+## 游戏内自测（-fightauto）
+
+```bat
+UnrealEditor.exe C:\work\fight3\14733\reference_project\FightArena.uproject -game -windowed -ResX=1280 -ResY=720 ^
+  -abslog=C:\work\fight3\14733\verification\run_auto.log -fightauto
+```
+
+`-fightauto` 会让 `AFightGameMode` 自动走 title→select→fight 并在战斗内跑脚本化断言（冻结 AI、摆位、喂输入、读 Simulation 状态），
+每条写 `[AUTO] PASS/FAIL <名字> | 数字`，最后 `[AUTO] SUMMARY passed=9 failed=0`（原始日志 `verification/run_auto.log`）。
+断言覆盖：90 tick 入场→Fighting、Light→Heavy 连段（76 / count 2）、Guard 削血（chip 7，Guard 100→83）、Throw 破防+倒地（75）、
+跳跃+空攻（Aerial 58）、必杀扣 50+弹体命中（120）、KO→RoundOver（roundWins 1）、下一回合（round 2, 210 ticks）、第二次 KO→MatchOver（winner 0, 120 ticks）。
+
+## 打包（Win64 Shipping）
+
+```bat
+RunUAT.bat BuildCookRun -project="C:\work\fight3\14733\reference_project\FightArena.uproject" -noP4 ^
+  -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive ^
+  -archivedirectory="C:\work\fight3\14733\packaged" -pak -nodebuginfo -utf8output
+```
+
+实测：`BUILD SUCCESSFUL`，`EXIT=0`（`verification/uat_package.log`，`verification/uat_package.exit`）；产物 `packaged\Windows\FightArena.exe`
+（`FightArena-Win64-Shipping.exe` 114,746,880 B，SHA256 `481fe7448e048ba3589f69608d7959d24f88f4169b1f336727b263d4129d6aaf`，总 210.9 MB）。
+Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `verification/screenshots/packaged-title.png`；
+`-ResX=1920 -ResY=1080` → `packaged-1080p.png`（窗口 1936×1119，客户区 1920×1080）。
+
+## 1080p / 三档 AI / 10 分钟连续运行
+
+- 1920×1080：上面 `packaged-1080p.png`（HUD 按 `min(W/1280, H/720)` 等比缩放居中）。
+- 三档 AI 实机：`verification/playtest_difficulty.ps1` 在选人界面按 1/2/3 各开一局，`verification/run_difficulty.log` 三条
+  `Match start: ... Difficulty=ROOKIE / FIGHTER / MASTER`；对应截图 `verification/screenshots/difficulty-{1,2,3}-{select,fight}.png`。
+- 10 分钟连续运行（打包版，无输入）：`verification/soak-run.log` + `soak-10min.png`。

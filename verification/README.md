@@ -55,3 +55,30 @@
    在 UE 5.3 的编译期格式检查下 `static_assert failed: 'Invalid argument(s) passed to FString::Printf'`；改成 `*CoreString(C1.Name)`（`const TCHAR*`）后通过，已同步到仓库源码。
 3. **构建时编辑器占用**：先 `taskkill /im UnrealEditor.exe /f` 再构建（否则 UBT 报 `Unable to build while Live Coding is active`）。
 4. **运行提交方式**：通过 `Win32_Process.Create`（WMI）启动游戏，使其脱离青椒命令通道的进程树，避免命令结束后被回收；`run_reference.bat` 内容见 `../README.md`。
+## 追加证据（2026-12-28 01:30–02:20，同一台云 Windows）
+
+| 文件 | 说明 |
+|---|---|
+| `run_auto.log` / `run_auto.bat` | **游戏内脚本化自测**：`UnrealEditor.exe FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=run_auto.log -fightauto` → `[AUTO] PASS ...` 9 条，`[AUTO] SUMMARY passed=9 failed=0` |
+| `run_difficulty.log` / `difficulty-run.log` / `playtest_difficulty.ps1` | 由选人界面按 1/2/3 开三局：`Difficulty=ROOKIE` / `FIGHTER` / `MASTER`；`screenshots/difficulty-{1,2,3}-{select,fight}.png` |
+| `uat_package.log` / `uat_package.exit` / `package.bat` | `RunUAT BuildCookRun ... -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive ... -pak` → BUILD/COOK/STAGE/ARCHIVE COMPLETED，`BUILD SUCCESSFUL`，`EXIT=0`（Shipping exe SHA256 `481fe7448e048ba3589f69608d7959d24f88f4169b1f336727b263d4129d6aaf`，包 210.9 MB） |
+| `screenshots/packaged-title.png` / `packaged-1080p.png` | 打包版 Shipping 运行：1280×720（窗口 1296×759）与 1920×1080（窗口 1936×1119） |
+| `soak-run.log` + `screenshots/soaked-10min.png` | 10 分钟连续运行（打包版 1280×720，无输入） |
+| `shot_packaged.ps1` | 按进程名截取窗口（PrintWindow）的小脚本 |
+
+自测 `-fightauto` 的断言（输出见 `run_auto.log`）：
+
+```
+PASS R01_intro_to_fighting | phase_reached_after_90_ticks
+PASS R04_light_heavy_combo | lightHit=1 heavyHit=1 heavyDamage=76 comboCount=2
+PASS R03_guard_chip_guardmeter | block=1 chip=7 guardBefore=100 guardAfter=83
+PASS R05_throw_vs_guard_knockdown | throwHit=1 value=75 knockdown=1
+PASS R06_jump_aerial_hit | airborne=1 hit=1 move=3 value=58
+PASS R02_special_meter_projectile_120 | meterAfter=0 spawn=1 hit=1 damage=120
+PASS R01_first_ko_round_over | ko=1 roundWins0=1 phase=2
+PASS R01_next_round_starts | phase=1 round=2 ticks=210
+PASS R01_second_ko_match_over | ko=1 phase=3 matchWinner=0 waitTicks=120
+SUMMARY passed=9 failed=0
+```
+
+（首次跑 8 PASS / 1 FAIL：`R01_second_ko_match_over | ko=1 phase=2 matchWinner=-1` → 查 `FightCore.cpp` 发现第二次 KO 后仍处 `RoundOver`，需 120 tick 才转 `MatchOver`，补等待后 9/9。）

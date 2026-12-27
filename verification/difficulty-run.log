@@ -1,0 +1,22 @@
+﻿02:01:06.843 press vk=0x0D
+02:01:07.849 press vk=0x31
+02:01:08.345 shot difficulty-1-select ok=True 1296x759
+02:01:08.469 press vk=0x0D
+02:01:11.722 shot difficulty-1-fight ok=True 1296x759
+02:01:11.847 press vk=0x1B
+02:01:12.761 round 1 done
+02:01:12.901 press vk=0x0D
+02:01:13.910 press vk=0x32
+02:01:14.357 shot difficulty-2-select ok=True 1296x759
+02:01:14.484 press vk=0x0D
+02:01:17.739 shot difficulty-2-fight ok=True 1296x759
+02:01:17.863 press vk=0x1B
+02:01:18.777 round 2 done
+02:01:18.902 press vk=0x0D
+02:01:19.909 press vk=0x33
+02:01:20.360 shot difficulty-3-select ok=True 1296x759
+02:01:20.498 press vk=0x0D
+02:01:23.736 shot difficulty-3-fight ok=True 1296x759
+02:01:23.861 press vk=0x1B
+02:01:24.776 round 3 done
+02:01:24.777 difficulty sequence complete

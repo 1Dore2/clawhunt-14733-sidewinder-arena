@@ -29,3 +29,13 @@
 替换点只有一处：`reference_project/Source/FightArena/Private/FightHUD.cpp` 的 `DrawFighter` / `DrawStage` / `DrawProjectile` 三个 lambda。替换成 `SkeletalMesh` + 动画蓝图后，`FightCore` 的全部规则、测试与 rubric 不变。
 
 若引入任何第三方素材，必须按 `../PROVENANCE.md` 第 6 节登记来源、作者、许可证、修改方式和 AI 训练授权。
+## 本目录实际文件
+
+| 文件 | 内容 | 来源 |
+|---|---|---|
+| `frame_data.csv` | 3 角色 × 6 招的帧数据（startup/active/recovery/damage/hitstun/blockstun/knockback/meter/range/hitbox/cancel/knockdown/armor/cost 等 25 列） | 从 `reference_project/Source/FightArena/Core/FightCore.cpp` 的 `SetMove(...)` 导出（脚本解析，严格一致） |
+| `characters.md` | 三角色定位 / 生命 / 速度 / 体型 / 必杀行为 / HUD 配色 | 设计表，与 `FightCore.cpp` 一致 |
+| `controls.md` | 键盘操作表（P1 + 选人 + 难度） | 与 `FightPlayerController.cpp` 绑定一致 |
+| `README.md` | 本文件：素材策略说明（无外部二进制素材） | — |
+
+其它输入文档在仓库根：`task_prompt.md`（原始需求多轮演化）、`task_brief.md`（完整规则表）、`rubric.md`（验收 rubric）。
