@@ -175,7 +175,7 @@ RunUAT.bat BuildCookRun -project="C:\work\fight3\14733\reference_project\FightAr
 ```
 
 实测：`BUILD SUCCESSFUL`，`EXIT=0`（`verification/uat_package.log`，`verification/uat_package.exit`）；产物 `packaged\Windows\FightArena.exe`
-（`FightArena-Win64-Shipping.exe` 114,776,064 B，SHA256 `43a1d84616ee93500ca6ec2945aaf17f643f8a050bafa71326dcf0eed57aa2bd`，v1.3.0 重新打包）。
+（`FightArena-Win64-Shipping.exe` 114,776,064 B，SHA256 `3434205064b87086252059f2f337830e95b382471449f7986a5fc7aa666f2f83`，v1.3.1 重新打包）。
 Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `verification/screenshots/packaged-title.png`；
 `-ResX=1920 -ResY=1080` → `packaged-1080p.png`（窗口 1936×1119，客户区 1920×1080）。
 
@@ -204,3 +204,13 @@ Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `ver
 
 - 战斗核心：`Hitstop` 命中停顿（冻结 `Hitstop` 帧 + 输入缓冲 14 帧）、`Recovery` 后摇硬锁、`Light→Light` KOF target combo、帧数据放缓（见 `inputs/frame_data.csv`，26 列）。
 - 规则测试 20/20（新增 TC-17/18/19）；`-fightauto` 14/14；Shipping 重新打包 EXIT=0。
+
+### v1.3.1 HUD / 特效 / 美术二次升级（2026-12-28）
+
+| 打包版 v17 截图 | 说明 |
+|---|---|
+| ![选人](verification/screenshots/v17-02-select.png) | 选人界面：全身实时角色预览 |
+| ![战斗](verification/screenshots/v17-03-idle.png) | 新血条（ghost 段 / 刻度 / 残血脉动）、计时圆章、POWER 槽、训练读条 |
+| ![轻拳](verification/screenshots/v17-06-light-active.png) | Light 判定帧 |
+| ![重击](verification/screenshots/v17-08-heavy.png) | 重击 |
+| ![必杀](verification/screenshots/v17-12-special.png) | 必杀 / 命中火花 |

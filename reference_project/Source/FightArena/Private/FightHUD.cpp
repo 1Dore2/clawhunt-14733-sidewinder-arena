@@ -67,12 +67,15 @@ struct FBrush
     float Scale = 1.0f;
     float OX = 0.0f;
     float OY = 0.0f;
+    float AlphaMul = 1.0f;
 
     void Rect(float X, float Y, float W, float H, const FLinearColor& Color) const
     {
         if (W > 0.0f && H > 0.0f && Hud)
         {
-            Hud->DrawRect(Color, OX + X * Scale, OY + Y * Scale, W * Scale, H * Scale);
+            FLinearColor C = Color;
+            C.A *= AlphaMul;
+            Hud->DrawRect(C, OX + X * Scale, OY + Y * Scale, W * Scale, H * Scale);
         }
     }
 
@@ -80,7 +83,9 @@ struct FBrush
     {
         if (Hud)
         {
-            Hud->DrawLine(OX + X1 * Scale, OY + Y1 * Scale, OX + X2 * Scale, OY + Y2 * Scale, Color, FMath::Max(1.0f, Thickness * Scale));
+            FLinearColor C = Color;
+            C.A *= AlphaMul;
+            Hud->DrawLine(OX + X1 * Scale, OY + Y1 * Scale, OX + X2 * Scale, OY + Y2 * Scale, C, FMath::Max(1.0f, Thickness * Scale));
         }
     }
 };
@@ -126,7 +131,8 @@ void PaintLimb(const FBrush& B, float X1, float Y1, float X2, float Y2, float Th
     const float NX = -DY / Len;
     const float NY = DX / Len;
     const float Off = Thickness * 0.20f;
-    B.Line(X1 + NX * Off, Y1 + NY * Off, X2 + NX * Off, Y2 + NY * Off, FLinearColor(1.0f, 1.0f, 1.0f, 0.14f), FMath::Max(1.4f, Thickness * 0.30f));
+    B.Line(X1 - NX * Off * 0.8f, Y1 - NY * Off * 0.8f, X2 - NX * Off * 0.8f, Y2 - NY * Off * 0.8f, FLinearColor(0.0f, 0.0f, 0.0f, 0.24f), FMath::Max(1.4f, Thickness * 0.34f));
+    B.Line(X1 + NX * Off, Y1 + NY * Off, X2 + NX * Off, Y2 + NY * Off, FLinearColor(1.0f, 1.0f, 1.0f, 0.16f), FMath::Max(1.4f, Thickness * 0.30f));
 }
 
 struct FCharPalette
@@ -422,8 +428,8 @@ void PaintFighterArt(const FBrush& B, const FightCore::Fighter& F, const FightCo
     bool bWalking, float TimeSec, int32 Index, float FloorY)
 {
     using namespace FightCore;
-    const float H = static_cast<float>(Def.BodyHeight) * 0.8f;
-    const float W = static_cast<float>(Def.BodyWidth) * 0.8f;
+    const float H = static_cast<float>(Def.BodyHeight) * 0.8f * 1.22f;
+    const float W = static_cast<float>(Def.BodyWidth) * 0.8f * 1.14f;
     const FCharPalette Pal = PaletteFor(F.Character);
 
     const float Height01 = FMath::Clamp(static_cast<float>(F.Y) / 600.0f, 0.0f, 1.0f);
@@ -525,15 +531,33 @@ void PaintFighterArt(const FBrush& B, const FightCore::Fighter& F, const FightCo
     PaintLimb(B, BackElbow.X, BackElbow.Y, BackHand.X, BackHand.Y, 0.060f * H, Pal.SuitDark, Pal.Outline);
     PaintCircle(B, BackHand.X, BackHand.Y, 0.036f * H, A(Accent, 0.72f));
 
-    // Torso capsule, core stripe, belt.
-    PaintLimb(B, HipX, HipY - 2.0f, ShoulderX, ShoulderY + 8.0f, 0.215f * H, Pal.Suit, Pal.Outline);
-    B.Line(HipX + Dir * 0.01f * W, HipY - 6.0f, ShoulderX, ShoulderY + 14.0f, A(Main, 0.50f), 0.055f * H);
-    PaintCircle(B, HipX, HipY, 0.050f * H, Pal.Outline);
-    PaintCircle(B, HipX, HipY, 0.032f * H, Main);
-    PaintCircle(B, FrontShoulder.X, FrontShoulder.Y, 0.052f * H, Pal.Outline);
-    PaintCircle(B, FrontShoulder.X, FrontShoulder.Y, 0.040f * H, Main);
-    PaintCircle(B, BackShoulder.X, BackShoulder.Y, 0.050f * H, Pal.Outline);
-    PaintCircle(B, BackShoulder.X, BackShoulder.Y, 0.038f * H, Pal.SuitDark);
+    // Flowing cloth behind the hip (scarf tail / jacket tail), sways with time.
+    {
+        const float Sway = FMath::Sin(TimeSec * 3.6f + static_cast<float>(Index) * 1.3f) * 0.035f * H;
+        const float TailX = HipX - Dir * 0.10f * W;
+        const float TailY = HipY - 0.04f * H;
+        const FLinearColor TailColor = F.Character == CharacterId::Kaia
+            ? A(Main, 0.78f) : (F.Character == CharacterId::Riven ? A(Pal.SuitDark, 0.95f) : A(Pal.SuitDark, 0.85f));
+        PaintLimb(B, TailX, TailY, TailX - Dir * 0.16f * H, TailY + 0.10f * H + Sway, 0.070f * H, TailColor, Pal.Outline);
+        PaintLimb(B, TailX - Dir * 0.16f * H, TailY + 0.10f * H + Sway, TailX - Dir * 0.21f * H, TailY + 0.24f * H + Sway * 1.7f, 0.050f * H, TailColor, Pal.Outline);
+    }
+
+    // Torso capsule, core stripe, vest/chest plate, belt.
+    PaintLimb(B, HipX, HipY - 2.0f, ShoulderX, ShoulderY + 8.0f, 0.235f * H, Pal.Suit, Pal.Outline);
+    PaintLimb(B, HipX + Dir * 0.02f * W, HipY - 0.03f * H, (HipX + ShoulderX) * 0.5f, (HipY + ShoulderY) * 0.5f + 2.0f, 0.135f * H, A(Main, 0.42f), A(Main, 0.0f));
+    B.Line(HipX + Dir * 0.01f * W, HipY - 6.0f, ShoulderX, ShoulderY + 14.0f, A(Main, 0.55f), 0.050f * H);
+    PaintCircle(B, HipX, HipY, 0.056f * H, Pal.Outline);
+    PaintCircle(B, HipX, HipY, 0.036f * H, Main);
+    // chest emblem
+    PaintCircle(B, ShoulderX + Dir * 0.02f * W, ShoulderY + 0.10f * H, 0.036f * H, Pal.Outline);
+    PaintCircle(B, ShoulderX + Dir * 0.02f * W, ShoulderY + 0.10f * H, 0.024f * H, A(Accent, 0.95f));
+    {
+        const float PadScale = F.Character == CharacterId::Brutus ? 1.30f : 1.0f;
+        PaintCircle(B, FrontShoulder.X, FrontShoulder.Y, 0.062f * H * PadScale, Pal.Outline);
+        PaintCircle(B, FrontShoulder.X, FrontShoulder.Y, 0.048f * H * PadScale, Main);
+        PaintCircle(B, BackShoulder.X, BackShoulder.Y, 0.058f * H * PadScale, Pal.Outline);
+        PaintCircle(B, BackShoulder.X, BackShoulder.Y, 0.044f * H * PadScale, Pal.SuitDark);
+    }
 
     // Front leg.
     PaintLimb(B, FrontHip.X, FrontHip.Y, FrontKnee.X, FrontKnee.Y, 0.102f * H, Pal.Suit, Pal.Outline);
@@ -549,6 +573,11 @@ void PaintFighterArt(const FBrush& B, const FightCore::Fighter& F, const FightCo
     PaintCircle(B, HeadCX + Dir * HeadR * 0.22f, HeadCY + HeadR * 0.15f, HeadR * 0.82f, Pal.Skin);
     const float EyeX = HeadCX + Dir * HeadR * 0.36f;
     B.Rect(EyeX - 2.5f, HeadCY - HeadR * 0.12f, 5.0f, 3.2f, Pal.Outline);
+    B.Line(EyeX - 4.0f, HeadCY - HeadR * 0.34f, EyeX + 4.0f, HeadCY - HeadR * 0.40f, Pal.Outline, 2.4f);
+    if (F.State == ActorState::Attacking)
+    {
+        B.Line(HeadCX + Dir * HeadR * 0.18f, HeadCY + HeadR * 0.52f, HeadCX + Dir * HeadR * 0.52f, HeadCY + HeadR * 0.44f, FLinearColor(0.35f, 0.08f, 0.10f, 0.95f), 2.6f);
+    }
     if (F.Character == CharacterId::Kaia)
     {
         const float Sway = FMath::Sin(TimeSec * 4.0f + static_cast<float>(Index) * 1.4f) * 0.05f * H;
@@ -1001,6 +1030,10 @@ void AFightHUD::DrawHUD()
             const float TR = R * (0.55f - static_cast<float>(T) * 0.055f);
             PaintCircle(Brush, TX, CenterY + Jitter, TR, FLinearColor(1.0f, 0.42f + 0.1f * Pulse, 0.12f, 0.30f - static_cast<float>(T) * 0.030f));
         }
+        // light cast on the floor under the fireball
+        Rect(CenterX - 86.0f, 548.0f, 172.0f, 10.0f, FLinearColor(1.0f, 0.50f, 0.16f, 0.10f));
+        Rect(CenterX - 52.0f, 544.0f, 104.0f, 14.0f, FLinearColor(1.0f, 0.55f, 0.20f, 0.10f));
+        PaintRing(Brush, CenterX, CenterY, R * 1.55f + Pulse * 4.0f, FLinearColor(1.0f, 0.62f, 0.24f, 0.35f), 2.4f, 24);
         PaintCircle(Brush, CenterX, CenterY, R * 1.9f, FLinearColor(1.0f, 0.32f, 0.10f, 0.13f));
         PaintCircle(Brush, CenterX, CenterY, R * 1.35f, FLinearColor(1.0f, 0.48f, 0.12f, 0.55f));
         PaintCircle(Brush, CenterX, CenterY, R * 0.9f, FLinearColor(1.0f, 0.82f, 0.36f, 0.95f));
@@ -1036,6 +1069,30 @@ void AFightHUD::DrawHUD()
         }
         LastFighterX[Index] = Fighter.X;
         bLastXValid[Index] = true;
+        if (Fighter.State == FightCore::ActorState::Attacking && Fighter.CurrentMove == FightCore::MoveId::Special)
+        {
+            const FightCore::MoveData& SpecialMove = Def.GetMove(FightCore::MoveId::Special);
+            if (SpecialMove.DashSpeed != 0 &&
+                Fighter.MoveFrame >= SpecialMove.Startup &&
+                Fighter.MoveFrame < SpecialMove.Startup + SpecialMove.Active)
+            {
+                const FBrush Ghost{ this, Scale, OffsetX, OffsetY, 0.16f };
+                const float DirF = static_cast<float>(Fighter.Facing);
+                PaintFighterArt(
+                    Ghost,
+                    Fighter,
+                    Def,
+                    CenterX - DirF * 34.0f,
+                    FeetY,
+                    DirF,
+                    Main,
+                    Accent,
+                    false,
+                    TimeSec - 0.03f,
+                    Index,
+                    560.0f);
+            }
+        }
         PaintFighterArt(
             Brush,
             Fighter,
@@ -1067,23 +1124,26 @@ void AFightHUD::DrawHUD()
         const FLinearColor Core1 = bBlocked ? FLinearColor(0.10f, 0.50f, 0.90f, 1.0f) : FLinearColor(1.0f, 0.50f, 0.12f, 1.0f);
         const float Fade = FMath::Clamp(1.0f - Age * 0.11f, 0.35f, 1.0f);
 
-        PaintRing(Brush, X, Y, 12.0f + Age * 7.0f, A(Core0, 0.75f * Fade), 3.0f, 26);
-        PaintRing(Brush, X, Y, 6.0f + Age * 4.5f, A(Core1, 0.55f * Fade), 2.5f, 22);
-        for (int32 R = 0; R < 8; ++R)
+        PaintCircle(Brush, X, Y, 56.0f + Age * 6.0f, A(Core1, 0.16f * Fade));
+        PaintRing(Brush, X, Y, 12.0f + Age * 7.0f, A(Core0, 0.80f * Fade), 3.4f, 26);
+        PaintRing(Brush, X, Y, 6.0f + Age * 4.5f, A(Core1, 0.60f * Fade), 2.6f, 22);
+        PaintRing(Brush, X, Y, 20.0f + Age * 9.5f, A(Core0, 0.35f * Fade), 1.8f, 30);
+        for (int32 R = 0; R < 12; ++R)
         {
-            const float Ang = (6.2831853f / 8.0f) * static_cast<float>(R) + 0.35f;
-            const float L = (R % 2 == 0 ? 46.0f : 26.0f) * (0.5f + Age * 0.10f) * Fade;
+            const float Ang = (6.2831853f / 12.0f) * static_cast<float>(R) + 0.35f + Age * 0.05f;
+            const float RayLen = (R % 3 == 0 ? 56.0f : (R % 3 == 1 ? 32.0f : 18.0f)) * (0.5f + Age * 0.10f) * Fade;
             Line(
                 X + FMath::Cos(Ang) * 6.0f, Y + FMath::Sin(Ang) * 6.0f,
-                X + FMath::Cos(Ang) * L, Y + FMath::Sin(Ang) * L,
-                A(Core0, 0.85f * Fade), 4.0f);
+                X + FMath::Cos(Ang) * RayLen, Y + FMath::Sin(Ang) * RayLen,
+                A(Core0, 0.88f * Fade), 4.4f);
             Line(
                 X + FMath::Cos(Ang) * 6.0f, Y + FMath::Sin(Ang) * 6.0f,
-                X + FMath::Cos(Ang) * L, Y + FMath::Sin(Ang) * L,
-                A(Core1, 0.55f * Fade), 1.8f);
+                X + FMath::Cos(Ang) * RayLen, Y + FMath::Sin(Ang) * RayLen,
+                A(Core1, 0.60f * Fade), 1.9f);
         }
-        PaintCircle(Brush, X, Y, 14.0f + Age * 1.4f, A(Core0, 0.95f * Fade));
-        PaintCircle(Brush, X, Y, 7.0f + Age * 0.8f, FLinearColor(1.0f, 1.0f, 1.0f, 0.95f * Fade));
+        PaintCircle(Brush, X, Y, 17.0f + Age * 1.6f, A(Core0, 0.95f * Fade));
+        PaintCircle(Brush, X, Y, 10.0f + Age * 1.0f, A(Core1, 0.85f * Fade));
+        PaintCircle(Brush, X, Y, 6.0f + Age * 0.7f, FLinearColor(1.0f, 1.0f, 1.0f, 0.97f * Fade));
         for (int32 S = 0; S < 10; ++S)
         {
             const float Ang = Hash01(S * 3 + 5) * 6.2831853f;
@@ -1143,7 +1203,19 @@ void AFightHUD::DrawHUD()
         Rect(X, Y, W, H, A(Panel, 0.96f));
         Border(X, Y, W, H, FLinearColor(0.2f, 0.29f, 0.42f, 0.9f), 2.0f);
         Rect(X, Y, W, 10.0f, Main);
-        DrawPortrait(CharacterIndex, X + W * 0.5f, Y + 152.0f, 120.0f);
+        {
+            FightCore::Fighter Preview{};
+            Preview.Character = static_cast<FightCore::CharacterId>(CharacterIndex);
+            Preview.State = FightCore::ActorState::Neutral;
+            Preview.Facing = 1;
+            Preview.Meter = 0;
+            Preview.Y = 0;
+            Preview.X = 600;
+            const float PreviewFeet = Y + 236.0f;
+            const float PreviewTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
+            PaintCircle(Brush, X + W * 0.5f, PreviewFeet - 96.0f, 92.0f, A(Main, 0.10f));
+            PaintFighterArt(Brush, Preview, Def, X + W * 0.5f, PreviewFeet, 1.0f, Main, Accent, false, PreviewTime, CharacterIndex, PreviewFeet);
+        }
         TextCentered(CoreString(Def.Name), X + W * 0.5f, Y + 252.0f, 1.4f, Accent, FontLarge);
         TextCentered(CoreString(Def.Archetype), X + W * 0.5f, Y + 292.0f, 0.9f, Muted, FontSmall);
         TextCentered(
@@ -1231,86 +1303,272 @@ void AFightHUD::DrawHUD()
     }
 
     const FightCore::Simulation& Sim = GameMode->GetSimulation();
-    DrawStage(true);
-    DrawProjectile(Sim.GetProjectile(0));
-    DrawProjectile(Sim.GetProjectile(1));
-    DrawFighter(0);
-    DrawFighter(1);
-    DrawHitEffect();
-
-    // Top HUD: health, guard, names, timer, round pips.
     const FightCore::Fighter& P1 = Sim.GetFighter(0);
     const FightCore::Fighter& P2 = Sim.GetFighter(1);
     const FightCore::CharacterDef& C1 = Sim.GetCharacterFor(0);
     const FightCore::CharacterDef& C2 = Sim.GetCharacterFor(1);
     const FLinearColor P1Color = CharacterColor(static_cast<int32>(P1.Character));
     const FLinearColor P2Color = CharacterColor(static_cast<int32>(P2.Character));
+    const float FightTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
 
-    Rect(58.0f, 48.0f, 520.0f, 28.0f, A(Ink, 0.84f));
-    Border(58.0f, 48.0f, 520.0f, 28.0f, FLinearColor(0.35f, 0.46f, 0.62f, 0.9f), 2.0f);
-    const float P1HealthRatio = FMath::Clamp(static_cast<float>(P1.Health) / FMath::Max(1, P1.MaxHealth), 0.0f, 1.0f);
-    Rect(62.0f, 52.0f, 512.0f * P1HealthRatio, 20.0f, P1Color);
-    Rect(62.0f, 52.0f, 512.0f * P1HealthRatio, 5.0f, A(Cream, 0.36f));
-    Rect(62.0f, 66.0f, 512.0f * P1HealthRatio, 4.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.22f));
-    for (int32 Tick = 1; Tick < 5; ++Tick)
+    // Buffer recent damage for the HP-bar "ghost" chunk and detect landings for dust puffs.
+    for (int32 I = 0; I < 2; ++I)
     {
-        Rect(58.0f + 520.0f * Tick / 5.0f, 48.0f, 1.0f, 28.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.45f));
+        const FightCore::Fighter& F = Sim.GetFighter(I);
+        if (F.Health > GhostHealth[I])
+        {
+            GhostHealth[I] = F.Health;
+            GhostTimer[I] = 0;
+        }
+        if (PrevHealthHUD[I] > F.Health)
+        {
+            GhostHealth[I] = FMath::Max(GhostHealth[I], PrevHealthHUD[I]);
+            GhostTimer[I] = 24;
+        }
+        if (GhostHealth[I] > F.Health)
+        {
+            if (GhostTimer[I] > 0)
+            {
+                --GhostTimer[I];
+            }
+            else
+            {
+                GhostHealth[I] = FMath::Max(F.Health, GhostHealth[I] - FMath::Max(1, (GhostHealth[I] - F.Health) / 9 + 1));
+            }
+        }
+        if (PrevYHUD[I] > 0 && F.Y == 0 && F.State != FightCore::ActorState::KO)
+        {
+            DustTimer[I] = 12;
+            DustX[I] = 640.0f + (static_cast<float>(F.X) - 600.0f) * 0.8f;
+        }
+        if (DustTimer[I] > 0)
+        {
+            --DustTimer[I];
+        }
+        PrevHealthHUD[I] = F.Health;
+        PrevYHUD[I] = F.Y;
     }
-    Rect(58.0f, 81.0f, 300.0f, 6.0f, A(Ink, 0.76f));
-    Rect(58.0f, 81.0f, 300.0f * FMath::Clamp(P1.GuardMeter / 100.0f, 0.0f, 1.0f), 6.0f, Cyan);
-    Text(CoreString(C1.Name), 58.0f, 20.0f, 1.2f, P1Color, FontMedium);
-    Text(FString::Printf(TEXT("HP %d/%d   GUARD %d"), P1.Health, P1.MaxHealth, P1.GuardMeter), 160.0f, 86.0f, 0.7f, Muted, FontSmall);
 
-    Rect(702.0f, 48.0f, 520.0f, 28.0f, A(Ink, 0.84f));
-    Border(702.0f, 48.0f, 520.0f, 28.0f, FLinearColor(0.35f, 0.46f, 0.62f, 0.9f), 2.0f);
-    const float P2HealthRatio = FMath::Clamp(static_cast<float>(P2.Health) / FMath::Max(1, P2.MaxHealth), 0.0f, 1.0f);
-    Rect(706.0f + 512.0f * (1.0f - P2HealthRatio), 52.0f, 512.0f * P2HealthRatio, 20.0f, P2Color);
-    Rect(706.0f + 512.0f * (1.0f - P2HealthRatio), 52.0f, 512.0f * P2HealthRatio, 5.0f, A(Cream, 0.36f));
-    Rect(706.0f + 512.0f * (1.0f - P2HealthRatio), 66.0f, 512.0f * P2HealthRatio, 4.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.22f));
-    for (int32 Tick = 1; Tick < 5; ++Tick)
+    // Super-move flash: dim the stage while either fighter is in Special startup.
+    float SuperFlash = 0.0f;
     {
-        Rect(702.0f + 520.0f * Tick / 5.0f, 48.0f, 1.0f, 28.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.45f));
+        const FightCore::Fighter* Both[2] = { &P1, &P2 };
+        for (int32 I = 0; I < 2; ++I)
+        {
+            const FightCore::Fighter& F = *Both[I];
+            if (F.State == FightCore::ActorState::Attacking && F.CurrentMove == FightCore::MoveId::Special)
+            {
+                const FightCore::MoveData& M = Sim.GetCharacterFor(I).GetMove(FightCore::MoveId::Special);
+                const float T = 1.0f - static_cast<float>(F.MoveFrame) / static_cast<float>(FMath::Max(1, M.Startup + 3));
+                SuperFlash = FMath::Max(SuperFlash, FMath::Clamp(T, 0.0f, 1.0f));
+            }
+        }
     }
-    Rect(922.0f, 81.0f, 300.0f, 6.0f, A(Ink, 0.76f));
-    Rect(922.0f + 300.0f * (1.0f - FMath::Clamp(P2.GuardMeter / 100.0f, 0.0f, 1.0f)), 81.0f, 300.0f * FMath::Clamp(P2.GuardMeter / 100.0f, 0.0f, 1.0f), 6.0f, Magenta);
-    TextCentered(CoreString(C2.Name), 1198.0f, 20.0f, 1.2f, P2Color, FontMedium);
-    TextCentered(FString::Printf(TEXT("HP %d/%d   GUARD %d"), P2.Health, P2.MaxHealth, P2.GuardMeter), 1120.0f, 86.0f, 0.7f, Muted, FontSmall);
 
-    Rect(600.0f, 34.0f, 80.0f, 66.0f, A(Panel, 0.94f));
-    Border(600.0f, 34.0f, 80.0f, 66.0f, FLinearColor(0.35f, 0.46f, 0.62f, 0.9f), 2.0f);
+    DrawStage(true);
+
+    if (SuperFlash > 0.0f)
+    {
+        Rect(0.0f, 0.0f, 1280.0f, 720.0f, FLinearColor(0.0f, 0.0f, 0.03f, 0.42f * SuperFlash));
+        for (int32 Line2 = 0; Line2 < 9; ++Line2)
+        {
+            const float LY = 70.0f + static_cast<float>(Line2) * 70.0f;
+            const float Off = FMath::Fmod(FightTime * 900.0f + static_cast<float>(Line2) * 173.0f, 1900.0f) - 300.0f;
+            Line(Off, LY, Off + 170.0f, LY - 26.0f, FLinearColor(1.0f, 0.92f, 0.7f, 0.045f * SuperFlash), 2.2f);
+        }
+    }
+
+    DrawProjectile(Sim.GetProjectile(0));
+    DrawProjectile(Sim.GetProjectile(1));
+    DrawFighter(0);
+    DrawFighter(1);
+
+    // Landing dust puffs.
+    for (int32 I = 0; I < 2; ++I)
+    {
+        if (DustTimer[I] > 0)
+        {
+            const float T = 1.0f - static_cast<float>(DustTimer[I]) / 12.0f;
+            const float DustA = (1.0f - T) * 0.45f;
+            const float Spread = 16.0f + T * 44.0f;
+            PaintCircle(Brush, DustX[I] - Spread * 0.5f, 558.0f - T * 10.0f, 9.0f + T * 8.0f, FLinearColor(0.82f, 0.86f, 0.95f, DustA));
+            PaintCircle(Brush, DustX[I] + Spread * 0.5f, 556.0f - T * 6.0f, 7.0f + T * 7.0f, FLinearColor(0.82f, 0.86f, 0.95f, DustA * 0.8f));
+        }
+    }
+
+    DrawHitEffect();
+
+    // Red edge vignette when someone is being hit; subtle white flash during hitstop.
+    {
+        const int32 FlashTicks2 = Sim.GetHitFlashTicks();
+        if (FlashTicks2 > 0 && !Sim.WasLastHitBlocked())
+        {
+            const float EdgeA = 0.018f * static_cast<float>(FMath::Min(7, FlashTicks2 + 1));
+            for (int32 Edge = 0; Edge < 3; ++Edge)
+            {
+                const float EW = 20.0f * static_cast<float>(Edge + 1);
+                const float LayerA = EdgeA * (1.0f - static_cast<float>(Edge) * 0.28f);
+                Rect(0.0f, 0.0f, EW, 720.0f, FLinearColor(0.85f, 0.06f, 0.10f, LayerA));
+                Rect(1280.0f - EW, 0.0f, EW, 720.0f, FLinearColor(0.85f, 0.06f, 0.10f, LayerA));
+                Rect(0.0f, 0.0f, 1280.0f, EW * 0.6f, FLinearColor(0.85f, 0.06f, 0.10f, LayerA));
+                Rect(0.0f, 720.0f - EW * 0.6f, 1280.0f, EW * 0.6f, FLinearColor(0.85f, 0.06f, 0.10f, LayerA));
+            }
+        }
+        if (Sim.GetHitstopTicks() > 0)
+        {
+            Rect(0.0f, 0.0f, 1280.0f, 720.0f, FLinearColor(1.0f, 0.96f, 0.88f, 0.035f));
+        }
+    }
+
+    // ---------------------------------------------------------------- top HUD
+
+    auto DrawHpBar = [&](bool bP1, int32 Health, int32 MaxHealth, int32 Ghost, const FLinearColor& Main, const FLinearColor& GuardColor)
+    {
+        const float PlateX = bP1 ? 84.0f : 640.0f;
+        const float BarX = bP1 ? 104.0f : 648.0f;
+        const float BarY = 40.0f;
+        const float BarW = 528.0f;
+        const float BarH = 24.0f;
+
+        // plate + accent strips
+        Rect(PlateX, BarY - 16.0f, 556.0f, 68.0f, FLinearColor(0.012f, 0.018f, 0.045f, 0.66f));
+        Rect(PlateX, BarY - 16.0f, 556.0f, 3.0f, A(Main, 0.85f));
+        Rect(PlateX, BarY + 49.0f, 556.0f, 3.0f, A(Main, 0.35f));
+
+        // frame
+        Rect(BarX - 4.0f, BarY - 4.0f, BarW + 8.0f, BarH + 8.0f, FLinearColor(0.02f, 0.03f, 0.075f, 0.94f));
+        Border(BarX - 4.0f, BarY - 4.0f, BarW + 8.0f, BarH + 8.0f, FLinearColor(0.5f, 0.62f, 0.9f, 0.95f), 2.0f);
+
+        const float MaxHp = static_cast<float>(FMath::Max(1, MaxHealth));
+        const float Ratio = FMath::Clamp(static_cast<float>(Health) / MaxHp, 0.0f, 1.0f);
+        const float GhostRatio = FMath::Clamp(static_cast<float>(Ghost) / MaxHp, 0.0f, 1.0f);
+        const bool bLow = Ratio < 0.25f && Health > 0;
+
+        auto DrawFill = [&](float Level, const FLinearColor& Color, float Alpha, float Brightness)
+        {
+            if (Level <= 0.001f)
+            {
+                return;
+            }
+            const float Wd = BarW * Level;
+            const float X0 = bP1 ? BarX : (BarX + BarW - Wd);
+            const FLinearColor Base(Color.R * Brightness, Color.G * Brightness, Color.B * Brightness, Alpha);
+            Rect(X0, BarY, Wd, BarH, Base);
+            Rect(X0, BarY, Wd, BarH * 0.30f, FLinearColor(1.0f, 1.0f, 1.0f, 0.26f * Alpha));
+            Rect(X0, BarY + BarH * 0.66f, Wd, BarH * 0.34f, FLinearColor(0.0f, 0.0f, 0.0f, 0.32f * Alpha));
+            Rect(X0 + Wd - 3.0f, BarY, 3.0f, BarH, FLinearColor(1.0f, 1.0f, 1.0f, 0.35f * Alpha));
+        };
+
+        DrawFill(GhostRatio, FLinearColor(1.0f, 0.55f, 0.25f), 0.88f, 1.0f);
+        const float LowPulse = bLow ? (0.82f + 0.18f * FMath::Sin(FightTime * 16.0f)) : 1.0f;
+        DrawFill(Ratio, Main, 1.0f, LowPulse);
+        if (bLow)
+        {
+            const float Pulse2 = 0.5f + 0.5f * FMath::Sin(FightTime * 16.0f);
+            const float Wd = BarW * Ratio;
+            const float X0 = bP1 ? BarX : (BarX + BarW - Wd);
+            Rect(X0, BarY, Wd, BarH, FLinearColor(1.0f, 0.12f, 0.16f, 0.20f + 0.22f * Pulse2));
+        }
+
+        for (int32 Tick = 1; Tick < 4; ++Tick)
+        {
+            Rect(BarX + BarW * static_cast<float>(Tick) / 4.0f - 0.75f, BarY, 1.5f, BarH, FLinearColor(0.0f, 0.0f, 0.02f, 0.55f));
+        }
+        Rect(BarX, BarY, BarW, 2.0f, FLinearColor(1.0f, 1.0f, 1.0f, 0.16f));
+
+        // guard bar (slim) under the HP bar
+        const float GY = BarY + 33.0f;
+        const float GW = 264.0f;
+        const float GX = bP1 ? BarX : (BarX + BarW - GW);
+        const float G = FMath::Clamp((bP1 ? P1.GuardMeter : P2.GuardMeter) / 100.0f, 0.0f, 1.0f);
+        Rect(GX, GY, GW, 7.0f, FLinearColor(0.02f, 0.03f, 0.06f, 0.85f));
+        Rect(bP1 ? GX : GX + GW * (1.0f - G), GY, GW * G, 7.0f, GuardColor);
+        Rect(GX, GY, GW, 2.0f, FLinearColor(1.0f, 1.0f, 1.0f, 0.22f));
+        if (bP1)
+        {
+            Text(TEXT("GUARD"), GX + GW + 8.0f, GY - 4.0f, 0.56f, Muted, FontSmall);
+        }
+        else
+        {
+            Text(TEXT("GUARD"), GX - 46.0f, GY - 4.0f, 0.56f, Muted, FontSmall);
+        }
+    };
+
+    DrawHpBar(true, P1.Health, P1.MaxHealth, GhostHealth[0], P1Color, Cyan);
+    DrawHpBar(false, P2.Health, P2.MaxHealth, GhostHealth[1], P2Color, Magenta);
+
+    // names + HP numbers
+    Text(FString::Printf(TEXT("P1  %s"), ANSI_TO_TCHAR(C1.Name)), 104.0f, 12.0f, 1.05f, P1Color, FontMedium);
+    Text(FString::Printf(TEXT("%d / %d"), P1.Health, P1.MaxHealth), 566.0f, 88.0f, 0.66f, Muted, FontSmall);
+    TextCentered(FString::Printf(TEXT("%s  AI"), ANSI_TO_TCHAR(C2.Name)), 1192.0f, 12.0f, 1.05f, P2Color, FontMedium);
+    Text(FString::Printf(TEXT("%d / %d"), P2.Health, P2.MaxHealth), 656.0f, 88.0f, 0.66f, Muted, FontSmall);
+
+    // round timer medallion
     const int32 SecondsLeft = FMath::Max(0, (Sim.GetTimeLeftTicks() + 59) / 60);
-    TextCentered(FString::Printf(TEXT("%02d"), SecondsLeft), 640.0f, 37.0f, 2.0f, SecondsLeft <= 10 ? Bad : Cream, FontLarge);
-    TextCentered(FString::Printf(TEXT("ROUND %d"), Sim.GetRoundNumber()), 640.0f, 104.0f, 0.8f, Muted, FontSmall);
+    PaintCircle(Brush, 640.0f, 66.0f, 41.0f, FLinearColor(0.012f, 0.02f, 0.05f, 0.94f));
+    PaintRing(Brush, 640.0f, 66.0f, 41.0f, FLinearColor(0.55f, 0.68f, 0.95f, 0.95f), 3.0f, 28);
+    PaintRing(Brush, 640.0f, 66.0f, 35.0f, A(Cream, 0.22f), 1.5f, 28);
+    TextCentered(FString::Printf(TEXT("%02d"), SecondsLeft), 640.0f, 40.0f, 1.9f, SecondsLeft <= 10 ? Bad : Cream, FontLarge);
+    TextCentered(FString::Printf(TEXT("ROUND %d"), Sim.GetRoundNumber()), 640.0f, 114.0f, 0.8f, Muted, FontSmall);
 
+    // round win pips (diamonds)
     for (int32 Win = 0; Win < 2; ++Win)
     {
         if (Win < Sim.GetRoundWins(0))
         {
-            Rect(548.0f + Win * 18.0f, 74.0f, 12.0f, 12.0f, P1Color);
+            PaintCircle(Brush, 590.0f - static_cast<float>(Win) * 16.0f, 84.0f, 6.0f, P1Color);
+            PaintCircle(Brush, 590.0f - static_cast<float>(Win) * 16.0f, 84.0f, 2.6f, Cream);
         }
         if (Win < Sim.GetRoundWins(1))
         {
-            Rect(702.0f + Win * 18.0f, 74.0f, 12.0f, 12.0f, P2Color);
+            PaintCircle(Brush, 690.0f + static_cast<float>(Win) * 16.0f, 84.0f, 6.0f, P2Color);
+            PaintCircle(Brush, 690.0f + static_cast<float>(Win) * 16.0f, 84.0f, 2.6f, Cream);
         }
     }
 
-    // Meter bars.
-    auto DrawMeter = [&](float X, float Y, float W, float Meter, bool bRightToLeft, const FLinearColor& Color)
+    // ---------------------------------------------------------------- power gauges
+    auto DrawPower = [&](bool bP1, int32 Meter, const FLinearColor& Color)
     {
-        Rect(X, Y, W, 12.0f, A(Ink, 0.8f));
-        Border(X, Y, W, 12.0f, FLinearColor(0.2f, 0.3f, 0.46f, 0.9f), 1.0f);
-        const float Ratio = FMath::Clamp(Meter / 100.0f, 0.0f, 1.0f);
-        const float Fill = (W - 4.0f) * Ratio;
-        Rect(bRightToLeft ? X + 2.0f + (W - 4.0f) - Fill : X + 2.0f, Y + 2.0f, Fill, 8.0f, Meter >= 50.0f ? Color : Muted);
-        Rect(X, Y, W, 3.0f, A(Cream, Meter >= 50.0f ? 0.35f : 0.12f));
-    };
-    DrawMeter(70.0f, 676.0f, 360.0f, static_cast<float>(P1.Meter), false, Cyan);
-    DrawMeter(850.0f, 676.0f, 360.0f, static_cast<float>(P2.Meter), true, Magenta);
-    Text(FString::Printf(TEXT("SPECIAL %d/100  [L]"), P1.Meter), 70.0f, 650.0f, 0.78f, P1.Meter >= 50 ? Cyan : Muted, FontSmall);
-    TextCentered(FString::Printf(TEXT("SPECIAL %d/100  [L]"), P2.Meter), 1030.0f, 690.0f, 0.72f, P2.Meter >= 50 ? Magenta : Muted, FontSmall);
-    Text(TEXT("A/D MOVE   W JUMP   S GUARD   J LIGHT   K HEAVY   U THROW   L SPECIAL"), 640.0f, 705.0f, 0.62f, Muted, FontSmall);
+        const float Wm = 420.0f;
+        const float X = bP1 ? 96.0f : (1280.0f - 96.0f - Wm);
+        const float Y = 672.0f;
+        const float R = FMath::Clamp(static_cast<float>(Meter) / 100.0f, 0.0f, 1.0f);
+        const bool bReady = Meter >= 50;
+        const float Pulse = 0.75f + 0.25f * FMath::Sin(FightTime * 8.0f);
 
-    // Training-style frame readout for P1: shows startup / active / recovery and hitstop.
+        Rect(X - 4.0f, Y - 4.0f, Wm + 8.0f, 26.0f, FLinearColor(0.012f, 0.018f, 0.045f, 0.85f));
+        Border(X - 4.0f, Y - 4.0f, Wm + 8.0f, 26.0f, FLinearColor(0.42f, 0.55f, 0.85f, 0.9f), 1.6f);
+        const float FillW = Wm * R;
+        const float FX = bP1 ? X : (X + Wm - FillW);
+        const FLinearColor Fill = bReady ? Color : FLinearColor(Color.R * 0.42f, Color.G * 0.42f, Color.B * 0.42f, 1.0f);
+        Rect(FX, Y, FillW, 18.0f, Fill);
+        Rect(FX, Y, FillW, 5.0f, FLinearColor(1.0f, 1.0f, 1.0f, 0.30f));
+        Rect(FX, Y + 12.0f, FillW, 6.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.28f));
+        for (int32 Seg = 1; Seg < 10; ++Seg)
+        {
+            Rect(X + Wm * static_cast<float>(Seg) / 10.0f - 0.5f, Y, 1.0f, 18.0f, FLinearColor(0.0f, 0.0f, 0.0f, 0.40f));
+        }
+        // 50-meter notch
+        Rect(X + Wm * 0.5f - 1.0f, Y - 4.0f, 2.0f, 26.0f, FLinearColor(1.0f, 0.9f, 0.5f, 0.85f));
+        if (bReady)
+        {
+            Rect(X - 4.0f, Y + 22.0f, Wm + 8.0f, 3.0f, A(Color, 0.35f * Pulse));
+        }
+        const FString Label = bReady ? FString::Printf(TEXT("POWER %d   SPECIAL READY [L]"), Meter) : FString::Printf(TEXT("POWER %d"), Meter);
+        if (bP1)
+        {
+            Text(Label, X, Y - 20.0f, 0.76f, bReady ? Color : Muted, FontSmall);
+        }
+        else
+        {
+            TextCentered(Label, X + Wm, Y - 20.0f, 0.76f, bReady ? Color : Muted, FontSmall);
+        }
+    };
+    DrawPower(true, P1.Meter, Cyan);
+    DrawPower(false, P2.Meter, Magenta);
+    Text(TEXT("A/D MOVE   W JUMP   S GUARD   J LIGHT   K HEAVY   U THROW   L SPECIAL"), 640.0f, 707.0f, 0.60f, Muted, FontSmall);
+
+    // Training-style frame readout for P1: startup / active / recovery and hitstop.
     {
         FString PhaseText;
         FLinearColor PhaseColor = Muted;
@@ -1357,29 +1615,34 @@ void AFightHUD::DrawHUD()
             PhaseText += FString::Printf(TEXT("   HITSTOP %d"), Sim.GetHitstopTicks());
             PhaseColor = Cream;
         }
-        Text(PhaseText, 70.0f, 628.0f, 0.72f, PhaseColor, FontSmall);
+        Rect(64.0f, 620.0f, 430.0f, 22.0f, FLinearColor(0.012f, 0.018f, 0.045f, 0.62f));
+        Rect(64.0f, 620.0f, 3.0f, 22.0f, A(PhaseColor, 0.9f));
+        Text(PhaseText, 74.0f, 622.0f, 0.74f, PhaseColor, FontSmall);
+    }
+
+    // "FIGHT!" banner at the start of each round.
+    if (Sim.GetPhase() == FightCore::MatchPhase::Fighting)
+    {
+        const int32 SinceRoundStart = FightCore::RoundTicks - Sim.GetTimeLeftTicks();
+        if (SinceRoundStart < 42 && SinceRoundStart >= 0)
+        {
+            const float T = static_cast<float>(SinceRoundStart) / 42.0f;
+            const float Pop = 1.0f + (1.0f - FMath::Min(1.0f, T * 3.0f)) * 0.8f;
+            const float Fade = 1.0f - FMath::Clamp((T - 0.55f) / 0.45f, 0.0f, 1.0f);
+            TextCentered(TEXT("FIGHT!"), 640.0f, 250.0f, 3.0f * Pop, A(Amber, Fade), FontLarge);
+        }
     }
 
     // Combo counters.
     if (Sim.GetComboTimer(0) > 0 && Sim.GetComboCount(0) >= 2)
     {
-        Text(
-            FString::Printf(TEXT("%d HIT COMBO"), Sim.GetComboCount(0)),
-            70.0f,
-            126.0f,
-            1.45f,
-            P1Color,
-            FontMedium);
+        const float Pop = 1.0f + 0.35f * FMath::Clamp((Sim.GetComboTimer(0) - 48.0f) / 12.0f, 0.0f, 1.0f);
+        Text(FString::Printf(TEXT("%d HIT COMBO"), Sim.GetComboCount(0)), 100.0f, 136.0f, 1.5f * Pop, P1Color, FontMedium);
     }
     if (Sim.GetComboTimer(1) > 0 && Sim.GetComboCount(1) >= 2)
     {
-        TextCentered(
-            FString::Printf(TEXT("%d HIT COMBO"), Sim.GetComboCount(1)),
-            1210.0f,
-            126.0f,
-            1.45f,
-            P2Color,
-            FontMedium);
+        const float Pop = 1.0f + 0.35f * FMath::Clamp((Sim.GetComboTimer(1) - 48.0f) / 12.0f, 0.0f, 1.0f);
+        TextCentered(FString::Printf(TEXT("%d HIT COMBO"), Sim.GetComboCount(1)), 1180.0f, 136.0f, 1.5f * Pop, P2Color, FontMedium);
     }
 
     if (Sim.GetPhase() == FightCore::MatchPhase::RoundIntro)

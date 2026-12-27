@@ -121,3 +121,16 @@ PASS R01_timeout_health_lead | phase=2 winner=0 wins0=1
 | `preview-run.log` | 两次预览脚本的逐条发键 / 截图记录（`shot v13-* ok=True 1296x759`） |
 
 实测 2026-12-28 05:27（北京时间）：新 Shipping 包在云 Windows 启动 `FightArena.exe -windowed -ResX=1280 -ResY=720`，进程 `FightArena-Win64-Shipping`（PID 5228）窗口正常，13 张截图 `ok=True`。
+
+## 追加证据（2026-12-28 06:00–06:20，v1.3.1 HUD / 特效 / 美术二次升级）
+
+| 文件 | 说明 |
+|---|---|
+| `verifier/RunTests.actual.log`（同 `verification/RunTests.actual.log`） | 规则单测 **20/20 PASS**（核心未改，HUD 改动后复跑确认）`SUMMARY passed=20 failed=0` |
+| `run_auto.log` | `-fightauto` **14/14 PASS** |
+| `ubt_reference_editor_v131.log` | 增量 UBT：`Target is up to date`（0.71 s）；改 HUD 期间逐次增量构建 4 actions / 4.23–4.40 s、6 actions / 14.34 s，全部 EXIT=0 |
+| `uat_package.log` / `uat_package.exit` | Shipping BuildCookRun 40.14 s → `BUILD SUCCESSFUL`，EXIT=0；新 exe **114,776,064 B**，SHA256 `3434205064b87086252059f2f337830e95b382471449f7986a5fc7aa666f2f83`（06:14:08） |
+| `screenshots/v17-*.png`（13 张，打包版 Shipping） | `ft_preview.ps1 -ProcName FightArena-Win64-Shipping -Prefix v17`：`v17-02-select.png` 全身选人预览、`v17-03-idle.png` 新血条/计时圆章/POWER 槽/读条、`v17-08-heavy.png`、`v17-12-special.png` 命中火花与必杀 |
+| `preview-run.log` | 追加 v17 段的逐条发键与 `shot v17-* ok=True 1296x759` |
+
+迭代中间版（未入库，仅云盘）：v14（红边过强被发现）→ v15（红边 0.018×3）→ v16（选人全身预览）→ v17（打包版最终入库）。

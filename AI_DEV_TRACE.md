@@ -101,3 +101,11 @@ SUMMARY passed=17 failed=0
 - 发现并顺手修掉旧 HUD 的一个 bug：旧行走摆腿判定用 `Fighter.VX != 0`，而核心的行走是直接改 `X`（`VX` 恒 0），所以走路动画从来没触发过 → 改为 `AFightHUD::LastFighterX[2]` 帧间位移检测。
 - 视觉验证（只截游戏窗口 `PrintWindow`）：`ft_preview.ps1` 自动发键（Enter→Enter→D→J→K→W+J→J/K×5→L）并截 13 张 `v2-*.png`；`v2-06-light-active.png` 可见 KAIA 火焰刃前刺、RIVEN 行走逼近；`v2-08-heavy.png` 命中定格（HITSTOP 8）；`v2-12-special.png` 必杀蓄力光球与 HUD 读条。首版截图发现 `HITSTOP` 的整屏大圆气泡过大，调小命中闪白圆与停顿辉光半径后重拍。
 - 工具链：原来的 `qj_run.py` 等长命令结果下载会被云盘任务限流（`last download state=failed`），改成「短命令 + WMI 后台启动 + 文件 done 标记轮询」（`clawhunt/fight_tools/ft_start*.bat`、`ft_poll.ps1`、`clawhunt/fight_tool.py`）。
+
+## 9. 2026-12-28 — 用户二度反馈：美术不合格、特效 / 血条表现不够格
+
+- 定位回答：题面与输入数据（`inputs/frame_data.csv`、`characters.md`、`controls.md`、`task_brief.md` 规则表）保持数据驱动、甲方可改；参考成品按“完整可玩”标准做——买家验收看的是成品，改题只改数据/文档，改美术只改 `FightHUD.cpp`（`inputs/README.md` 已写明替换点）。
+- `FightHUD.cpp` 新增：`FBrush::AlphaMul`（残影/半透明复用）；HP ghost 血条状态（`AFightHUD::GhostHealth[2] / GhostTimer[2] / PrevHealthHUD[2]`）；落地尘雾（`PrevYHUD / DustTimer / DustX`）；血条、计时圆章、POWER 槽、连段弹跳、`FIGHT!` 横幅、受击红边、Hitstop 白闪、超必杀压暗 + 速度线、尘雾、残影、火花升级。
+- 角色放大 1.22×、加粗躯干、胸甲宝石、肩甲、飘动围巾/衣摆、眉毛嘴型；选人卡改为 `PaintFighterArt` 全身预览。
+- 迭代（每轮都在云上编译 + 截图核对）：v14 红边系数 0.05×4 层 → 全屏泛红（截图可见），改 0.018×3 层；读条与 POWER 标签重叠 → 读条上移到 620、能量条下移到 672；超必杀速度线 14 条 α0.10 过亮 → 9 条 α0.045；突进残影 2 个 α0.20 过乱 → 1 个 α0.16。
+- 证据：`RunTests` 20/20；`-fightauto` 14/14；UBT 增量 14.34 s / 4.23 s EXIT=0；Shipping BuildCookRun 40.14 s `BUILD SUCCESSFUL`；新 exe SHA256 `3434205064b87086252059f2f337830e95b382471449f7986a5fc7aa666f2f83`；打包版 13 张截图 `v17-*.png`。

@@ -91,3 +91,13 @@ RC=0
 | 帧数据放缓 | 见 `inputs/frame_data.csv`（26 列，含 hitstop）与 `task_brief.md` §3.3 | `RunTests.actual.log` 20/20 PASS；`-fightauto` 14/14 PASS | **VERIFIED** |
 | 美术重绘 | `FightHUD.cpp`：骨架人物 + 三段姿态 + 武器/火花/场景 | `screenshots/v2-01-title.png`、`v2-03-idle.png`、`v2-06-light-active.png`、`v2-08-heavy.png`、`v2-12-special.png` | **VERIFIED** |
 | 打包 | Shipping 重新 BuildCookRun | `verification/uat_package.log` / `uat_package.exit`；打包 exe SHA-256 见 `verification/README.md` v1.3 节 | **VERIFIED** |
+
+## 8. v1.3.1（2026-12-28）HUD / 特效 / 美术二次升级
+
+| 项 | 实现 | 证据 | 状态 |
+|---|---|---|---|
+| 血条表现 | ghost 延迟血条 + 残血脉动 + 刻度 + 高光/阴影 + Guard 细条 + HP 数值 | `screenshots/v17-03-idle.png`（`AFightHUD::GhostHealth/GhostTimer`）；`v17-12-special.png` | **VERIFIED** |
+| 能量槽 / 计时 / 胜点 | POWER 10 格 + 50 缺口 + 就绪脉冲；计时圆章双环；胜点圆徽 | `screenshots/v17-03-idle.png` | **VERIFIED** |
+| 战斗反馈 | 命中火花 3 层环 + 12 向射线；红边 vignette；Hitstop 白闪；必杀压暗 + 速度线；落地尘雾；突进残影；`FIGHT!` 横幅；连段弹跳 | `screenshots/v17-08-heavy.png`、`v17-12-special.png`、`v17-05..07-*`（前摇/判定/后摇） | **VERIFIED** |
+| 角色美术 | 1.22× 放大、胸甲/肩甲/围巾衣摆/眉嘴、全身选人预览 | `screenshots/v17-02-select.png`、`v17-03-idle.png` | **VERIFIED** |
+| 回归 | 规则 20/20；`-fightauto` 14/14；UBT EXIT=0；Shipping 重新打包 EXIT=0（SHA256 3434205064b8…6f2f83） | `verifier/RunTests.actual.log`、`verification/run_auto.log`、`verification/uat_package.log`、`verification/ubt_reference_editor_v131.log` | **VERIFIED** |
