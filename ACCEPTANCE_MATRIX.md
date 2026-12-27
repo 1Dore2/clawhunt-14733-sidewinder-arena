@@ -26,13 +26,13 @@
 | R-01 回合与三局两胜 | `FightCore.cpp` 的 `StartMatch/EndRound/Step`；`FightGameMode.cpp` 固定步 | TC-09、TC-10、TC-13B；试玩 `S/03-round-intro.png`（ROUND 1/READY/60）、`S/11b-late-match.png`（ROUNDS 0-2）、`S/13-restart.png`（重开 ROUND 1 重置） | 先到 2 胜结束；超时按生命百分比；重开状态正确 | **VERIFIED**（TC-09/10/13B PASS + 实机回合切换/结算/重开截图） |
 | R-02 能量与必杀 | `StartMatch/StartMove/SpawnProjectile`；三角色 `Special` 数据 | TC-07；试玩 `S/09a-meter.png`、`S/09b-special.png`（按 L 后 SPECIAL 24/100）；`S/02-select.png` 卡片显示三角色不同必杀名 | 少于 50 不可发动；启动扣 50；三角色必杀行为不同 | **VERIFIED**（TC-07 覆盖门槛/扣 50/弹道；实机能量显示与扣减可见；三角色必杀差异由角色数据 + TC-01/TC-15 覆盖） |
 | R-03 防御/削血/破防 | `ApplyPendingHit`、`BuildMeleeHit`、`GuardMeter` | TC-05、TC-12；试玩 `S/07-guard-hold.png`（盾形姿态、GUARD 100→91） | 防御受削血并扣 Guard；Throw 可击破防御；Guard 归零触发 30 帧破防 | **VERIFIED**（TC-05/06/12 PASS；实机 Guard 数值下降与防御姿态可见；破防帧由 TC-12 断言） |
-| R-04 连段、取消、缩放 | `TryStartMove/CanCancelInto/ApplyPendingHit` | TC-08（第二击 76、ComboCount=2）；rubric B3/B4（自动试玩未抓到 HUD 连段文本，见 `playtest-notes.md`） | Light→Heavy 可衔接；第二击伤害 76；HUD 显示 2 HIT COMBO | **VERIFIED**（逻辑断言 TC-08 PASS；HUD 文本绘制在 `FightHUD.cpp` `%d HIT COMBO`，自动试玩未抓到该帧，记为视觉证据缺口） |
+| R-04 连段、取消、缩放 | `TryStartMove/CanCancelInto/ApplyPendingHit` | TC-08；`[AUTO] R04_light_heavy_combo | lightHit=1 heavyHit=1 heavyDamage=76 comboCount=2`（`V/run_auto.log`）；rubric B3/B4 | Light→Heavy 可衔接；第二击伤害 76；HUD 显示 2 HIT COMBO | **VERIFIED**（TC-08 + 游戏内自测断言；HUD `2 HIT COMBO` 文字帧未抓到截图，数值来自游戏内运行态） |
 | R-05 投技与倒地 | `Throw` 数据、`ApplyPendingHit` Knockdown 分支 | TC-06、TC-11；rubric B1（自动试玩未抓到投技命中帧） | Throw 不可防御、范围内命中倒地、范围外落空；起身状态可恢复 | **VERIFIED**（TC-06 断言不可防御/倒地/范围外落空；TC-11 击退与边界） |
 | R-06 状态与移动 | `ProcessFighterInput/UpdateFighterPhysics` | TC-04；试玩 `S/04-walk-right.png`（移动）、`S/04b-jump.png` | 地面/空中限制正确；Hitstun/Blockstun 禁止行动；不越界 | **VERIFIED**（TC-04 PASS；实机移动可见；跳跃滞空帧未抓到，由 TC-04 断言覆盖） |
-| R-07 AI 三档 | `BuildAiInput`、`ChooseAiIntent` | TC-15（Rookie 1530 / Fighter 2039 / Master 2048）；试玩 `S/02c-select-master.png`（难度文本 MASTER）、`V/run_reference.log` 的 `Difficulty=FIGHTER` | 三档均有可见决策差；Master 使用取消连段；固定种子可复现 | **VERIFIED**（TC-15 量出三档伤害差；实机选人可切三档并写入开赛日志；三档分别实机跑段未做满，记视觉缺口） |
+| R-07 AI 三档 | `BuildAiInput`、`ChooseAiIntent` | TC-15（Rookie 1530 / Fighter 2039 / Master 2048）；`V/run_difficulty.log` 三档各开一局 `Difficulty=ROOKIE/FIGHTER/MASTER`；`S/difficulty-{1,2,3}-*.png` | 三档均有可见决策差；Master 使用取消连段；固定种子可复现 | **VERIFIED**（TC-15 + 三档实机 Match start 日志与截图） |
 | R-08 确定性/帧率独立 | `Simulation::Step` 固定 60Hz；`FightGameMode.cpp` 固定步累加器 | TC-14；`README` 构建说明 | 同种子同输入状态一致；核心不依赖渲染时间 | **VERIFIED**（TC-14 固定种子重放一致；`AFightGameMode::UpdateFight` 累加器 1/60 步、单帧最多 8 步） |
-| R-09 菜单/HUD/反馈 | `FightGameMode.cpp`、`FightHUD.cpp` | 试玩 `S/01-title.png`、`S/02-select.png`、`S/03b-fighting-start.png`、`S/12-result.png`（四个画面）；rubric D1–D3 | 六个画面/覆盖层完整；1280×720 和 1920×1080 可读；命中/震动可见 | **VERIFIED**（四画面 + HUD 全要素 + 命中火花在 1280×720 实测；1920×1080 未实测，代码按 `min(W/1280,H/720)` 等比缩放居中） |
-| R-10 健壮性与边界 | `EndRound` 5 回合上限、`InvulnerableTicks`、状态重置 | TC-13A/13B；试玩 `S/15-idle-60s.png`（64 秒无输入后仍正常出画面）、`S/13-restart.png` | 60 秒无输入不卡死；连续平局有限结束；重开无残留 | **VERIFIED**（TC-13A/13B PASS；64 秒空闲无崩溃；重开状态重置；10 分钟连续试玩未做满，2m43s 无异常） |
+| R-09 菜单/HUD/反馈 | `FightGameMode.cpp`、`FightHUD.cpp` | `S/01-title.png`、`S/02-select.png`、`S/03b-fighting-start.png`、`S/12-result.png`；`S/packaged-title.png`、`S/packaged-1080p.png`；rubric D1–D3 | 六个画面/覆盖层完整；1280×720 和 1920×1080 可读；命中/震动可见 | **VERIFIED**（1280×720 与 1920×1080（窗口 1936×1119）打包版实测） |
+| R-10 健壮性与边界 | `EndRound` 5 回合上限、`InvulnerableTicks`、状态重置 | TC-13A/13B；`S/15-idle-60s.png`（64 秒无输入）、`S/13-restart.png`；`V/soak-run.log`（10 分钟无输入，PID 7380 存活） | 60 秒无输入不卡死；连续平局有限结束；重开无残留 | **VERIFIED**（TC-13A/13B + 64 秒空闲 + 10 分钟 soak：进程存活/窗口响应） |
 
 ## 3. 自动测试覆盖
 
@@ -76,7 +76,7 @@ RC=0
 
 ## 6. 已知缺口（如实列出）
 
-1. 自动试玩是脚本发键 + 定格截图，`B1/B3/B4/P-06/P-08/P-10`（投技、连段计数、滞空）未抓到帧；规则层有断言覆盖（TC-04/06/08），HUD 绘制代码在 `FightHUD.cpp`。
-2. 1920×1080 与 10 分钟连续试玩未实测（1280×720、2m43s、64 秒空闲已测）。
-3. 三档 AI 的实机行为差异只做了 TC-15 量化 + 选人界面切换，未分别实机跑段落。
-4. 本机是 MSVC 14.44（VS 17.14），比 UE 5.3 支持的版本新，需本地改一处引擎头（见 `V/README.md`）；用 VS 17.8 等官方支持工具链无需此改。
+1. HUD 的 `2 HIT COMBO` 文字帧仍未抓到截图（连段数值由 `[AUTO] R04_light_heavy_combo | heavyDamage=76 comboCount=2` 断言给出）；同理滞空帧、投技命中帧也只有 `[AUTO]` 断言与 `Simulation` 状态，没有对应截图帧。
+2. 三档 AI 的实机行为差异用 `run_difficulty.log`（三档各开一局）+ TC-15（伤害 1530/2039/2048）证明，没有逐档跑完整对局。
+3. 本机 MSVC 14.44（VS 17.14）比 UE 5.3 认识的版本新，需本地改一处引擎头（见 `V/README.md`）；用 VS 17.8 等官方支持工具链无需此改。
+4. 打包版（Shipping）只在云 Windows 上启动过并截图（1280×720 / 1920×1080 / 10 分钟 soak），没有在另一台干净机器上复测。

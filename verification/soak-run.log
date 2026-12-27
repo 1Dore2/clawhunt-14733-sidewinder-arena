@@ -1,0 +1,8 @@
+# 10 分钟连续运行（soak）
+# 对象：打包版 Shipping（packaged\Windows\FightArena.exe -windowed -ResX=1280 -ResY=720），无键盘输入
+# 开始：2026-12-28 02:03:04（本地时间，云桌面）
+02:03:04 start: FightArena.exe (launcher) PID 3940 -> FightArena-Win64-Shipping.exe PID 7380
+02:04:36 alive: FightArena-Win64-Shipping PID 7380  Mem 498,268 K
+02:14:21 alive: FightArena-Win64-Shipping PID 7380  Mem 491,564 K   (10 min 77 s after start)
+02:14:21 window: title=FightArena  rect=1296x759  PrintWindow ok=True -> screenshots/soaked-10min.png
+RESULT: 10 分钟无输入未崩溃、未退出、窗口仍在响应（PrintWindow 成功）
