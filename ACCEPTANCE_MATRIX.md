@@ -101,3 +101,14 @@ RC=0
 | 战斗反馈 | 命中火花 3 层环 + 12 向射线；红边 vignette；Hitstop 白闪；必杀压暗 + 速度线；落地尘雾；突进残影；`FIGHT!` 横幅；连段弹跳 | `screenshots/v17-08-heavy.png`、`v17-12-special.png`、`v17-05..07-*`（前摇/判定/后摇） | **VERIFIED** |
 | 角色美术 | 1.22× 放大、胸甲/肩甲/围巾衣摆/眉嘴、全身选人预览 | `screenshots/v17-02-select.png`、`v17-03-idle.png` | **VERIFIED** |
 | 回归 | 规则 20/20；`-fightauto` 14/14；UBT EXIT=0；Shipping 重新打包 EXIT=0（SHA256 3434205064b8…6f2f83） | `verifier/RunTests.actual.log`、`verification/run_auto.log`、`verification/uat_package.log`、`verification/ubt_reference_editor_v131.log` | **VERIFIED** |
+
+## 9. v1.3.2（2026-12-28）AI 确反 / 标题画面 / 1080p / 10 分钟 soak
+
+| 项 | 实现 | 证据 | 状态 |
+|---|---|---|---|
+| Master 确反 | `BuildAiInput`：玩家后摇中 + 射程内 → 立刻 Special/Heavy/Light（无视决策冷却）；决策冷却 {24,20,7} | 代码 `FightCore.cpp`；`task_brief.md` R-07；`rubric.md` C2 | **VERIFIED**（逻辑；TC-15 静止玩家场景不触发确反，数字 1035/2055/2048） |
+| 标题画面 | 两侧 KAIA / RIVEN 全身立绘 + 悬索纸灯笼 | `screenshots/v19-01-title.png` | **VERIFIED** |
+| HP 条扫光 | `FightTime * 0.42` 循环亮带 | `screenshots/v19-03-idle.png` | **VERIFIED** |
+| 1920×1080 | 打包版 `-ResX=1920 -ResY=1080` 起窗（1936×1119） | `screenshots/v19-1080p-title.png` | **VERIFIED** |
+| 10 分钟稳定性 | 打包版 1280×720 无输入 10 分钟，进程存活 | `screenshots/v19-soak-10min.png`、`soak-run-v132.log` | **VERIFIED** |
+| 回归 | 规则 20/20；`-fightauto` 14/14；UBT EXIT=0；Shipping 38.92 s BUILD SUCCESSFUL；exe 114,777,600 B / SHA256 57b85325…4106a | 同名日志 | **VERIFIED** |

@@ -175,7 +175,7 @@ RunUAT.bat BuildCookRun -project="C:\work\fight3\14733\reference_project\FightAr
 ```
 
 实测：`BUILD SUCCESSFUL`，`EXIT=0`（`verification/uat_package.log`，`verification/uat_package.exit`）；产物 `packaged\Windows\FightArena.exe`
-（`FightArena-Win64-Shipping.exe` 114,776,064 B，SHA256 `3434205064b87086252059f2f337830e95b382471449f7986a5fc7aa666f2f83`，v1.3.1 重新打包）。
+（`FightArena-Win64-Shipping.exe` 114,777,600 B，SHA256 `57b8532500074025ed3e12142d34d046ef1e3d9c2988b9c5a3fab5f89994106a`，v1.3.2 重新打包）。
 Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `verification/screenshots/packaged-title.png`；
 `-ResX=1920 -ResY=1080` → `packaged-1080p.png`（窗口 1936×1119，客户区 1920×1080）。
 
@@ -214,3 +214,14 @@ Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `ver
 | ![轻拳](verification/screenshots/v17-06-light-active.png) | Light 判定帧 |
 | ![重击](verification/screenshots/v17-08-heavy.png) | 重击 |
 | ![必杀](verification/screenshots/v17-12-special.png) | 必杀 / 命中火花 |
+
+### v1.3.2（2026-12-28）
+
+| 截图 | 说明 |
+|---|---|
+| ![标题](verification/screenshots/v19-01-title.png) | 标题页：两侧立绘 + 纸灯笼 |
+| ![1080p](verification/screenshots/v19-1080p-title.png) | 打包版 1920×1080（窗口 1936×1119） |
+| ![soak](verification/screenshots/v19-soak-10min.png) | 打包版 1280×720 连续 10 分钟无输入 |
+
+- AI：Master 新增**确反**（对手后摇中 + 在射程内立刻出招，无视决策冷却）；决策冷却 {24,20,7}。
+- 打包：Shipping 114,777,600 B，SHA256 `57b8532500074025ed3e12142d34d046ef1e3d9c2988b9c5a3fab5f89994106a`。

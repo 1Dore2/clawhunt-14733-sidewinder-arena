@@ -134,3 +134,16 @@ PASS R01_timeout_health_lead | phase=2 winner=0 wins0=1
 | `preview-run.log` | 追加 v17 段的逐条发键与 `shot v17-* ok=True 1296x759` |
 
 迭代中间版（未入库，仅云盘）：v14（红边过强被发现）→ v15（红边 0.018×3）→ v16（选人全身预览）→ v17（打包版最终入库）。
+
+## 追加证据（2026-12-28 08:35–09:10，v1.3.2 AI 确反 + 画面补完 + 1080p/soak）
+
+| 文件 | 说明 |
+|---|---|
+| `verifier/RunTests.actual.log`（同 `verification/RunTests.actual.log`） | 规则单测 **20/20 PASS**（TC-15 Rookie=1035 / Fighter=2055 / Master=2048） |
+| `run_auto.log` | `-fightauto` **14/14 PASS** |
+| `ubt_reference_editor_v132.log` | 增量 UBT：`FightCore.cpp` 4 actions 2.92 s、`FightHUD.cpp` 4 actions 6.45 s，EXIT=0 |
+| `uat_package.log` / `uat_package.exit` | Shipping BuildCookRun **38.92 s** → `BUILD SUCCESSFUL`，EXIT=0；exe **114,777,600 B**，SHA256 `57b8532500074025ed3e12142d34d046ef1e3d9c2988b9c5a3fab5f89994106a`（08:54:32） |
+| `screenshots/v19-*.png`（13 张，打包版 1280×720） | `ft_preview.ps1 -ProcName FightArena-Win64-Shipping -Prefix v19`；`v19-01-title.png` 标题页两侧立绘 + 灯笼、`v19-02-select.png` 全身选人预览、`v19-03-idle.png` 新血条/圆章/POWER、`v19-06-light-active.png`、`v19-08-heavy.png`、`v19-12-special.png` |
+| `screenshots/v19-1080p-title.png` | 打包版 `-ResX=1920 -ResY=1080` 起窗（窗口 1936×1119，`shot ok=True`） |
+| `screenshots/v19-soak-10min.png` + `soak-run-v132.log` | 打包版 1280×720 无输入连续运行 10 分钟（08:57:37 起），结束时 `FightArena-Win64-Shipping` 进程存活、窗口响应 |
+| `preview-run.log` | 追加 v19 段逐条发键 / 截图记录 |

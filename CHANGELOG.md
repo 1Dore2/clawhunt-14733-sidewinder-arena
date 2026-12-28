@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.3.2 — 2026-12-28（AI 确反 + 画面再补 + 1080p/10 分钟 soak 证据）
+
+- AI：**Master 新增确反** —— 对手攻击进入后摇（`MoveFrame >= Startup+Active`）且距离进入射程时立刻出招（无视决策冷却；50 能量时 40% Special、其余 72% 内 Heavy，否则 Light）；决策冷却表 `{24, 16, 7}` → `{24, 20, 7}`（Fighter 更慢、Master 最快）
+- HUD：HP 条玻璃扫光（sheen 沿血条循环）；标题页两侧加入 KAIA / RIVEN 全身立绘；舞台顶部悬索 + 4 盏纸灯笼（暖光脉动）；标题版本号文字 1.3.2
+- 回归：`RunTests` 20/20（TC-15 Rookie=1035 / Fighter=2055 / Master=2048）、`-fightauto` 14/14、UBT 增量 EXIT=0（6.45 s / 2.92 s）、Shipping BuildCookRun 38.92 s `BUILD SUCCESSFUL`
+- 新打包：exe **114,777,600 B**，SHA256 `57b8532500074025ed3e12142d34d046ef1e3d9c2988b9c5a3fab5f89994106a`（08:54:32，Binaries / Staged / packaged 三处一致）
+- 新证据：`verification/screenshots/v19-*.png`（打包版 1280×720 共 13 张）、`v19-1080p-title.png`（打包版 1920×1080 起窗 1936×1119）、`v19-soak-10min.png`（打包版 1280×720 无输入连续 10 分钟，进程存活）、`verification/soak-run-v132.log`
+
 ## 1.3.1 — 2026-12-28（HUD / 特效 / 美术二次升级）
 
 - 实玩反馈：美术不合格、特效和血条表现不够格

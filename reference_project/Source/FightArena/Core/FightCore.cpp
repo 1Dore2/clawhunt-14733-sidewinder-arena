@@ -1148,7 +1148,7 @@ Input Simulation::BuildAiInput()
     Fighter& Me = Fighters[1];
     const Fighter& Opp = Fighters[0];
     const int DifficultyIndex = static_cast<int>(AiDifficulty);
-    static const int DecisionCooldown[3] = { 24, 14, 7 };
+    static const int DecisionCooldown[3] = { 24, 20, 7 };
     static const int BlockChance[3] = { 12, 48, 86 };
     static const int SpecialChance[3] = { 4, 16, 32 };
     static const int ThrowChance[3] = { 10, 24, 40 };
@@ -1192,12 +1192,39 @@ Input Simulation::BuildAiInput()
         return In;
     }
 
+    const int Distance = AbsInt(Opp.X - Me.X);
+
+    // Master AI: whiff-punish the opponent's recovery frames instead of waiting for the decision cooldown.
+    if (AiDifficulty == Difficulty::Master && Me.State == ActorState::Neutral && Me.Y == 0 &&
+        Opp.State == ActorState::Attacking && AiIntentTicks <= 0)
+    {
+        const MoveData& OppMove = Characters[0].GetMove(Opp.CurrentMove);
+        const int OppActiveEnd = OppMove.Startup + OppMove.Active;
+        if (Opp.MoveFrame >= OppActiveEnd && Distance <= Characters[1].GetMove(MoveId::Light).RangeMax + 36)
+        {
+            const int PunishRoll = RandomPercent();
+            if (Me.Meter >= 50 && PunishRoll < 40)
+            {
+                In.Special = true;
+            }
+            else if (PunishRoll < 72)
+            {
+                In.Heavy = true;
+            }
+            else
+            {
+                In.Light = true;
+            }
+            AiDecisionCooldown = 4;
+            return In;
+        }
+    }
+
     if (Me.State != ActorState::Neutral || AiDecisionCooldown > 0)
     {
         return In;
     }
 
-    const int Distance = AbsInt(Opp.X - Me.X);
     bool OppThreat = Opp.State == ActorState::Attacking && Distance <= 230;
     if (Projectiles[0].Active && Projectiles[0].Owner == 0)
     {

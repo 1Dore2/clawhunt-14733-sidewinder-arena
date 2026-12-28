@@ -993,6 +993,34 @@ void AFightHUD::DrawHUD()
         {
             Rect(30.0f + Post * 78.0f + ShakeX * 0.5f, 606.0f, 5.0f, 30.0f, FLinearColor(0.012f, 0.016f, 0.036f, 0.80f));
         }
+        // Hanging cables with paper lanterns.
+        for (int32 Cb = 0; Cb < 2; ++Cb)
+        {
+            const float StartX = Cb == 0 ? -40.0f : 760.0f;
+            const float EndX = Cb == 0 ? 560.0f : 1340.0f;
+            float PrevX = StartX;
+            float PrevY = 96.0f;
+            for (int32 Seg = 1; Seg <= 12; ++Seg)
+            {
+                const float T = static_cast<float>(Seg) / 12.0f;
+                const float X = FMath::Lerp(StartX, EndX, T);
+                const float Y = 96.0f + FMath::Sin(T * 3.14159265f) * 46.0f + FMath::Sin(StageTime * 0.9f + T * 5.0f + static_cast<float>(Cb)) * 3.0f;
+                Line(PrevX, PrevY, X, Y, FLinearColor(0.012f, 0.016f, 0.03f, 0.9f), 2.4f);
+                PrevX = X;
+                PrevY = Y;
+            }
+        }
+        for (int32 Lantern = 0; Lantern < 4; ++Lantern)
+        {
+            const float LX = 132.0f + static_cast<float>(Lantern) * 248.0f;
+            const float LY = 150.0f + FMath::Sin(static_cast<float>(Lantern) * 1.3f) * 5.0f + FMath::Sin(StageTime * 1.1f + Lantern) * 2.5f;
+            const float LampPulse = 0.75f + 0.25f * FMath::Sin(StageTime * 2.2f + static_cast<float>(Lantern) * 1.7f);
+            PaintCircle(Brush, LX, LY, 22.0f, FLinearColor(1.0f, 0.55f, 0.18f, 0.10f * LampPulse));
+            PaintCircle(Brush, LX, LY, 9.0f, FLinearColor(0.85f, 0.30f, 0.12f, 0.95f));
+            PaintCircle(Brush, LX, LY, 4.5f, FLinearColor(1.0f, 0.82f, 0.42f, 0.95f * LampPulse));
+            Rect(LX - 6.0f, LY - 12.0f, 12.0f, 3.0f, FLinearColor(0.02f, 0.02f, 0.03f, 0.9f));
+            Rect(LX - 6.0f, LY + 9.0f, 12.0f, 3.0f, FLinearColor(0.02f, 0.02f, 0.03f, 0.9f));
+        }
         for (int32 E = 0; E < 30; ++E)
         {
             const float Speed = 16.0f + Hash01(E * 5 + 11) * 44.0f;
@@ -1255,11 +1283,25 @@ void AFightHUD::DrawHUD()
         DrawStage(false);
         Rect(0.0f, 0.0f, 1280.0f, 720.0f, FLinearColor(0.005f, 0.01f, 0.03f, 0.56f));
         const float Time = GetWorld()->GetTimeSeconds();
+        {
+            const FightCore::CharacterDef& TDef0 = FightCore::Simulation::GetCharacter(FightCore::CharacterId::Kaia);
+            FightCore::Fighter T0{};
+            T0.Character = FightCore::CharacterId::Kaia;
+            T0.State = FightCore::ActorState::Neutral;
+            T0.Facing = 1;
+            PaintFighterArt(Brush, T0, TDef0, 150.0f, 650.0f, 1.0f, Cyan, CharacterAccent(0), false, Time, 0, 650.0f);
+            const FightCore::CharacterDef& TDef1 = FightCore::Simulation::GetCharacter(FightCore::CharacterId::Riven);
+            FightCore::Fighter T1{};
+            T1.Character = FightCore::CharacterId::Riven;
+            T1.State = FightCore::ActorState::Neutral;
+            T1.Facing = -1;
+            PaintFighterArt(Brush, T1, TDef1, 1130.0f, 650.0f, -1.0f, Magenta, CharacterAccent(1), false, Time + 0.7f, 1, 650.0f);
+        }
         const float Pulse = 0.5f + 0.5f * FMath::Sin(Time * 2.4f);
         Rect(180.0f, 112.0f, 920.0f, 6.0f, A(Cyan, 0.4f + Pulse * 0.45f));
         TextCentered(TEXT("SIDEWINDER ARENA"), 640.0f, 145.0f, 2.5f, Cream, FontLarge);
         TextCentered(TEXT("A DETERMINISTIC SIDE-VIEW FIGHTER  /  KOF-STYLE FRAME SYSTEM"), 640.0f, 220.0f, 1.0f, Cyan, FontMedium);
-        TextCentered(TEXT("UNREAL ENGINE 5.3  /  REFERENCE BUILD 1.3  /  3 FIGHTERS  /  60 HZ SIMULATION"), 640.0f, 252.0f, 0.82f, Muted, FontSmall);
+        TextCentered(TEXT("UNREAL ENGINE 5.3  /  REFERENCE BUILD 1.3.2  /  3 FIGHTERS  /  60 HZ SIMULATION"), 640.0f, 252.0f, 0.82f, Muted, FontSmall);
 
         Rect(280.0f, 320.0f, 720.0f, 200.0f, A(Ink, 0.72f));
         Border(280.0f, 320.0f, 720.0f, 200.0f, FLinearColor(0.22f, 0.35f, 0.52f, 0.85f), 2.0f);
@@ -1272,7 +1314,7 @@ void AFightHUD::DrawHUD()
         Text(TEXT("Guard drains on block and breaks at zero."), 316.0f, 496.0f, 0.76f, Muted, FontSmall);
 
         TextCentered(TEXT("PRESS ENTER / SPACE TO BEGIN"), 640.0f, 566.0f, 1.35f + Pulse * 0.12f, Cream, FontMedium);
-        TextCentered(TEXT("Esc: back     Build 1.3.0"), 640.0f, 650.0f, 0.78f, Muted, FontSmall);
+        TextCentered(TEXT("Esc: back     Build 1.3.2"), 640.0f, 650.0f, 0.78f, Muted, FontSmall);
         return;
     }
 
@@ -1473,6 +1515,16 @@ void AFightHUD::DrawHUD()
         for (int32 Tick = 1; Tick < 4; ++Tick)
         {
             Rect(BarX + BarW * static_cast<float>(Tick) / 4.0f - 0.75f, BarY, 1.5f, BarH, FLinearColor(0.0f, 0.0f, 0.02f, 0.55f));
+        }
+        {
+            const float Sweep = FMath::Fmod(FightTime * 0.42f + (bP1 ? 0.0f : 0.5f), 1.0f);
+            const float SX = BarX - 40.0f + (BarW + 80.0f) * Sweep;
+            const float SX0 = FMath::Max(BarX, SX);
+            const float SX1 = FMath::Min(BarX + BarW, SX + 36.0f);
+            if (SX1 > SX0)
+            {
+                Rect(SX0, BarY, SX1 - SX0, BarH, FLinearColor(1.0f, 1.0f, 1.0f, 0.075f));
+            }
         }
         Rect(BarX, BarY, BarW, 2.0f, FLinearColor(1.0f, 1.0f, 1.0f, 0.16f));
 

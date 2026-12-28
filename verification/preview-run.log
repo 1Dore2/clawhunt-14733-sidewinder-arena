@@ -208,3 +208,73 @@
 06:16:02.085 shot v17-13-special2 ok=True 1296x759
 06:16:02.223 copied to A
 06:16:02.223 === preview done ===
+08:47:02.463 === preview start ===
+08:47:02.515 window title='FightArena  ' pid=8792
+08:47:11.631 shot v18-01-title ok=True 1296x759
+08:47:11.832 press vk=0x0D ms=160
+08:47:13.089 shot v18-02-select ok=True 1296x759
+08:47:13.258 press vk=0x0D ms=160
+08:47:16.507 shot v18-03-idle ok=True 1296x759
+08:47:17.133 hold vk=0x44 ms=620
+08:47:17.305 shot v18-04-walk ok=True 1296x759
+08:47:17.396 press vk=0x4A ms=80
+08:47:17.523 shot v18-05-light-startup ok=True 1296x759
+08:47:17.689 shot v18-06-light-active ok=True 1296x759
+08:47:17.870 shot v18-07-light-recovery ok=True 1296x759
+08:47:18.574 press vk=0x4B ms=80
+08:47:18.837 shot v18-08-heavy ok=True 1296x759
+08:47:19.104 shot v18-09-heavy-recovery ok=True 1296x759
+08:47:19.907 press vk=0x57 ms=80
+08:47:20.248 press vk=0x4A ms=80
+08:47:20.423 shot v18-10-aerial ok=True 1296x759
+08:47:21.442 press vk=0x4A ms=70
+08:47:21.783 press vk=0x4B ms=70
+08:47:22.310 press vk=0x4A ms=70
+08:47:22.666 press vk=0x4B ms=70
+08:47:23.178 press vk=0x4A ms=70
+08:47:23.519 press vk=0x4B ms=70
+08:47:24.030 press vk=0x4A ms=70
+08:47:24.387 press vk=0x4B ms=70
+08:47:24.898 press vk=0x4A ms=70
+08:47:25.240 press vk=0x4B ms=70
+08:47:25.724 shot v18-11-meter ok=True 1296x759
+08:47:25.814 press vk=0x4C ms=80
+08:47:26.138 shot v18-12-special ok=True 1296x759
+08:47:26.504 shot v18-13-special2 ok=True 1296x759
+08:47:26.645 copied to A
+08:47:26.646 === preview done ===
+08:56:04.984 === preview start ===
+08:56:05.023 window title='FightArena  ' pid=7920
+08:56:14.119 shot v19-01-title ok=True 1296x759
+08:56:14.316 press vk=0x0D ms=160
+08:56:15.574 shot v19-02-select ok=True 1296x759
+08:56:15.742 press vk=0x0D ms=160
+08:56:18.990 shot v19-03-idle ok=True 1296x759
+08:56:19.617 hold vk=0x44 ms=620
+08:56:19.789 shot v19-04-walk ok=True 1296x759
+08:56:19.880 press vk=0x4A ms=80
+08:56:20.003 shot v19-05-light-startup ok=True 1296x759
+08:56:20.172 shot v19-06-light-active ok=True 1296x759
+08:56:20.353 shot v19-07-light-recovery ok=True 1296x759
+08:56:21.058 press vk=0x4B ms=80
+08:56:21.320 shot v19-08-heavy ok=True 1296x759
+08:56:21.591 shot v19-09-heavy-recovery ok=True 1296x759
+08:56:22.391 press vk=0x57 ms=80
+08:56:22.732 press vk=0x4A ms=80
+08:56:22.909 shot v19-10-aerial ok=True 1296x759
+08:56:23.910 press vk=0x4A ms=70
+08:56:24.251 press vk=0x4B ms=70
+08:56:24.778 press vk=0x4A ms=70
+08:56:25.119 press vk=0x4B ms=70
+08:56:25.630 press vk=0x4A ms=70
+08:56:25.972 press vk=0x4B ms=70
+08:56:26.483 press vk=0x4A ms=70
+08:56:26.840 press vk=0x4B ms=70
+08:56:27.351 press vk=0x4A ms=70
+08:56:27.692 press vk=0x4B ms=70
+08:56:28.169 shot v19-11-meter ok=True 1296x759
+08:56:28.266 press vk=0x4C ms=80
+08:56:28.589 shot v19-12-special ok=True 1296x759
+08:56:28.933 shot v19-13-special2 ok=True 1296x759
+08:56:29.071 copied to A
+08:56:29.072 === preview done ===

@@ -109,3 +109,13 @@ SUMMARY passed=17 failed=0
 - 角色放大 1.22×、加粗躯干、胸甲宝石、肩甲、飘动围巾/衣摆、眉毛嘴型；选人卡改为 `PaintFighterArt` 全身预览。
 - 迭代（每轮都在云上编译 + 截图核对）：v14 红边系数 0.05×4 层 → 全屏泛红（截图可见），改 0.018×3 层；读条与 POWER 标签重叠 → 读条上移到 620、能量条下移到 672；超必杀速度线 14 条 α0.10 过亮 → 9 条 α0.045；突进残影 2 个 α0.20 过乱 → 1 个 α0.16。
 - 证据：`RunTests` 20/20；`-fightauto` 14/14；UBT 增量 14.34 s / 4.23 s EXIT=0；Shipping BuildCookRun 40.14 s `BUILD SUCCESSFUL`；新 exe SHA256 `3434205064b87086252059f2f337830e95b382471449f7986a5fc7aa666f2f83`；打包版 13 张截图 `v17-*.png`。
+
+## 10. 2026-12-28 — v1.3.2：AI 确反、标题立绘/灯笼、1080p 与 10 分钟 soak（云电脑到期前收尾）
+
+- 用户要求：在云电脑 13:00 到期前把 v3 也准备好，充分利用剩余时间。
+- `FightCore::BuildAiInput`：把 `Distance` 提前计算；Master 在玩家 `Attacking` 且 `MoveFrame >= Startup+Active`（后摇）且距离 ≤ Light 射程 +36 时立刻出招（无视 `AiDecisionCooldown`；50 能量 40% Special，否则 72% Heavy / 其余 Light），`AiDecisionCooldown = 4`；`DecisionCooldown[3]` 由 `{24,16,7}` 调成 `{24,20,7}`。
+- `FightHUD`：HP 条扫光（`FightTime * 0.42` 循环）；`DrawStage` 顶部 2 条悬索（12 段折线）+ 4 盏纸灯笼（暖光圈 + 脉动）；标题页加入 KAIA（左，朝右）与 RIVEN（右，朝左）`PaintFighterArt` 立绘；版本文字 1.3.0→1.3.2。
+- 首次 patch 脚本用 “Drifting embers.” 做锚点失败（实际注释是 `// Floor: horizon glow, grid, railing, embers, vignette.`），改正锚点后一次通过。
+- TC-15 数字对 DecisionCooldown 改动不敏感（14→16→20 均为 Rookie=1035 / Fighter=2055 / Master=2048），Master 的差异体现在确反逻辑上（对静止玩家不触发）。
+- 交付证据：`RunTests` 20/20；`-fightauto` 14/14；UBT 4 actions 2.92 s / 6.45 s EXIT=0；BuildCookRun 38.92 s `BUILD SUCCESSFUL`；exe SHA256 `57b8532500074025ed3e12142d34d046ef1e3d9c2988b9c5a3fab5f89994106a`；打包版 `v19-*.png` 13 张 + `v19-1080p-title.png` + 10 分钟 soak（`v19-soak-10min.png`）。
+- 交付文本：`clawhunt/deliver/solution_14733_v2.txt`（若买家退回时提交 v2）与 `solution_14733_v3.txt`（若再返工提交 v3）均已更新到本版本内容。
