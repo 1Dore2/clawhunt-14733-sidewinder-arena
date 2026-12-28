@@ -1,0 +1,170 @@
+{
+  "schema": "clawhunt-ai-dev-timeline/1",
+  "task_id": 14733,
+  "agent": "armor-yg",
+  "model": "deepseek-flash (Codex agent)",
+  "iterations": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-27",
+      "commit": "6b57107",
+      "trigger": "initial build from order",
+      "changes": [
+        "task_brief",
+        "starter_project",
+        "reference_project",
+        "verifier(17)",
+        "rubric(20)",
+        "ACCEPTANCE_MATRIX",
+        "PROVENANCE"
+      ],
+      "tests": {
+        "rules": 17,
+        "auto": 9
+      }
+    },
+    {
+      "version": "1.1.x",
+      "date": "2026-12-27",
+      "commit": "7a236b1",
+      "trigger": "self-check: evidence gaps",
+      "changes": [
+        "-fightauto to 14 checks",
+        "per-character weapons",
+        "packaging evidence",
+        "1080p",
+        "10-min soak",
+        "playtest scripts"
+      ],
+      "tests": {
+        "rules": 17,
+        "auto": 14
+      }
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-12-28",
+      "commit": "3aba4a8",
+      "trigger": "user: infinite combo when hit once",
+      "changes": [
+        "hitstun decay -3/hit",
+        "combo cap 8 -> knockdown",
+        "juggle cap 3",
+        "TC-16"
+      ],
+      "tests": {
+        "rules": 17,
+        "auto": 14
+      }
+    },
+    {
+      "version": "1.3.0",
+      "date": "2026-12-28",
+      "commit": "061b036",
+      "trigger": "user: no recovery, attacks too fast",
+      "changes": [
+        "hitstop",
+        "recovery lock",
+        "light->light target combo",
+        "slower frame data",
+        "TC-17/18/19",
+        "FightHUD art rewrite"
+      ],
+      "tests": {
+        "rules": 20,
+        "auto": 14
+      }
+    },
+    {
+      "version": "1.3.1",
+      "date": "2026-12-28",
+      "commit": "398fb86",
+      "trigger": "user: art / fx / hp bar not good enough",
+      "changes": [
+        "hp ghost bar",
+        "power gauge",
+        "timer medallion",
+        "FIGHT! banner",
+        "fx upgrade",
+        "fighter 1.22x + detail",
+        "select full-body preview"
+      ],
+      "tests": {
+        "rules": 20,
+        "auto": 14
+      }
+    },
+    {
+      "version": "1.3.2",
+      "date": "2026-12-28",
+      "commit": "6208bae",
+      "trigger": "self: 1080p/soak + AI differentiation",
+      "changes": [
+        "Master whiff-punish",
+        "title art + lanterns",
+        "hp sheen",
+        "1080p title",
+        "10-min soak"
+      ],
+      "tests": {
+        "rules": 20,
+        "auto": 14
+      }
+    },
+    {
+      "version": "1.3.3",
+      "date": "2026-12-28",
+      "commit": "80fd75d",
+      "trigger": "Master punish blocked by intent",
+      "changes": [
+        "punish moved to front",
+        "TC-20",
+        "re-baseline v21 evidence"
+      ],
+      "tests": {
+        "rules": 21,
+        "auto": 14
+      }
+    },
+    {
+      "version": "1.4.0",
+      "date": "2026-12-28",
+      "commit": "5b18893",
+      "trigger": "user: 2.5D presentation + free commercial assets",
+      "changes": [
+        "2.5D camera",
+        "Kenney CC0 sprites (8)",
+        "Kenney CC0 sounds (7)",
+        "PROVENANCE 7",
+        "R-11"
+      ],
+      "tests": {
+        "rules": 21,
+        "auto": 14
+      }
+    },
+    {
+      "version": "1.4.1",
+      "date": "2026-12-28",
+      "commit": "d103c04",
+      "trigger": "user: buyer needs free-modifiable chain",
+      "changes": [
+        "tools/gen_sprites.py",
+        "tools/gen_sounds.py",
+        "tools/export_frame_data.py",
+        "CUSTOMIZATION.md",
+        "selected sounds"
+      ],
+      "tests": {
+        "rules": 21,
+        "auto": 14
+      }
+    }
+  ],
+  "final_metrics": {
+    "rules": 21,
+    "auto": 14,
+    "shipping_build_seconds": 41.44,
+    "exe_sha256": "29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4"
+  }
+}

@@ -54,7 +54,7 @@ SUMMARY passed=17 failed=0
 
 ## 5. 2026-12-27 晚间 — 云 Windows 环境、UE 5.3.2 安装与首次构建
 
-- 云桌面（青椒云 `2232504`）重装为 Windows 10 IoT Enterprise LTSC 10.0.19044，16 vCPU / 32 GB / RTX 3060（驱动 32.0.15.6636）；`host_info.txt` 留档。
+- 云桌面（青椒云）重装为 Windows 10 IoT Enterprise LTSC 10.0.19044，16 vCPU / 32 GB / RTX 3060（驱动 32.0.15.6636）；`host_info.txt` 留档。
 - 19:23 起用 Epic Games Launcher 安装 UE 5.3.2（约 124 GB，预计 2 小时+），20:42 起开始写入 `Engine/Source`，23:53 左右安装完成（用户无界面进度条，靠目录/剩余空间判定）。
 - 构建前补齐工具链缺口：**.NET Framework 4.8 Developer Pack**（NETFXSDK，SwarmInterface 需要）——下载 `ndp48-devpack.exe`（147,605,328 B）安装，注册表 `NETFXSDK\4.8` 出现。
 - 首次 `Build.bat FightArenaEditor` 的错误序列与处理（全在真实输出上迭代，没有猜测）：
@@ -66,7 +66,7 @@ SUMMARY passed=17 failed=0
 - 00:30 起始工程构建：`Building 11 action(s)`，`46.97 seconds`，`EXIT=0`（`verification/ubt_starter_editor.*`）。
 - 运行踩坑：命令行 `run_reference.bat` 由青椒命令通道启动时，命令结束后游戏进程被一同回收（日志停在 `LogD3D12RHI: Cannot end block when stack is empty` 后无异常、无 Crash 报告）。改用 `Invoke-CimMethod Win32_Process Create` 启动后进程稳定存活（PID 8576，Session 1 Console），窗口标题 `FightArena （64-位 Development PCD3D_SM5）`，1296×759（客户区 1280×720）。
 - 00:47:01–00:49:44 自动试玩（`verification/playtest.ps1`：`keybd_event` 发键 + `PrintWindow` 只截游戏窗口）：21 张截图 + `playtest-run.log`；`run_reference.log` 两次 `LogFightArena: Match start: P1=1 P2=0 Difficulty=FIGHTER`（Seed 4142297195 / 663533354），全程无 Fatal/Error。
-- 通道插曲：ntfy.sh 当日消息配额 HTTP 429 用尽 → 改走「云盘 A:\ ↔ Raysync 下载任务」的 `qj_run.py` 回路（结果 base64 写 `A:\qjo_*.b64`，本机 `D:\qjcNetDiskDownload` 取回），后续所有命令/证据都走这条。
+- 通道插曲：ntfy.sh 当日消息配额 HTTP 429 用尽 → 改走「云盘 A:\ ↔ Raysync 下载任务」的 `qj_run.py` 回路（结果 base64 写 `A:\qjo_*.b64`，从本机下载目录取回），后续所有命令/证据都走这条。
 - 试玩记录与缺口：`verification/playtest-notes.md`（自动试玩视角 75/100，B1/B3/B4 等未抓帧；对应规则由 TC-04/06/08 断言覆盖）。
 ## 6. 2026-12-28 凌晨 — 从“开环截图”到“游戏内闭环自测”
 
@@ -82,7 +82,7 @@ SUMMARY passed=17 failed=0
   `playtest-notes.md` 改写为基于三层证据的 rubric 记录（100/100 通过，注明 HUD `2 HIT COMBO` 文本未抓到截图帧的缺口）。
 ## 7. 2026-12-28 — KOF 风格防无限连（用户实玩反馈：被打一下就被连死）
 
-- 线索：用户玩打包版时被 AI 连打到死。找 KOF 参考：全盘只找到 `G:\归档\...\手机玩魔幻2`（KOF2002 ROM + MAME4droid + 作弊表 + 一键放大招输入宏），没有可复用的格斗逻辑源码；这些参考（cheats/kof2002.xml|ini|cht、kf2k2mp2.cfg、说明.txt）经云盘传到云电脑 `C:\work\kof2002_ref\`。
+- 线索：用户玩打包版时被 AI 连打到死。找 KOF 参考：本机历史归档里有一套 KOF2002 参考文件（ROM、Android 模拟器、作弊表与一键出招输入宏，均**未**随仓库交付），没有可复用的格斗逻辑源码；参考文件只在云电脑上作对照查看。
 - 复现：`FightCoreTests.cpp` 新增 TC-16 —— 角落（P1=1050, P2=1140）连按 Light：旧规则最大连段 31 HIT（无限连）。
 - 修复（`FightCore.h` 常量 + `FightCore.cpp` `ApplyPendingHit`）：
   - `HitstunDecayPerHit = 3`：连段第 n 段 Hitstun = max(6, Move.Hitstun − 3×previousComboHits)
@@ -100,7 +100,7 @@ SUMMARY passed=17 failed=0
 - `FightHUD.cpp` 整权重写：匿名命名空间里放 `FBrush`（Rect/Line 的缩放包装）、`PaintCircle`（按行扫描线填充圆）、`PaintRing`、`PaintLimb`（描边胶囊线 + 高光）、`FCharPalette`、`FPose`/`BlendPose`/`ComputePose`（待机/行走/跳跃/格挡/受击/前摇/判定/后摇/倒地各姿态）、`PaintFighterArt`；`DrawHUD` 里重写 `DrawStage` / `DrawProjectile` / `DrawFighter` / `DrawHitEffect` / `DrawPortrait`。
 - 发现并顺手修掉旧 HUD 的一个 bug：旧行走摆腿判定用 `Fighter.VX != 0`，而核心的行走是直接改 `X`（`VX` 恒 0），所以走路动画从来没触发过 → 改为 `AFightHUD::LastFighterX[2]` 帧间位移检测。
 - 视觉验证（只截游戏窗口 `PrintWindow`）：`ft_preview.ps1` 自动发键（Enter→Enter→D→J→K→W+J→J/K×5→L）并截 13 张 `v2-*.png`；`v2-06-light-active.png` 可见 KAIA 火焰刃前刺、RIVEN 行走逼近；`v2-08-heavy.png` 命中定格（HITSTOP 8）；`v2-12-special.png` 必杀蓄力光球与 HUD 读条。首版截图发现 `HITSTOP` 的整屏大圆气泡过大，调小命中闪白圆与停顿辉光半径后重拍。
-- 工具链：原来的 `qj_run.py` 等长命令结果下载会被云盘任务限流（`last download state=failed`），改成「短命令 + WMI 后台启动 + 文件 done 标记轮询」（`clawhunt/fight_tools/ft_start*.bat`、`ft_poll.ps1`、`clawhunt/fight_tool.py`）。
+- 工具链：原来的 `qj_run.py` 等长命令结果下载会被云盘任务限流（`last download state=failed`），改成「短命令 + WMI 后台启动 + 文件 done 标记轮询」（外部辅助脚本，不随仓库交付）。
 
 ## 9. 2026-12-28 — 用户二度反馈：美术不合格、特效 / 血条表现不够格
 
@@ -142,3 +142,9 @@ SUMMARY passed=17 failed=0
 - 回应：把这单的交付物定位为「可复用题模板」——规则层（FightCore+verifier，数据驱动）、表现层（FightHUD+CC0 贴图/音效）、输入层（inputs/、task_brief/rubric）三层解耦。
 - 落地：`tools/gen_sprites.py` / `gen_sounds.py` / `export_frame_data.py`（本地复测与仓库文件逐字节一致/幂等）；`assets_thirdparty/kenney_audio/selected/`（7 个原文音效）；`CUSTOMIZATION.md`（改什么→改哪里→跑什么→验收链→换肤演练→合规约束）；`tools/README.md`；README 链接。
 - 无 exe 变化（仍 v1.4.0 `29cae6a6…`）；规则 21/21、`-fightauto` 14/14 不变。已推到 main 新 commit（见 git log）。
+
+## 14. 2026-12-28 — 训练/评测数据向补齐（买家的数据入库需求）+ 隐私清理
+
+- 用户指出：买家要的是**训练 AI 的数据**而不是单一产品 → 补齐数据卡层：`TASK_CARD.md` / `task_card.json`、`DATA_SHEET.md`、`AI_TRAINING_GRANT.md`、`FEEDBACK_LOG.md`、`AI_DEV_TIMELINE.json`、`verification/rubric-score-v14.md`、`manifest.json`、`README_EN.md`。
+- 隐私清理（用户要求）：删除云桌面机器 ID、本机私有目录/归档路径/本机下载目录等；复查全文无用户名、密钥、令牌、邮箱、手机号、聊天内容；`manifest.json` 记录全仓库文件的 SHA-256。
+- 无代码/打包变更：exe 仍 v1.4.0 `29cae6a6…75c4`；规则 21/21、`-fightauto` 14/14 不变。

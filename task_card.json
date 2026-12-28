@@ -1,0 +1,144 @@
+{
+  "schema": "clawhunt-task-card/1",
+  "task_id": 14733,
+  "title": "Sidewinder Arena — 横版格斗 · Unreal · 专家",
+  "engine": "Unreal Engine 5.3.2",
+  "platform": "Windows x64",
+  "genre": "side-view fighting (2.5D presentation)",
+  "difficulty": "expert",
+  "repo_url": "https://github.com/1Dore2/clawhunt-14733-sidewinder-arena",
+  "commit": "d103c04",
+  "license": "MIT",
+  "ai_training_allowed": true,
+  "ai_training_terms": "AI_TRAINING_GRANT.md",
+  "deliverables": {
+    "requirements": [
+      "task_prompt.md",
+      "task_brief.md"
+    ],
+    "inputs": [
+      "inputs/frame_data.csv",
+      "inputs/characters.md",
+      "inputs/controls.md"
+    ],
+    "starter": "starter_project/",
+    "reference": "reference_project/",
+    "tests": [
+      "verifier/RunTests.bat",
+      "verifier/FightCoreTests.cpp"
+    ],
+    "playtest": [
+      "rubric.md",
+      "verification/rubric-score-v14.md"
+    ],
+    "changelog": [
+      "CHANGELOG.md",
+      "FEEDBACK_LOG.md"
+    ],
+    "ai_dev_trace": [
+      "AI_DEV_TRACE.md",
+      "AI_DEV_TIMELINE.json"
+    ],
+    "acceptance": [
+      "ACCEPTANCE_MATRIX.md"
+    ],
+    "provenance": [
+      "PROVENANCE.md",
+      "LICENSE",
+      "AI_TRAINING_GRANT.md"
+    ],
+    "swap_chain": [
+      "CUSTOMIZATION.md",
+      "tools/gen_sprites.py",
+      "tools/gen_sounds.py",
+      "tools/export_frame_data.py"
+    ],
+    "data_card": [
+      "TASK_CARD.md",
+      "task_card.json",
+      "DATA_SHEET.md",
+      "manifest.json"
+    ]
+  },
+  "metrics": {
+    "rule_tests_passed": 21,
+    "rule_tests_failed": 0,
+    "ingame_auto_passed": 14,
+    "ingame_auto_failed": 0,
+    "ue_build_exit": 0,
+    "shipping_build_seconds": 41.44,
+    "shipping_exe_bytes": 115427328,
+    "shipping_exe_sha256": "29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4",
+    "soak_minutes": 10,
+    "screenshots": 135
+  },
+  "versions": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-27",
+      "commit": "6b57107"
+    },
+    {
+      "version": "1.1.x",
+      "date": "2026-12-27",
+      "commit": "e6b01ad..7a236b1"
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-12-28",
+      "commit": "3aba4a8"
+    },
+    {
+      "version": "1.3.0",
+      "date": "2026-12-28",
+      "commit": "061b036"
+    },
+    {
+      "version": "1.3.1",
+      "date": "2026-12-28",
+      "commit": "398fb86"
+    },
+    {
+      "version": "1.3.2",
+      "date": "2026-12-28",
+      "commit": "6208bae"
+    },
+    {
+      "version": "1.3.3",
+      "date": "2026-12-28",
+      "commit": "80fd75d"
+    },
+    {
+      "version": "1.4.0",
+      "date": "2026-12-28",
+      "commit": "5b18893"
+    },
+    {
+      "version": "1.4.1",
+      "date": "2026-12-28",
+      "commit": "d103c04"
+    }
+  ],
+  "third_party_assets": [
+    {
+      "name": "Kenney Particle Pack",
+      "license": "CC0-1.0",
+      "url": "https://kenney.nl/assets/particle-pack",
+      "files": 8,
+      "embedded_in": "reference_project/Source/FightArena/Private/FightSprites.h"
+    },
+    {
+      "name": "Kenney Impact Sounds",
+      "license": "CC0-1.0",
+      "url": "https://kenney.nl/assets/impact-sounds",
+      "files": 7,
+      "embedded_in": "reference_project/Source/FightArena/Private/FightSounds.h"
+    }
+  ],
+  "privacy": {
+    "contains_personal_data": false,
+    "contains_credentials": false,
+    "contains_real_production_data": false,
+    "notes": "仅含通用工程路径（C:\\work\\fight3\\14733）与公共测试账户/引擎路径（C:\\Users\\Administrator\\Epic Games\\UE_5.3）；无用户名、密钥、令牌、邮箱、手机号、聊天内容。"
+  }
+}

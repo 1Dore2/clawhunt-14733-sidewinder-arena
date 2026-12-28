@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## 1.5.0 — 2026-12-28（训练/评测数据向交付：题卡、数据卡、AI 训练授权、反馈日志、时间线、清单）
+
+- 买家是**数据采集方**（订单原文「数据采集需求的一个具体子项：一单交一件/一题」），补齐其数据入库/训练/评测需要但此前缺的「数据卡层」：
+  - `TASK_CARD.md` + `task_card.json`（机器可读题卡：交付物清单、实测指标、版本史、第三方素材、隐私声明）
+  - `DATA_SHEET.md`（Datasheet 结构：动机/组成/生成过程/预处理/用途/局限/分发/隐私）
+  - `AI_TRAINING_GRANT.md`（明确的 AI 训练/评测/蒸馏/改写授权，覆盖范围与例外）
+  - `FEEDBACK_LOG.md`（7 轮反馈 → 复现 → 根因 → 修复 → 验证 → commit）
+  - `AI_DEV_TIMELINE.json`（9 个版本机器可读时间线）
+  - `verification/rubric-score-v14.md`（按 rubric 20 项逐项打分 + 证据类型 + 缺口说明）
+  - `manifest.json`（全仓库文件字节数 + SHA-256 + commit）
+  - `README_EN.md`（英文一页）
+- **隐私清理**：`AI_DEV_TRACE.md` 移除云桌面机器 ID（青椒云 2232504）、本机私有目录/归档路径、本机下载目录等可定位信息；改为通用表述。全仓库复查无用户名、密钥、令牌、邮箱、手机号、聊天内容
+- 无代码/exe 变化（仍 v1.4.0 `29cae6a6…75c4`；规则 21/21、`-fightauto` 14/14）
+
 ## 1.4.1 — 2026-12-28（可自由替换链条：tools/ + CUSTOMIZATION.md）
 
 - 新增 `tools/gen_sprites.py`、`tools/gen_sounds.py`、`tools/export_frame_data.py`：把甲方自己的 8 张贴图 / 7 个音效 / 帧数据一键生成 `FightSprites.h` / `FightSounds.h` / `inputs/frame_data.csv`

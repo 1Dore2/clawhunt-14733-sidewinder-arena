@@ -236,3 +236,5 @@ Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `ver
 - 新 Shipping exe：115,427,328 B，SHA256 `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`。
 
 > 换皮 / 换题指引见 [`CUSTOMIZATION.md`](CUSTOMIZATION.md) 与 [`tools/README.md`](tools/README.md)（`tools/gen_sprites.py`、`gen_sounds.py`、`export_frame_data.py`）。
+
+> 训练/评测数据向交付：`TASK_CARD.md` / `task_card.json`（题卡与机器可读摘要）、`DATA_SHEET.md`（数据卡）、`AI_TRAINING_GRANT.md`（AI 训练授权）、`FEEDBACK_LOG.md`（反馈→根因→修复）、`AI_DEV_TIMELINE.json`（机器可读迭代史）、`verification/rubric-score-v14.md`、`manifest.json`（全文件 SHA-256）、`README_EN.md`。
