@@ -7,6 +7,8 @@
 - **PENDING**：必须等 UE 5.3.2 参考构建完成后补跑；
 - 最终提交前本表不得保留 `PENDING` 或 `PARTIAL`（当前：0 个）。
 
+> 独立 QA 时间口径（2026-12-28）：`verification/run_auto.log` 内现有 14/14 汇总的时间戳是 02:35，属于 v1.1，不能证明 v1.4.x 源码。当前源码的编辑器构建、规则测试与构建后 `-fightauto` 证据分别为 `verification/qa-rerun-2026-12-28-build.log`、`...-test.log`、`...-auto.log`；旧日志保留为历史证据。
+
 证据位置约定：`V/` = `verification/`，`S/` = `verification/screenshots/`，`T/` = `verifier/RunTests.actual.log`。
 
 ## 1. 订单验收条款
@@ -77,7 +79,7 @@ RC=0
 ## 6. 已知缺口（如实列出）
 
 1. HUD 连段文字已抓到（`S/combo-2-a.png` = `4 HIT COMBO`、`S/combo-4-a.png` = `3 HIT COMBO`，是 AI 打出的连段）；玩家侧 `2 HIT` 的 76 缩放由 `[AUTO] R04_light_heavy_combo | heavyDamage=76 comboCount=2` 断言给出，未抓到 `2 HIT COMBO` 那一帧。滞空帧、投技命中帧同样只有 `[AUTO]` 断言与 `Simulation` 状态。
-2. 三档 AI 的实机行为差异用 `run_difficulty.log`（三档各开一局）+ TC-15（伤害 1530/2039/2048）证明，没有逐档跑完整对局。
+2. 三档 AI 的实机行为差异用 `run_difficulty.log`（三档各开一局）+ TC-15（当前实测伤害 1035/2055/2048）证明，没有逐档跑完整对局。
 3. 本机 MSVC 14.44（VS 17.14）比 UE 5.3 认识的版本新，需本地改一处引擎头（见 `V/README.md`）；用 VS 17.8 等官方支持工具链无需此改。
 4. 打包版（Shipping）只在云 Windows 上启动过并截图（1280×720 / 1920×1080 / 10 分钟 soak），没有在另一台干净机器上复测。
 

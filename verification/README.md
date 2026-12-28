@@ -54,7 +54,7 @@
 2. **项目自身一处 FString::Printf 用 FString 走 `%s`**：`FightHUD.cpp` 中 `FString::Printf(TEXT("%s TAKES THE ROUND"), CoreString(C1.Name))`
    在 UE 5.3 的编译期格式检查下 `static_assert failed: 'Invalid argument(s) passed to FString::Printf'`；改成 `*CoreString(C1.Name)`（`const TCHAR*`）后通过，已同步到仓库源码。
 3. **构建时编辑器占用**：先 `taskkill /im UnrealEditor.exe /f` 再构建（否则 UBT 报 `Unable to build while Live Coding is active`）。
-4. **运行提交方式**：通过 `Win32_Process.Create`（WMI）启动游戏，使其脱离青椒命令通道的进程树，避免命令结束后被回收；`run_reference.bat` 内容见 `../README.md`。
+4. **运行提交方式**：通过 `Win32_Process.Create`（WMI）启动游戏，使其脱离青椒命令通道的进程树，避免命令结束后被回收；等价的直接运行命令见 `../README.md`（当时使用的临时批处理未随仓库分发）。
 ## 追加证据（2026-12-28 01:30–02:20，同一台云 Windows）
 
 | 文件 | 说明 |
@@ -64,7 +64,7 @@
 | `uat_package.log` / `uat_package.exit` / `package.bat` | `RunUAT BuildCookRun ... -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive ... -pak` → BUILD/COOK/STAGE/ARCHIVE COMPLETED，`BUILD SUCCESSFUL`，`EXIT=0`（Shipping exe SHA256 `0a56ea55f6f682aaec72726756478e22eb831a6b5d12d2065db147bb78bdf323`，包 210.9 MB） |
 | `screenshots/packaged-title.png` / `packaged-1080p.png` | 打包版 Shipping 运行：1280×720（窗口 1296×759）与 1920×1080（窗口 1936×1119） |
 | `soak-run.log` + `screenshots/soaked-10min.png` | 10 分钟连续运行（打包版 1280×720，无输入） |
-| `shot_packaged.ps1` | 按进程名截取窗口（PrintWindow）的小脚本 |
+| 远程临时截窗脚本（未随仓库分发） | 按进程名截取窗口（PrintWindow）；产物是 `screenshots/*.png` |
 | `run_starter.log` / `run_starter.bat` / `screenshots/starter-title.png` | 起始工程 `FightArenaStarter.uproject -game` 实跑：`Game class is 'StarterGameMode'`，HUD 显示 TODO 清单（R-01..R-10）与“Elapsed … raw delta”提示 |
 | `run_brutus.log` / `brutus-run.log` / `playtest_brutus.ps1` / `screenshots/brutus-*.png` | 选人界面切到第三名角色 BRUTUS（`Match start: P1=2 P2=1`），跑特殊技/重击并截图 |
 | `combo-run.log` / `playtest_combo.ps1` / `screenshots/combo-*a|b.png` | 6 次连打抓 HUD 连段文字：`combo-2-a.png` 显示 `4 HIT COMBO`，`combo-4-a.png` 显示 `3 HIT COMBO`（均为 AI(RIVEN) 打出的连段） |
@@ -167,9 +167,23 @@ PASS R01_timeout_health_lead | phase=2 winner=0 wins0=1
 | 文件 | 说明 |
 |---|---|
 | `verifier/RunTests.actual.log`（同 `verification/RunTests.actual.log`） | 规则单测 **21/21 PASS** |
-| `run_auto.log` | `-fightauto` **14/14 PASS**（事件触发 `PlaySoundA` 路径无崩溃） |
+| `qa-rerun-2026-12-28-auto.log` | 当前源码构建后 `-fightauto` **14/14 PASS**（事件触发 `PlaySoundA` 路径无崩溃）；原 `run_auto.log` 的 14/14 时间戳属于 v1.1，只作历史记录 |
 | `ubt_reference_editor_v140.log` | 增量 UBT：`FightHUD.cpp`（镜头/精灵）、`FightGameMode.cpp`（音频）、`FightHUD.gen.cpp` 6 actions，EXIT=0 |
 | `uat_package.log` / `uat_package.exit` | Shipping BuildCookRun **41.44 s** → `BUILD SUCCESSFUL`，EXIT=0；exe **115,427,328 B**，SHA256 `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`（10:37:26） |
 | `screenshots/v23-*.png`（13 张，打包版 1280×720） | 含 2.5D 缩放镜头、CC0 精灵火花/火球、血条/POWER/读条 |
 | `screenshots/v23-1080p-title.png` | 1920×1080 起窗（1936×1119） |
 | `screenshots/v23-soak-10min.png` + `soak-run-v140.log` | 打包版 1280×720 无输入 10 分钟：10:40:11 启动 → 10:51:07 检查存活、`responding=True`、938 MB |
+
+## 独立 QA 复跑（2026-12-28）
+
+独立检查以仓库 `2f14b3a` 为基线，因 v1.4.1 在旧打包后改过两个生成头文件的注释，先上传当前源码并重新构建，再执行自动试玩：
+
+| 文件 | 命令 | 结果 |
+|---|---|---|
+| `qa-rerun-2026-12-28-test.log` | `python fight_tool.py test` | 当前规则源码独立编译并运行，`SUMMARY passed=21 failed=0` |
+| `qa-rerun-2026-12-28-build.log` | `python fight_tool.py build` | 5 actions，`EXIT=0`，9.42 s；仅有既存的 `UTexture2D::PlatformData` 弃用警告 |
+| `qa-rerun-2026-12-28-auto.log` | 先 build，再 `python fight_tool.py auto` | `EXIT=0`，`[AUTO] SUMMARY passed=14 failed=0` |
+
+关于历史 `run_auto.log`：其唯一 14/14 汇总行带时间戳 `2026-12-28-02.35.42`，落在 v1.1 提交之后、v1.2–v1.4 修改之前；它不能单独证明最终源码。复跑日志已补齐当前源码证据。
+
+`ft_preview.ps1`、`shot_packaged.ps1` 和若干运行批处理是云机上的临时辅助脚本，未随仓库分发；对应日志与截图已入库。打包体哈希通过云机现存 `FightArena-Win64-Shipping.exe` 现场重算，三个构建位置均为 115,427,328 B / `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`；该 Shipping 产物属于 v1.4.0，v1.4.1 后只有生成头注释变化。

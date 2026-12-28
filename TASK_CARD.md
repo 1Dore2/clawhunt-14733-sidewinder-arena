@@ -6,9 +6,9 @@
 | 订单 | ClawHunt #14733（平台方代发；托管 $104 / 参考价 $110，`escrow_status=funded`） |
 | 引擎 / 平台 | Unreal Engine 5.3.2 · Windows 64 位（C++ 工程，`-game` 与 Shipping 均可运行） |
 | 玩法 | 1v1 横版格斗（2.5D 表现：镜头缩放/跟随 + 透视舞台 + 精灵特效） |
-| 状态 | v1 已提交 · `submitted`（等买家 review）；本仓库已备到 v1.4.1（提交文本 `solution_14733_v2/v3.txt`） |
+| 状态 | v1 已提交 · `submitted`（等买家 review）；本仓库已备到 v1.5.0 数据卡层，平台提交正文为 v2/v3（不在本仓库） |
 | 仓库 | https://github.com/1Dore2/clawhunt-14733-sidewinder-arena（public，MIT + CC0 素材 + AI 训练授权） |
-| 交付 commit | `d103c04`（main；提交前以 `git log -1` 为准） |
+| 交付版本锚 | v1.5.0 数据卡层 `d01b068`；隐私清理 `2f14b3a`；当前 HEAD 以 `git log -1` 为准 |
 | 规模 | 规则层纯 C++ 约 1.2k 行 + HUD 约 1.7k 行 + 生成头（贴图/音效字节数组）；仓库约 19 MB（含 135 张截图） |
 
 ## 1. 交付物清单（按买家验收条款归类）
@@ -33,9 +33,9 @@
 
 | 检查 | 结果 | 证据 |
 |---|---|---|
-| 规则层单测 `verifier/RunTests.bat` | **21/21 PASS**，`SUMMARY passed=21 failed=0`，RC=0 | `verifier/RunTests.actual.log` |
-| 游戏内自测 `-fightauto` | **14/14 PASS**，`[AUTO] SUMMARY passed=14 failed=0` | `verification/run_auto.log` |
-| 编辑器增量构建（UBT） | `EXIT=0` | `verification/ubt_reference_editor_v140.log` 等 |
+| 规则层单测 `verifier/RunTests.bat` | **21/21 PASS**，`SUMMARY passed=21 failed=0`，RC=0 | 历史证据 `verifier/RunTests.actual.log`；独立 QA 当前源码复跑 `verification/qa-rerun-2026-12-28-test.log` |
+| 游戏内自测 `-fightauto` | **14/14 PASS**，`[AUTO] SUMMARY passed=14 failed=0` | 独立 QA 在重新构建后复跑：`verification/qa-rerun-2026-12-28-auto.log`；旧 `run_auto.log` 属 v1.1 |
+| 当前源码编辑器目标构建（UBT） | 5 actions / 9.42 s / `EXIT=0` | `verification/qa-rerun-2026-12-28-build.log`；历史 clean/增量日志仍保留 |
 | Shipping 打包（BuildCookRun） | `BUILD SUCCESSFUL`，41.44 s，`EXIT=0` | `verification/uat_package.log`、`.exit` |
 | Shipping exe | 115,427,328 B，SHA256 `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`，10:37:26 | `verification/README.md` v1.4.0 节 |
 | 1920×1080 起窗 | 窗口 1936×1119，`shot ok=True` | `verification/screenshots/v23-1080p-title.png` |

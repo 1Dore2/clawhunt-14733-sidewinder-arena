@@ -1,0 +1,12 @@
+QA independent build — 2026-12-28 Asia/Shanghai
+Command: python I:\codex文件\clawhunt\fight_tool.py build
+Uploaded source baseline: commit 2f14b3a (source files unchanged by QA)
+Remote process exit: EXIT=0
+Remote log: C:\work\fight3\14733\verification\ubt_reference_editor.log
+
+--- selected raw log lines ---
+C:\work\fight3\14733\reference_project\Source\FightArena\Private\FightHUD.cpp(175): warning C4996: 'UTexture2D::PlatformData': Use GetPlatformData() / SetPlatformData() accessors instead. Please update your code to the new API before upgrading to the next release, otherwise your project will no longer compile.
+
+Total time in Parallel executor: 3.89 seconds
+
+Total execution time: 9.42 seconds

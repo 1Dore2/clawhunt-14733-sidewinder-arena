@@ -2,7 +2,7 @@
 
 A complete, verifiable "expert-level game development task" package: original requirement, starter project, input data, playable reference build, executable tests, playtest rubric, provenance/licences and an AI-training grant.
 
-- **Repo**: https://github.com/1Dore2/clawhunt-14733-sidewinder-arena (public) · **commit** `d103c04` · **License** MIT + CC0 assets (see `PROVENANCE.md` §7) + `AI_TRAINING_GRANT.md`
+- **Repo**: https://github.com/1Dore2/clawhunt-14733-sidewinder-arena (public) · **reviewed baseline** `2f14b3a`; use `git log -1` for current main · **License** MIT + CC0 assets (see `PROVENANCE.md` §7) + `AI_TRAINING_GRANT.md`
 - **Engine**: Unreal Engine 5.3.2 · Windows x64 · C++ (`FightCore` deterministic 60 Hz core, no engine deps; HUD drawn with `AHUD`/`FCanvas`)
 - **Content**: 3 fighters × 6 moves, best-of-3, 60 s rounds, meter/special, guard meter & guard break, throw/knockdown, KOF-style hitstop + recovery lock + target combos, 3-level AI (Master whiff-punish), 2.5D camera (zoom 1.0–1.26×, follow, hit punch), CC0 particle sprites & impact sounds
 - **Verification (all executed on a cloud Windows 10 / UE 5.3.2 / MSVC 14.44 machine)**:

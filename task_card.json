@@ -7,7 +7,7 @@
   "genre": "side-view fighting (2.5D presentation)",
   "difficulty": "expert",
   "repo_url": "https://github.com/1Dore2/clawhunt-14733-sidewinder-arena",
-  "commit": "d103c04",
+  "commit": "2f14b3a",
   "license": "MIT",
   "ai_training_allowed": true,
   "ai_training_terms": "AI_TRAINING_GRANT.md",
@@ -69,6 +69,7 @@
     "shipping_build_seconds": 41.44,
     "shipping_exe_bytes": 115427328,
     "shipping_exe_sha256": "29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4",
+    "shipping_artifact_version": "1.4.0",
     "soak_minutes": 10,
     "screenshots": 135
   },
@@ -117,6 +118,11 @@
       "version": "1.4.1",
       "date": "2026-12-28",
       "commit": "d103c04"
+    },
+    {
+      "version": "1.5.0",
+      "date": "2026-12-28",
+      "commit": "d01b068"
     }
   ],
   "third_party_assets": [

@@ -2,7 +2,7 @@
 
 一个完整的「横版格斗 · Unreal」任务交付：原始需求书、起始工程、参考成品（UE 5.3 C++ 工程）、可复现环境说明、可执行自动测试 + Agent 试玩 rubric、需求→验收映射、来源与 AI 训练授权。
 
-所有画面由代码在运行时绘制，不依赖任何外部美术 / 音频 / 字体素材。
+角色、场景与 HUD 由 C++ 在运行时绘制；v1.4.0 起另有 8 张 Kenney CC0 粒子贴图和 7 个 Kenney CC0 音效以内嵌字节数组随源码分发，不依赖外部字体或运行期素材文件。
 
 ## 订单验收条款（原文 1:1）
 
@@ -15,7 +15,7 @@
 |---|---|---|---|
 | 1 | 一道完整的「横版格斗·Unreal」题：原始需求、起始工程/素材、运行环境、参考成品齐全。 | `task_brief.md`、`starter_project/`、`inputs/README.md`、`README.md` 环境节、`reference_project/` | 已交付（UE 构建证据见 `verification/`） |
 | 2 | 参考工程能在所述环境运行，游戏可玩、任务可验收。 | `reference_project/` + `verification/` 中构建/运行/试玩日志 | 已交付（实测记录见 `verification/README.md`） |
-| 3 | 至少一种验收材料（可执行测试或 Agent 试玩含 rubric），两种更佳。 | `verifier/`（21 用例自动测试）+ `rubric.md`（16 步 / 20 项试玩 rubric） | 两种齐全 |
+| 3 | 至少一种验收材料（可执行测试或 Agent 试玩含 rubric），两种更佳。 | `verifier/`（21 用例自动测试）+ `rubric.md`（P-01..P-18，18 步 / 20 项试玩 rubric） | 两种齐全 |
 | 4 | 每项验收对应原始需求，有明确达标条件。 | `ACCEPTANCE_MATRIX.md` 的 R-01..R-10 映射 + `rubric.md` 打分条件 | 已映射 |
 | 5 | 附工程与素材来源及授权说明。 | `PROVENANCE.md`、`LICENSE` | 已附（含 AI 训练/评测授权） |
 
@@ -26,7 +26,7 @@
 | 路径 | 内容 |
 |---|---|
 | `task_brief.md` | 原始需求书：玩法、操作表、帧数据、连段/防御/投技规则、AI、确定性、画面、验收边界（R-01..R-10） |
-| `rubric.md` | Agent 试玩方案：P-01..P-16 步骤 + 20 项二元打分（满分 100，≥80 通过） |
+| `rubric.md` | Agent 试玩方案：P-01..P-18 步骤 + 20 项二元打分（满分 100，≥80 通过） |
 | `ACCEPTANCE_MATRIX.md` | 订单条款、R-01..R-10 → 实现 → 测试/rubric → 达标条件 → 当前状态 |
 | `PROVENANCE.md` | 来源、许可证、外部调研记录、Epic EULA 边界、AI 训练与评测授权 |
 | `LICENSE` | MIT（本项目自有内容） |
@@ -124,7 +124,7 @@ C:\work\fight3\14733\verifier\RunTests.bat
 
 | 步骤 | 命令 / 产物 | 结果 |
 |---|---|---|
-| 规则层自动测试 | `C:\work\fight3\14733\verifier\RunTests.bat` | `SUMMARY passed=21 failed=0`，`RC=0`（`verification/RunTests.actual.log`） |
+| 规则层自动测试 | `C:\work\fight3\14733\verifier\RunTests.bat` | `SUMMARY passed=21 failed=0`，`RC=0`（原始日志 `verification/RunTests.actual.log`；独立 QA 当前源码复跑见 `verification/qa-rerun-2026-12-28-test.log`） |
 | 参考工程 clean build | `Build.bat FightArenaEditor Win64 Development -Project=...\FightArena.uproject -WaitMutex -FromMsBuild` | `Building 14 action(s)`，`58.89 s`，`EXIT=0`（`verification/ubt_reference_editor.out`） |
 | 起始工程 build | `Build.bat FightArenaStarterEditor Win64 Development -Project=...\FightArenaStarter.uproject` | `11 actions`，`46.97 s`，`EXIT=0`（`verification/ubt_starter_editor.out`） |
 | 运行 | `UnrealEditor.exe ...\FightArena.uproject -game -windowed -ResX=1280 -ResY=720 -abslog=...\verification\run_reference.log` | `Game class is 'FightGameMode'`；`LogFightArena: Match start` ×2；无 Fatal（`verification/run_reference.log`） |
@@ -185,7 +185,7 @@ Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `ver
 - 1920×1080：上面 `packaged-1080p.png`（HUD 按 `min(W/1280, H/720)` 等比缩放居中）。
 - 三档 AI 实机：`verification/playtest_difficulty.ps1` 在选人界面按 1/2/3 各开一局，`verification/run_difficulty.log` 三条
   `Match start: ... Difficulty=ROOKIE / FIGHTER / MASTER`；对应截图 `verification/screenshots/difficulty-{1,2,3}-{select,fight}.png`。
-- 10 分钟连续运行（打包版，无输入）：`verification/soak-run.log` + `soak-10min.png`。
+- 10 分钟连续运行（打包版 v1.4.0，无输入）：`verification/soak-run-v140.log` + `verification/screenshots/v23-soak-10min.png`。
 ## 截图（全部 `verification/screenshots/`，Linux/Windows 路径一致）
 
 | | |
@@ -234,6 +234,8 @@ Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `ver
 - Kenney Impact Sounds（CC0）7 个音效嵌入 `FightSounds.h`（轻击 / 重击 / 格挡 / 破防 / KO / 必杀 / 落地）。
 - 原素材与许可证在 `assets_thirdparty/`；登记见 `PROVENANCE.md` §7。
 - 新 Shipping exe：115,427,328 B，SHA256 `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`。
+
+> 独立 QA（2026-12-28）已从当前源码重新构建编辑器目标（5 actions / 9.42 s / EXIT=0），随后复跑 `-fightauto`（14/14）和 21 条规则测试；原始复跑记录见 `verification/qa-rerun-2026-12-28-*.log`。原 `run_auto.log` 的 14/14 汇总时间戳属于 v1.1，不能单独证明最终版本；现行证据以复跑日志为准。完整结论与未关闭缺口见 `QA_REPORT_14733.md`。
 
 > 换皮 / 换题指引见 [`CUSTOMIZATION.md`](CUSTOMIZATION.md) 与 [`tools/README.md`](tools/README.md)（`tools/gen_sprites.py`、`gen_sounds.py`、`export_frame_data.py`）。
 

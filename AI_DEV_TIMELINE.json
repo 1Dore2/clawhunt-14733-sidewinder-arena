@@ -159,12 +159,34 @@
         "rules": 21,
         "auto": 14
       }
+    },
+    {
+      "version": "1.5.0",
+      "date": "2026-12-28",
+      "commit": "d01b068",
+      "followup_commit": "2f14b3a",
+      "trigger": "buyer: training/evaluation data package + privacy cleanup",
+      "changes": [
+        "task card",
+        "data sheet",
+        "AI training grant",
+        "feedback log",
+        "machine-readable timeline",
+        "manifest",
+        "English one-page summary",
+        "privacy cleanup and manifest regeneration"
+      ],
+      "tests": {
+        "rules": 21,
+        "auto": 14
+      }
     }
   ],
   "final_metrics": {
     "rules": 21,
     "auto": 14,
     "shipping_build_seconds": 41.44,
-    "exe_sha256": "29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4"
+    "exe_sha256": "29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4",
+    "shipping_artifact_version": "1.4.0"
   }
 }

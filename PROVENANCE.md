@@ -50,7 +50,7 @@
   - Kenney Particle Pack（CC0）8 张贴图 → 降采样 96×96 BGRA 嵌入 `FightSprites.h`
   - Kenney Impact Sounds（CC0）7 个音效 → 转单声道 16-bit WAV 嵌入 `FightSounds.h`，用 winmm `PlaySoundA` 播放
 - 文本使用引擎自带字体；不包含下载字体或第三方字体文件。
-- 文档中没有用户照片、真实生产数据、账号、Token 或其他有效凭证。
+- 文档中没有用户照片、真实生产数据、账号、访问令牌或其他有效凭证。
 
 ## 5. AI 训练与评测授权声明
 

@@ -7,7 +7,7 @@
   - `DATA_SHEET.md`（Datasheet 结构：动机/组成/生成过程/预处理/用途/局限/分发/隐私）
   - `AI_TRAINING_GRANT.md`（明确的 AI 训练/评测/蒸馏/改写授权，覆盖范围与例外）
   - `FEEDBACK_LOG.md`（7 轮反馈 → 复现 → 根因 → 修复 → 验证 → commit）
-  - `AI_DEV_TIMELINE.json`（9 个版本机器可读时间线）
+  - `AI_DEV_TIMELINE.json`（10 个版本机器可读时间线）
   - `verification/rubric-score-v14.md`（按 rubric 20 项逐项打分 + 证据类型 + 缺口说明）
   - `manifest.json`（全仓库文件字节数 + SHA-256 + commit）
   - `README_EN.md`（英文一页）
@@ -21,7 +21,7 @@
 - 新增 `assets_thirdparty/kenney_audio/selected/`（7 个选定音效原文 .ogg，`gen_sounds.py` 默认输入）
 - 新增 `CUSTOMIZATION.md`：改数值 / 美术 / 特效 / 音效 / 镜头 / HUD / 题面 → 改哪里 + 跑哪条命令 + 4 步验收链 + 5 分钟换肤演练 + 合规约束
 - 新增 `tools/README.md`；`README.md` 增加指引链接
-- 无代码/打包变更（exe 仍为 v1.4.0 的 `29cae6a6…75c4`；规则 21/21、`-fightauto` 14/14 不变）
+- 无运行逻辑变更；`FightSounds.h` / `FightSprites.h` 只更新了生成来源注释，未改数组字节或玩法代码。未重打 Shipping，exe 仍为 v1.4.0 的 `29cae6a6…75c4`；规则 21/21、构建后 `-fightauto` 14/14 由 QA 复跑确认
 
 ## 1.4.0 — 2026-12-28（2.5D 镜头 + Kenney CC0 特效贴图 + Kenney CC0 音效）
 

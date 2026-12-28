@@ -23,7 +23,7 @@
 | 输入 | 位置 |
 |---|---|
 | 玩法规则 / 操作表 / 帧数据 / 验收边界 | `../task_brief.md` |
-| 验收 rubric（Agent 试玩 16 步，20 项打分） | `../rubric.md` |
+| 验收 rubric（Agent 试玩 P-01..P-18，20 项打分） | `../rubric.md` |
 | 起始工程（UE 5.3 骨架 + TODO 清单） | `../starter_project/` |
 | 参考工程（完整实现） | `../reference_project/` |
 | 自动测试源码与运行脚本 | `../verifier/` |

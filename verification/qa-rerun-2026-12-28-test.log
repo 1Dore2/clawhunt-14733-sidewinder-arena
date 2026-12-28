@@ -1,0 +1,65 @@
+QA independent rerun — 2026-12-28 Asia/Shanghai
+Command: python I:\codex文件\clawhunt\fight_tool.py test
+Remote process exit: RC=0 / EXIT=0
+Retrieved: C:\work\fight3\14733\verifier\RunTests.actual.log
+
+--- raw remote log ---
+FightCoreTests.cpp
+
+FightCore.cpp
+
+�������ɴ���...
+
+[PASS] TC-01 3 characters x 6 defined moves, valid frame data and 50-meter specials
+
+[PASS] TC-02 Light attack connects, reports Hit, and subtracts exact damage
+
+[PASS] TC-03 Heavy attack has longer startup and higher damage than light
+
+[PASS] TC-04 Jump + attack starts and lands the aerial move while airborne
+
+[PASS] TC-05 Guard produces chip damage, Block event, and guard-meter loss
+
+[PASS] TC-06 Throw is unblockable, causes knockdown in range, and whiffs outside range
+
+[PASS] TC-07 Special is meter-gated, consumes 50, spawns projectile, and deals 120
+
+[PASS] TC-08 Light cancels into heavy; second hit is scaled to 76 and combo counter is 2
+
+[PASS] TC-09 Two knockout rounds win the best-of-three match
+
+[PASS] TC-10 Timeout awards the round to the fighter with more health
+
+[PASS] TC-11 Heavy knockback is applied and clamped at the arena edge
+
+[PASS] TC-12 Depleting guard meter emits GuardBreak and puts the defender in hitstun
+
+[PASS] TC-13A Repeated no-input rounds reach a finite MatchOver state
+
+[PASS] TC-13B Five equal-health timeouts resolve as a drawn match
+
+[PASS] TC-14 Fixed-step simulation is deterministic for identical seed and inputs
+
+[PASS] TC-15 Master AI deals more damage than Rookie over the same scripted window
+
+[INFO] TC-15 AI damage Rookie=1035 Fighter=2055 Master=2048
+
+[INFO] TC-16 maxComboCornerLightMashP1=2 maxComboCornerLightMashAI=0
+
+[PASS] TC-16 Corner Light mashing (P1 and AI) cannot loop forever (max combo <= 8)
+
+[PASS] TC-17 Hit connects, hitstop freezes sim for N frames, then both fighters recover
+
+[INFO] TC-17 hitFrame=5 hitstop=6 frozenSteps=6
+
+[PASS] TC-18 Whiffed Light locks attacker for its full startup/active/recovery before Heavy can start
+
+[INFO] TC-18 lightTotal=19 heavyStartStep=18
+
+[PASS] TC-19 Light cancels into a second Light once (target combo, combo 2)
+
+[PASS] TC-20 Master AI whiff-punishes a whiffed Light within 30 frames
+
+[INFO] TC-20 punishFrame=16 seed=27
+
+SUMMARY passed=21 failed=0

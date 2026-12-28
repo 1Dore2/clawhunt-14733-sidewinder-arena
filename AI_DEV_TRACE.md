@@ -147,4 +147,4 @@ SUMMARY passed=17 failed=0
 
 - 用户指出：买家要的是**训练 AI 的数据**而不是单一产品 → 补齐数据卡层：`TASK_CARD.md` / `task_card.json`、`DATA_SHEET.md`、`AI_TRAINING_GRANT.md`、`FEEDBACK_LOG.md`、`AI_DEV_TIMELINE.json`、`verification/rubric-score-v14.md`、`manifest.json`、`README_EN.md`。
 - 隐私清理（用户要求）：删除云桌面机器 ID、本机私有目录/归档路径/本机下载目录等；复查全文无用户名、密钥、令牌、邮箱、手机号、聊天内容；`manifest.json` 记录全仓库文件的 SHA-256。
-- 无代码/打包变更：exe 仍 v1.4.0 `29cae6a6…75c4`；规则 21/21、`-fightauto` 14/14 不变。
+- 无运行逻辑或打包变更；两个生成头文件只更新来源注释，未改素材字节。exe 仍 v1.4.0 `29cae6a6…75c4`；规则 21/21、当前源码构建后 `-fightauto` 14/14 由独立 QA 复跑确认。

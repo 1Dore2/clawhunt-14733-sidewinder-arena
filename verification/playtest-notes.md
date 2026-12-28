@@ -1,6 +1,6 @@
 # 试玩与验证记录（playtest-notes）
 
-> **版本说明（2026-12-28，v1.4.0）**：本文件写作于 v1.0（17 用例 / exe `0a56ea55…f323`）。其后 v1.3.0 加 TC-17/18/19、v1.3.3 加 TC-20 → 规则 **21/21 PASS**；v1.3.1–1.4.0 重做 HUD/血条/特效/美术/AI，并加入 2.5D 镜头与 CC0 贴图（Kenney Particle Pack）与 CC0 音效（Kenney Impact Sounds）。当前口径：规则 21/21、`-fightauto` 14/14、Shipping exe 115,427,328 B / SHA256 `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`、10 分钟 soak 存活（`soak-run-v140.log`）；新证据见 `README.md` 的 v1.3.x–v1.4.0 节与 `screenshots/v23-*.png`。下文为 v1.0 的试玩记录，保留历史原样。
+> **版本说明（2026-12-28，v1.4.0）**：本文件写作于 v1.0（17 用例 / exe `0a56ea55…f323`）。其后 v1.3.0 加 TC-17/18/19、v1.3.3 加 TC-20 → 规则 **21/21 PASS**；v1.3.1–1.4.0 重做 HUD/血条/特效/美术/AI，并加入 2.5D 镜头与 CC0 贴图（Kenney Particle Pack）与 CC0 音效（Kenney Impact Sounds）。当前口径：规则 21/21、当前源码构建后 `-fightauto` 14/14、Shipping exe 115,427,328 B / SHA256 `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`、10 分钟 soak 存活（`soak-run-v140.log`）；新证据见 `README.md` 的 v1.3.x–v1.4.0 节、`screenshots/v23-*.png` 与 `qa-rerun-2026-12-28-*.log`。下文为 v1.0 的试玩记录，保留历史原样。
 
 
 本文件记录参考工程在云 Windows 机上的三层真实证据，以及按 `rubric.md` 的逐项判定。

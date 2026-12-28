@@ -1,0 +1,22 @@
+EXTRACT_OK ft_auto.ps1,ft_build.ps1,ft_extract.ps1,ft_poll.ps1,ft_preview.ps1,ft_start.ps1,ft_start_auto.bat,ft_start_build.bat,ft_start_game.bat,ft_start_pack.bat,ft_start_pkg.bat,ft_start_test.bat,ft_test.ps1
+STARTED auto pid=4592
+DONE DONE
+EXITFILE EXIT=0
+[2026.12.28-04.11.30:647][ 30]LogFightArena: [AUTO] SCREEN title
+[2026.12.28-04.11.30:845][ 76]LogFightArena: [AUTO] SCREEN select
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R01_intro_to_fighting | phase_reached_after_90_ticks
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R04_light_heavy_combo | lightHit=1 heavyHit=1 heavyDamage=76 comboCount=2
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R03_guard_chip_guardmeter | block=1 chip=7 guardBefore=100 guardAfter=83
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R05_throw_vs_guard_knockdown | throwHit=1 value=75 knockdown=1
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R06_jump_aerial_hit | airborne=1 hit=1 move=3 value=58
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R02_special_meter_projectile_120 | meterAfter=0 spawn=1 hit=1 damage=120
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R02_special_meter_gate_49 | startedAt49=0 proj=0 meter=49
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R03_guardbreak_hitstun | guardBreak=1 state=2
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R05_throw_whiff_out_of_range | throwHitAtRange480=0
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R06_arena_clamp_right_edge | xAfterWalkingRight=1140 max=1140
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R01_first_ko_round_over | ko=1 roundWins0=1 phase=2
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R01_next_round_starts | phase=1 round=2 ticks=210
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R01_second_ko_match_over | ko=1 phase=3 matchWinner=0 waitTicks=120
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] PASS R01_timeout_health_lead | phase=2 winner=0 wins0=1
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] SCREEN matchover
+[2026.12.28-04.11.31:200][152]LogFightArena: [AUTO] SUMMARY passed=14 failed=0

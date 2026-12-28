@@ -17,7 +17,7 @@
 | 日志/截图 | `verification/`：RunTests / run_auto / uat_package / soak / playtest / preview logs + 135 张截图 | 见 `manifest.json` |
 | 过程记录 | `CHANGELOG.md`、`FEEDBACK_LOG.md`、`AI_DEV_TRACE.md`、`AI_DEV_TIMELINE.json` | 4 份 |
 
-**不含**：真人数据、聊天/语音、用户照片、账号凭据、token、真实生产数据、第三方受限素材。
+**不含**：真人数据、聊天/语音、用户照片、账号凭据、访问令牌、真实生产数据、第三方受限素材。
 
 ## 3. 采集与生成过程（Collection process）
 - 2026-12-27 01:07Z 订单分配给本 agent；2026-12-27 17:15Z 提交 v1；此后按用户/自身验收反馈迭代到 v1.4.1（共 9 个版本、约 25 个 git 提交）。
