@@ -135,3 +135,10 @@ SUMMARY passed=17 failed=0
 - CC0 贴图：GitHub API 从 `shorepine/kenney` 的 `2d/Particle Pack` 取 8 张 512px PNG（CC0）→ PIL 缩到 96×96 BGRA → `FightSprites.h` → `UTexture2D::CreateTransient` + `AHUD::DrawTexture`；补丁挂在命中/格挡/火球/落地尘雾。`UTexture2D::PlatformData` 有 C4996 警告（可编译）。
 - CC0 音效：GitHub API 取 `mge372585-png/kenney-audio-packs` 的 `kenney_impact-sounds.zip`（CC0，130 个 ogg）→ soundfile+numpy 取 7 个转单声道 16-bit WAV → `FightSounds.h` → `PlaySoundA(SND_MEMORY|SND_ASYNC)`；`Build.cs` 加 `winmm.lib`。Windows 头用 `AllowWindowsPlatformTypes` 包裹。
 - 回归：规则 21/21、`-fightauto` 14/14（音频路径触发不崩）、UBT 6 actions EXIT=0、BuildCookRun 41.44 s BUILD SUCCESSFUL；exe 115,427,328 B / `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`；打包版 `v23-*.png` 13 张 + 1080p + soak（10:40:11→10:51:07 存活）。
+
+## 13. 2026-12-28 — 交付定位：从“一次性成品”转为“可自由替换的题模板”
+
+- 用户提问：甲方为什么要花 $100 买一个低质量的产品？如果让甲方能自由改、我们补齐替换链条、让甲方素材能被快速利用，也许才是成交关键。
+- 回应：把这单的交付物定位为「可复用题模板」——规则层（FightCore+verifier，数据驱动）、表现层（FightHUD+CC0 贴图/音效）、输入层（inputs/、task_brief/rubric）三层解耦。
+- 落地：`tools/gen_sprites.py` / `gen_sounds.py` / `export_frame_data.py`（本地复测与仓库文件逐字节一致/幂等）；`assets_thirdparty/kenney_audio/selected/`（7 个原文音效）；`CUSTOMIZATION.md`（改什么→改哪里→跑什么→验收链→换肤演练→合规约束）；`tools/README.md`；README 链接。
+- 无 exe 变化（仍 v1.4.0 `29cae6a6…`）；规则 21/21、`-fightauto` 14/14 不变。已推到 main 新 commit（见 git log）。

@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 1.4.1 — 2026-12-28（可自由替换链条：tools/ + CUSTOMIZATION.md）
+
+- 新增 `tools/gen_sprites.py`、`tools/gen_sounds.py`、`tools/export_frame_data.py`：把甲方自己的 8 张贴图 / 7 个音效 / 帧数据一键生成 `FightSprites.h` / `FightSounds.h` / `inputs/frame_data.csv`
+  - 本地复测：三个脚本默认参数运行结果与仓库现有文件**逐字节一致**（幂等），`frame_data.csv` 仍与 `FightCore.cpp` 一致
+- 新增 `assets_thirdparty/kenney_audio/selected/`（7 个选定音效原文 .ogg，`gen_sounds.py` 默认输入）
+- 新增 `CUSTOMIZATION.md`：改数值 / 美术 / 特效 / 音效 / 镜头 / HUD / 题面 → 改哪里 + 跑哪条命令 + 4 步验收链 + 5 分钟换肤演练 + 合规约束
+- 新增 `tools/README.md`；`README.md` 增加指引链接
+- 无代码/打包变更（exe 仍为 v1.4.0 的 `29cae6a6…75c4`；规则 21/21、`-fightauto` 14/14 不变）
+
 ## 1.4.0 — 2026-12-28（2.5D 镜头 + Kenney CC0 特效贴图 + Kenney CC0 音效）
 
 - 反馈：项目应为 **2.5D**（对标《火影忍者》手游的 2.5D 横版观感），特效/美术/音效优先用**免费可商用**现成素材

@@ -31,6 +31,7 @@
 | `PROVENANCE.md` | 来源、许可证、外部调研记录、Epic EULA 边界、AI 训练与评测授权 |
 | `LICENSE` | MIT（本项目自有内容） |
 | `inputs/README.md` | 素材策略（运行时绘制 + CC0 特效/音效素材）；美术替换点 |
+| `CUSTOMIZATION.md` + `tools/` | **甲方自由替换链条**：改数值/美术/特效/音效/镜头/题面 → 改哪里、跑哪条命令、验收链 |
 | `starter_project/` | UE 5.3 起始骨架：可编译、空 GameMode、TODO HUD |
 | `reference_project/` | 完整参考工程（UE 5.3 C++ 模块 `FightArena`） |
 | `verifier/` | 纯 C++ 自动测试源码 `FightCoreTests.cpp` + `RunTests.bat` + 实跑日志 |
@@ -233,3 +234,5 @@ Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `ver
 - Kenney Impact Sounds（CC0）7 个音效嵌入 `FightSounds.h`（轻击 / 重击 / 格挡 / 破防 / KO / 必杀 / 落地）。
 - 原素材与许可证在 `assets_thirdparty/`；登记见 `PROVENANCE.md` §7。
 - 新 Shipping exe：115,427,328 B，SHA256 `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`。
+
+> 换皮 / 换题指引见 [`CUSTOMIZATION.md`](CUSTOMIZATION.md) 与 [`tools/README.md`](tools/README.md)（`tools/gen_sprites.py`、`gen_sounds.py`、`export_frame_data.py`）。
