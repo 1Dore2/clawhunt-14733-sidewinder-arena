@@ -120,3 +120,13 @@ RC=0
 | Master 确反 | 判定移到 `BuildAiInput` 最前（先于格挡/接近意图与决策冷却），清空意图后立刻出 Special/Heavy/Light；`OppThreat` 只在前摇/判定期生效 | `TC-20 punishFrame=16 seed=27`；`task_brief.md` R-07；`rubric.md` C2 | **VERIFIED** |
 | 回归 | 规则 21/21；`-fightauto` 14/14；UBT EXIT=0；Shipping BuildCookRun 43.08 s `BUILD SUCCESSFUL`；exe 114,777,600 B / SHA256 `693bae4389b65ecb709ed1091b8d53ebb8d78c643f7a135dd048429a22aedae7` | `verifier/RunTests.actual.log`、`verification/run_auto.log`、`verification/uat_package.log`、`verification/ubt_reference_editor_v133.log` | **VERIFIED** |
 | 画面/分辨率/稳定 | 1280×720 `v21-*.png` 13 张；1920×1080 起窗 `v21-1080p-title.png`；10 分钟 soak（09:36:07→09:46:28 存活） | `screenshots/v21-*.png`、`soak-run-v133.log` | **VERIFIED** |
+
+## 11. v1.4.0（2026-12-28）2.5D 镜头 + CC0 素材
+
+| 项 | 实现 | 证据 | 状态 |
+|---|---|---|---|
+| 2.5D 镜头 | `FightHUD.cpp` `WX/WY/WZ` 世界层变换 + 相机平滑（缩放 1.0–1.26×、中点跟随、命中拳震、边界夹紧） | `screenshots/v23-03-idle.png`、`v23-12-special.png`（镜头拉近） | **VERIFIED** |
+| CC0 特效贴图 | Kenney Particle Pack 8 张 → `FightSprites.h`；命中/格挡/火球/尘雾 | `screenshots/v23-08-heavy.png`、`v23-12-special.png` | **VERIFIED** |
+| CC0 音效 | Kenney Impact Sounds 7 个 → `FightSounds.h` + winmm `PlaySoundA` | `-fightauto` 14/14 无崩溃；`FightGameMode.cpp` 事件触发 | **VERIFIED**（无音频抓取，逻辑路径/稳定性已验证） |
+| 许可与来源 | `PROVENANCE.md` §7、`assets_thirdparty/*/LICENSE.txt`、`inputs/README.md` | 文件清单 + 镜像 README | **VERIFIED** |
+| 回归 | 规则 21/21；`-fightauto` 14/14；UBT EXIT=0；Shipping 41.44 s BUILD SUCCESSFUL；exe 115,427,328 B / `29cae6a6c3a5…` | 同名日志 | **VERIFIED** |

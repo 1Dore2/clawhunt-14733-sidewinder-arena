@@ -1,0 +1,3 @@
+﻿soak start: 2026-12-28T10:40:37 (packaged v1.4.0 1280x720, no input)
+soak end  : 2026-12-28T10:51:07
+PROCESS ALIVE id=6636 start=2026-12-28T10:40:11 title='FightArena  ' responding=True mem=938MB

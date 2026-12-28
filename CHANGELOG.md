@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 1.4.0 — 2026-12-28（2.5D 镜头 + Kenney CC0 特效贴图 + Kenney CC0 音效）
+
+- 反馈：项目应为 **2.5D**（对标《火影忍者》手游的 2.5D 横版观感），特效/美术/音效优先用**免费可商用**现成素材
+- **2.5D 镜头**（`FightHUD.cpp` 内实现，核心 `FightCore` 不动）：世界层统一走相机变换 `WX/WY/WZ`——双方靠近时拉近（最高 1.26×），拉开时回到 1.0×；镜头中心跟随双方中点并夹在 `[640/Z, 1280-640/Z]` 内保证舞台不露边；命中瞬间 +0.03 缩放拳震；以地板线 y=560 为缩放锚点；HUD 在 `bWorldPass=false` 下不受镜头影响
+- **Kenney Particle Pack（CC0）**：8 张 512px 贴图 → 96×96 BGRA 嵌入 `FightSprites.h`（`UTexture2D::CreateTransient` + `AHUD::DrawTexture`）：star_05 / star_02 / flare_01 / slash_03 / fire_01 / magic_02 / smoke_04 / twirl_02。用法：命中火花（star_05 + flare_01 + slash_03）、格挡（magic_02）、火球（fire_01 + flare_01）、落地尘雾（smoke_04）
+- **Kenney Impact Sounds（CC0）**：7 个 OGG → 单声道 16-bit WAV 嵌入 `FightSounds.h`；`FightGameMode` 用 winmm `PlaySoundA(SND_MEMORY|SND_ASYNC)` 播放（轻击 / 重击 / 格挡 / 破防 / KO / 必杀发射 / 落地）；`FightArena.Build.cs` 增 `PublicSystemLibraries.Add("winmm.lib")`
+- 合规：`assets_thirdparty/kenney_particle_pack/`（原图 + LICENSE）、`assets_thirdparty/kenney_audio/`（原 zip + LICENSE）；`PROVENANCE.md` 登记；`inputs/README.md`、`task_prompt.md`、`task_brief.md` 的「不允许外部素材」改为「允许免费可商用素材并登记」
+- 回归：规则 **21/21**、`-fightauto` **14/14**（PlaySound 路径无崩溃）、UBT 增量 EXIT=0、Shipping BuildCookRun **41.44 s** `BUILD SUCCESSFUL`
+- 新 exe：**115,427,328 B**，SHA256 `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`（10:37:26）
+- 证据：`verification/screenshots/v23-*.png`（13 张，含缩放镜头/精灵火花/火焰弹）、`v23-1080p-title.png`、`v23-soak-10min.png` + `soak-run-v140.log`（10:40:11→10:51:07 存活 / responding=True / 938MB）
+
 ## 1.3.3 — 2026-12-28（Master 确反落到逻辑最前 + TC-20 + 版本 1.3.3 终包）
 
 - AI：确反判定移到 `BuildAiInput` 最前面（在 `AiIntentTicks` 格挡/接近意图与 `AiDecisionCooldown` 之前），命中后摇条件时清空意图并立刻出招；`OppThreat` 只在对手前摇/判定期间算威胁（后摇不再触发格挡）

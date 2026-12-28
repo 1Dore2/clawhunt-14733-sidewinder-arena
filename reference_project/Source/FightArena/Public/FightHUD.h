@@ -26,4 +26,8 @@ public:
 
     // Screen-shake / hit flash smoothing for HUD effects.
     float LastDamageFlash = 0.0f;
+
+    // 2.5D camera: smooth zoom + pan that follows the fighters.
+    float CamZoomCur = 1.0f;
+    float CamCenterCur = 640.0f;
 };

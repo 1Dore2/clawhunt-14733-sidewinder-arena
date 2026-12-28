@@ -1,0 +1,6 @@
+Kenney Particle Pack - source: https://kenney.nl/assets/particle-pack
+Mirror used: https://github.com/shorepine/kenney (2d/Particle Pack/PNG (Transparent))
+License: Creative Commons Zero (CC0 1.0 Universal) - free for personal, educational and commercial use.
+Credit: Kenney (www.kenney.nl) - not required.
+Files used (downscaled to 96x96 BGRA and embedded in FightSprites.h):
+  star_05.png, star_02.png, flare_01.png, slash_03.png, fire_01.png, magic_02.png, smoke_04.png, twirl_02.png

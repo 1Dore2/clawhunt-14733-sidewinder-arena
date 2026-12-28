@@ -1,0 +1,5 @@
+Using bundled DotNet SDK version: 6.0.302
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" FightArenaEditor Win64 Development -Project="C:\work\fight3\14733\reference_project\FightArena.uproject" -WaitMutex -FromMsBuild
+Log file: C:\Users\Administrator\AppData\Local\UnrealBuildTool\Log.txt
+Target is up to date
+Total execution time: 0.76 seconds

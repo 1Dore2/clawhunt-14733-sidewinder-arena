@@ -45,8 +45,10 @@
 
 ## 4. 图片、音频与字体
 
-- 角色、场景、HUD 和菜单均由 C++ 在运行时用矩形/线段绘制，不存在外部图片文件。
-- 项目没有导入音频文件，因此不存在第三方音乐、音效或配音授权问题。
+- 角色、场景、HUD 和菜单均由 C++ 在运行时用矩形/线段/骨架绘制（无外部角色图片）。
+- **v1.4.0 起引入两组 CC0 特效素材**（详见 §6 表）：
+  - Kenney Particle Pack（CC0）8 张贴图 → 降采样 96×96 BGRA 嵌入 `FightSprites.h`
+  - Kenney Impact Sounds（CC0）7 个音效 → 转单声道 16-bit WAV 嵌入 `FightSounds.h`，用 winmm `PlaySoundA` 播放
 - 文本使用引擎自带字体；不包含下载字体或第三方字体文件。
 - 文档中没有用户照片、真实生产数据、账号、Token 或其他有效凭证。
 
@@ -69,3 +71,12 @@
 - 本仓库根目录 `LICENSE`、本文件、`ACCEPTANCE_MATRIX.md`
 
 若后续加入新的第三方素材，必须在本文件新增一行，写明 URL、作者、许可证、修改方式和 AI 训练授权；没有记录的第三方文件不得进入最终交付。
+
+## 7. 第三方 CC0 素材登记（v1.4.0）
+
+| 素材 | 作者 / 来源 URL | 许可证 | 取得方式 | 修改方式 | AI 训练 / 再分发 |
+|---|---|---|---|---|---|
+| Kenney Particle Pack（8 张：star_05、star_02、flare_01、slash_03、fire_01、magic_02、smoke_04、twirl_02） | Kenney（www.kenney.nl）— https://kenney.nl/assets/particle-pack ；镜像 https://github.com/shorepine/kenney 的 `2d/Particle Pack/PNG (Transparent)/` | CC0 1.0 Universal（公共领域，可商用，无需署名） | 经 GitHub API 下载原 PNG（512×512），原件存 `assets_thirdparty/kenney_particle_pack/` | 缩放到 96×96、转 BGRA 并嵌入 `FightSprites.h`（运行时 `UTexture2D::CreateTransient`） | CC0 允许任何用途含 AI 训练、再分发；本包再做一层允许声明（MIT 覆盖本项目代码与嵌入数据） |
+| Kenney Impact Sounds（7 个：impactPunch_medium_000、impactPunch_heavy_000、impactPlate_light_000、impactBell_heavy_000、impactMetal_heavy_000、impactSoft_heavy_000、footstep_concrete_000） | Kenney（www.kenney.nl）— https://kenney.nl/assets/impact-sounds ；镜像 https://github.com/mge372585-png/kenney-audio-packs 的 `kenney_impact-sounds.zip` | CC0 1.0 Universal | 经 GitHub API 下载官方 zip，原件存 `assets_thirdparty/kenney_audio/` | OGG 解码为单声道 16-bit WAV 嵌入 `FightSounds.h` | 同上 |
+
+核验：以上两镜像的 README / LICENSE 均标注 Kenney CC0；来源与许可证已分别写入 `assets_thirdparty/kenney_particle_pack/LICENSE.txt` 与 `assets_thirdparty/kenney_audio/LICENSE.txt`。原素材未包含任何个人数据或受限内容。

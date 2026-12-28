@@ -161,3 +161,15 @@ PASS R01_timeout_health_lead | phase=2 winner=0 wins0=1
 | `screenshots/v21-1080p-title.png` | 打包版 1920×1080 起窗（窗口 1936×1119） |
 | `screenshots/v21-soak-10min.png` + `soak-run-v133.log` | 打包版 1280×720 无输入 10 分钟：09:36:07 → 09:46:28，进程 `FightArena-Win64-Shipping`（PID 7184）存活、`responding=True`、894 MB |
 | `preview-run.log` | 追加 v21 段记录 |
+
+## 追加证据（2026-12-28 10:20–10:52，v1.4.0：2.5D 镜头 + CC0 精灵特效 + CC0 音效）
+
+| 文件 | 说明 |
+|---|---|
+| `verifier/RunTests.actual.log`（同 `verification/RunTests.actual.log`） | 规则单测 **21/21 PASS** |
+| `run_auto.log` | `-fightauto` **14/14 PASS**（事件触发 `PlaySoundA` 路径无崩溃） |
+| `ubt_reference_editor_v140.log` | 增量 UBT：`FightHUD.cpp`（镜头/精灵）、`FightGameMode.cpp`（音频）、`FightHUD.gen.cpp` 6 actions，EXIT=0 |
+| `uat_package.log` / `uat_package.exit` | Shipping BuildCookRun **41.44 s** → `BUILD SUCCESSFUL`，EXIT=0；exe **115,427,328 B**，SHA256 `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`（10:37:26） |
+| `screenshots/v23-*.png`（13 张，打包版 1280×720） | 含 2.5D 缩放镜头、CC0 精灵火花/火球、血条/POWER/读条 |
+| `screenshots/v23-1080p-title.png` | 1920×1080 起窗（1936×1119） |
+| `screenshots/v23-soak-10min.png` + `soak-run-v140.log` | 打包版 1280×720 无输入 10 分钟：10:40:11 启动 → 10:51:07 检查存活、`responding=True`、938 MB |

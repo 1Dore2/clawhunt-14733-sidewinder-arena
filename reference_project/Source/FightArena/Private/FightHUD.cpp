@@ -2,9 +2,12 @@
 
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
+#include "TextureResource.h"
 #include "FightGameMode.h"
 #include "FightPlayerController.h"
+#include "FightSprites.h"
 
 namespace
 {
@@ -68,6 +71,12 @@ struct FBrush
     float OX = 0.0f;
     float OY = 0.0f;
     float AlphaMul = 1.0f;
+    bool bCamActive = false;
+    float CamZ = 1.0f;
+    float CamCX = 640.0f;
+
+    float WX(float X) const { return bCamActive ? (640.0f + (X - CamCX) * CamZ) : X; }
+    float WY(float Y) const { return bCamActive ? (560.0f + (Y - 560.0f) * CamZ) : Y; }
 
     void Rect(float X, float Y, float W, float H, const FLinearColor& Color) const
     {
@@ -75,7 +84,10 @@ struct FBrush
         {
             FLinearColor C = Color;
             C.A *= AlphaMul;
-            Hud->DrawRect(C, OX + X * Scale, OY + Y * Scale, W * Scale, H * Scale);
+            const float Z = bCamActive ? CamZ : 1.0f;
+            const float X2 = WX(X);
+            const float Y2 = WY(Y);
+            Hud->DrawRect(C, OX + X2 * Scale, OY + Y2 * Scale, W * Scale * Z, H * Scale * Z);
         }
     }
 
@@ -85,7 +97,8 @@ struct FBrush
         {
             FLinearColor C = Color;
             C.A *= AlphaMul;
-            Hud->DrawLine(OX + X1 * Scale, OY + Y1 * Scale, OX + X2 * Scale, OY + Y2 * Scale, C, FMath::Max(1.0f, Thickness * Scale));
+            const float Z = bCamActive ? CamZ : 1.0f;
+            Hud->DrawLine(OX + WX(X1) * Scale, OY + WY(Y1) * Scale, OX + WX(X2) * Scale, OY + WY(Y2) * Scale, C, FMath::Max(1.0f, Thickness * Scale * Z));
         }
     }
 };
@@ -145,6 +158,31 @@ struct FCharPalette
     FLinearColor Weapon;
     FLinearColor WeaponGlow;
 };
+
+UTexture2D* GetFightSprite(int32 Id)
+{
+    static UTexture2D* Cache[8] = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+    if (Id < 0 || Id >= 8)
+    {
+        return nullptr;
+    }
+    if (!Cache[Id])
+    {
+        const FightSprites::FSpriteData& S = FightSprites::kTable[Id];
+        UTexture2D* Tex = UTexture2D::CreateTransient(S.W, S.H, PF_B8G8R8A8);
+        if (Tex)
+        {
+            FTexture2DMipMap& Mip = Tex->PlatformData->Mips[0];
+            void* Dst = Mip.BulkData.Lock(LOCK_READ_WRITE);
+            FMemory::Memcpy(Dst, S.Pixels, static_cast<SIZE_T>(S.W) * static_cast<SIZE_T>(S.H) * 4);
+            Mip.BulkData.Unlock();
+            Tex->UpdateResource();
+            Tex->AddToRoot();
+            Cache[Id] = Tex;
+        }
+    }
+    return Cache[Id];
+}
 
 FCharPalette PaletteFor(FightCore::CharacterId Id)
 {
@@ -771,28 +809,36 @@ void AFightHUD::DrawHUD()
     const FLinearColor Good(0.22f, 0.95f, 0.5f, 1.0f);
     const FLinearColor Bad(1.0f, 0.22f, 0.26f, 1.0f);
 
+    // 2.5D camera: while bWorldPass is true, all stage / fighter / FX drawing goes through this transform.
+    float CamCenterX = CamCenterCur;
+    float CamZoom = CamZoomCur;
+    bool bWorldPass = false;
+    auto WX = [&](float X) { return bWorldPass ? (640.0f + (X - CamCenterX) * CamZoom) : X; };
+    auto WY = [&](float Y) { return bWorldPass ? (560.0f + (Y - 560.0f) * CamZoom) : Y; };
+    auto WZ = [&]() { return bWorldPass ? CamZoom : 1.0f; };
+
     auto Rect = [&](float X, float Y, float W, float H, const FLinearColor& Color)
     {
         if (W > 0.0f && H > 0.0f)
         {
             DrawRect(
                 Color,
-                OffsetX + X * Scale,
-                OffsetY + Y * Scale,
-                W * Scale,
-                H * Scale);
+                OffsetX + WX(X) * Scale,
+                OffsetY + WY(Y) * Scale,
+                W * Scale * WZ(),
+                H * Scale * WZ());
         }
     };
 
     auto Line = [&](float X1, float Y1, float X2, float Y2, const FLinearColor& Color, float Thickness)
     {
         DrawLine(
-            OffsetX + X1 * Scale,
-            OffsetY + Y1 * Scale,
-            OffsetX + X2 * Scale,
-            OffsetY + Y2 * Scale,
+            OffsetX + WX(X1) * Scale,
+            OffsetY + WY(Y1) * Scale,
+            OffsetX + WX(X2) * Scale,
+            OffsetY + WY(Y2) * Scale,
             Color,
-            Thickness * Scale);
+            Thickness * Scale * WZ());
     };
 
     auto Text = [&](const FString& Value, float X, float Y, float FontScale, const FLinearColor& Color, UFont* Font = nullptr)
@@ -831,7 +877,35 @@ void AFightHUD::DrawHUD()
         Rect(X + W - Thickness, Y, Thickness, H, Color);
     };
 
-    const FBrush Brush{ this, Scale, OffsetX, OffsetY };
+    FBrush Brush{ this, Scale, OffsetX, OffsetY };
+
+    // CC0 sprite FX (Kenney Particle Pack). Coordinates are design-space; the 2.5D camera transform is applied here.
+    auto Sprite = [&](int32 Id, float CX, float CY, float Size, const FLinearColor& Tint)
+    {
+        UTexture2D* Tex = GetFightSprite(Id);
+        if (!Tex)
+        {
+            return;
+        }
+        const float Z = WZ();
+        const float DX = WX(CX);
+        const float DY = WY(CY);
+        const float Sz = Size * Z * Scale;
+        DrawTexture(
+            Tex,
+            OffsetX + DX * Scale - Sz * 0.5f,
+            OffsetY + DY * Scale - Sz * 0.5f,
+            Sz,
+            Sz,
+            0.0f,
+            0.0f,
+            1.0f,
+            1.0f,
+            Tint,
+            BLEND_Translucent,
+            1.0f,
+            false);
+    };
 
     auto CharacterColor = [&](int32 Index) -> FLinearColor
     {
@@ -1065,6 +1139,8 @@ void AFightHUD::DrawHUD()
         PaintCircle(Brush, CenterX, CenterY, R * 1.9f, FLinearColor(1.0f, 0.32f, 0.10f, 0.13f));
         PaintCircle(Brush, CenterX, CenterY, R * 1.35f, FLinearColor(1.0f, 0.48f, 0.12f, 0.55f));
         PaintCircle(Brush, CenterX, CenterY, R * 0.9f, FLinearColor(1.0f, 0.82f, 0.36f, 0.95f));
+        Sprite(4, CenterX, CenterY, R * 4.4f, FLinearColor(1.0f, 0.78f, 0.42f, 0.85f));
+        Sprite(2, CenterX, CenterY, R * 2.6f, FLinearColor(1.0f, 0.95f, 0.78f, 0.95f));
         PaintCircle(Brush, CenterX, CenterY, R * 0.45f, FLinearColor(1.0f, 1.0f, 0.92f, 1.0f));
         for (int32 S = 0; S < 6; ++S)
         {
@@ -1104,7 +1180,8 @@ void AFightHUD::DrawHUD()
                 Fighter.MoveFrame >= SpecialMove.Startup &&
                 Fighter.MoveFrame < SpecialMove.Startup + SpecialMove.Active)
             {
-                const FBrush Ghost{ this, Scale, OffsetX, OffsetY, 0.16f };
+                FBrush Ghost = Brush;
+                Ghost.AlphaMul = 0.16f;
                 const float DirF = static_cast<float>(Fighter.Facing);
                 PaintFighterArt(
                     Ghost,
@@ -1169,6 +1246,16 @@ void AFightHUD::DrawHUD()
                 X + FMath::Cos(Ang) * RayLen, Y + FMath::Sin(Ang) * RayLen,
                 A(Core1, 0.60f * Fade), 1.9f);
         }
+        if (bBlocked)
+        {
+            Sprite(5, X, Y, 150.0f + Age * 22.0f, FLinearColor(0.62f, 0.90f, 1.0f, 0.85f * Fade));
+        }
+        else
+        {
+            Sprite(3, X, Y, 170.0f + Age * 30.0f, FLinearColor(1.0f, 0.88f, 0.62f, 0.75f * Fade));
+        }
+        Sprite(2, X, Y, 150.0f + Age * 26.0f, FLinearColor(1.0f, 0.92f, 0.70f, 0.90f * Fade));
+        Sprite(0, X, Y, 190.0f + Age * 34.0f, A(Core0, 0.80f * Fade));
         PaintCircle(Brush, X, Y, 17.0f + Age * 1.6f, A(Core0, 0.95f * Fade));
         PaintCircle(Brush, X, Y, 10.0f + Age * 1.0f, A(Core1, 0.85f * Fade));
         PaintCircle(Brush, X, Y, 6.0f + Age * 0.7f, FLinearColor(1.0f, 1.0f, 1.0f, 0.97f * Fade));
@@ -1407,6 +1494,28 @@ void AFightHUD::DrawHUD()
         }
     }
 
+    // 2.5D camera: zoom in when the fighters are close, pull back when they separate; pan follows their midpoint
+    // within bounds so the stage always covers the screen. Small zoom punch on hits.
+    {
+        const float MidCore = 0.5f * (static_cast<float>(P1.X) + static_cast<float>(P2.X));
+        const float MidDesign = 640.0f + (MidCore - 600.0f) * 0.8f;
+        const float Sep = FMath::Abs(static_cast<float>(P1.X - P2.X));
+        float TargetZoom = FMath::Clamp(1.30f - Sep / 1800.0f, 1.0f, 1.26f);
+        TargetZoom += 0.03f * FMath::Clamp(static_cast<float>(Sim.GetHitFlashTicks()) / 7.0f, 0.0f, 1.0f);
+        const float HalfView = 640.0f / TargetZoom;
+        const float TargetCenter = FMath::Clamp(MidDesign, HalfView, 1280.0f - HalfView);
+        const float Dt = GetWorld() ? FMath::Min(0.05f, GetWorld()->GetDeltaSeconds()) : 0.016f;
+        const float K = FMath::Clamp(Dt * 6.0f, 0.0f, 1.0f);
+        CamZoomCur = CamZoomCur + (TargetZoom - CamZoomCur) * K;
+        CamCenterCur = CamCenterCur + (TargetCenter - CamCenterCur) * K;
+        CamZoom = FMath::Clamp(CamZoomCur, 1.0f, 1.32f);
+        CamCenterX = FMath::Clamp(CamCenterCur, 640.0f / CamZoom, 1280.0f - 640.0f / CamZoom);
+    }
+    bWorldPass = true;
+    Brush.bCamActive = true;
+    Brush.CamZ = CamZoom;
+    Brush.CamCX = CamCenterX;
+
     DrawStage(true);
 
     if (SuperFlash > 0.0f)
@@ -1433,12 +1542,16 @@ void AFightHUD::DrawHUD()
             const float T = 1.0f - static_cast<float>(DustTimer[I]) / 12.0f;
             const float DustA = (1.0f - T) * 0.45f;
             const float Spread = 16.0f + T * 44.0f;
+            Sprite(6, DustX[I], 554.0f - T * 6.0f, 56.0f + T * 62.0f, FLinearColor(0.80f, 0.85f, 0.95f, DustA * 1.15f));
             PaintCircle(Brush, DustX[I] - Spread * 0.5f, 558.0f - T * 10.0f, 9.0f + T * 8.0f, FLinearColor(0.82f, 0.86f, 0.95f, DustA));
             PaintCircle(Brush, DustX[I] + Spread * 0.5f, 556.0f - T * 6.0f, 7.0f + T * 7.0f, FLinearColor(0.82f, 0.86f, 0.95f, DustA * 0.8f));
         }
     }
 
     DrawHitEffect();
+
+    bWorldPass = false;
+    Brush.bCamActive = false;
 
     // Red edge vignette when someone is being hit; subtle white flash during hitstop.
     {

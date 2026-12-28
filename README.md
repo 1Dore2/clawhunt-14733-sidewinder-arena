@@ -30,7 +30,7 @@
 | `ACCEPTANCE_MATRIX.md` | 订单条款、R-01..R-10 → 实现 → 测试/rubric → 达标条件 → 当前状态 |
 | `PROVENANCE.md` | 来源、许可证、外部调研记录、Epic EULA 边界、AI 训练与评测授权 |
 | `LICENSE` | MIT（本项目自有内容） |
-| `inputs/README.md` | 无外部素材的说明；美术替换点 |
+| `inputs/README.md` | 素材策略（运行时绘制 + CC0 特效/音效素材）；美术替换点 |
 | `starter_project/` | UE 5.3 起始骨架：可编译、空 GameMode、TODO HUD |
 | `reference_project/` | 完整参考工程（UE 5.3 C++ 模块 `FightArena`） |
 | `verifier/` | 纯 C++ 自动测试源码 `FightCoreTests.cpp` + `RunTests.bat` + 实跑日志 |
@@ -175,7 +175,7 @@ RunUAT.bat BuildCookRun -project="C:\work\fight3\14733\reference_project\FightAr
 ```
 
 实测：`BUILD SUCCESSFUL`，`EXIT=0`（`verification/uat_package.log`，`verification/uat_package.exit`）；产物 `packaged\Windows\FightArena.exe`
-（`FightArena-Win64-Shipping.exe` 114,777,600 B，SHA256 `693bae4389b65ecb709ed1091b8d53ebb8d78c643f7a135dd048429a22aedae7`，v1.3.3 重新打包）。
+（`FightArena-Win64-Shipping.exe` 115,427,328 B，SHA256 `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`，v1.4.0 重新打包）。
 Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `verification/screenshots/packaged-title.png`；
 `-ResX=1920 -ResY=1080` → `packaged-1080p.png`（窗口 1936×1119，客户区 1920×1080）。
 
@@ -225,3 +225,11 @@ Shipping 运行验证：`FightArena.exe -windowed -ResX=1280 -ResY=720` → `ver
 
 - AI：Master 新增**确反**（对手后摇中 + 在射程内立刻出招，无视决策冷却）；决策冷却 {24,20,7}。
 - 打包：Shipping 114,777,600 B，SHA256 `57b8532500074025ed3e12142d34d046ef1e3d9c2988b9c5a3fab5f89994106a`。
+
+### v1.4.0（2026-12-28）2.5D 镜头 + CC0 特效/音效
+
+- 世界层镜头缩放/跟随（近 1.26×、远 1.0×）+ 命中缩放拳震；HUD 不缩放。
+- Kenney Particle Pack（CC0）8 张贴图嵌入 `FightSprites.h`（命中火花 / 格挡 / 火球 / 落地尘雾）。
+- Kenney Impact Sounds（CC0）7 个音效嵌入 `FightSounds.h`（轻击 / 重击 / 格挡 / 破防 / KO / 必杀 / 落地）。
+- 原素材与许可证在 `assets_thirdparty/`；登记见 `PROVENANCE.md` §7。
+- 新 Shipping exe：115,427,328 B，SHA256 `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`。

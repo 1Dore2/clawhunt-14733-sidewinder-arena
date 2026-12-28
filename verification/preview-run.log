@@ -348,3 +348,73 @@
 09:34:57.250 shot v21-13-special2 ok=True 1296x759
 09:34:57.389 copied to A
 09:34:57.390 === preview done ===
+10:27:36.601 === preview start ===
+10:27:36.637 window title='FightArena （64-位 Development PCD3D_SM5） ' pid=1756
+10:27:45.739 shot v22-01-title ok=True 1296x759
+10:27:45.950 press vk=0x0D ms=160
+10:27:47.195 shot v22-02-select ok=True 1296x759
+10:27:47.360 press vk=0x0D ms=160
+10:27:50.613 shot v22-03-idle ok=True 1296x759
+10:27:51.249 hold vk=0x44 ms=620
+10:27:51.425 shot v22-04-walk ok=True 1296x759
+10:27:51.528 press vk=0x4A ms=80
+10:27:51.678 shot v22-05-light-startup ok=True 1296x759
+10:27:51.829 shot v22-06-light-active ok=True 1296x759
+10:27:52.010 shot v22-07-light-recovery ok=True 1296x759
+10:27:52.706 press vk=0x4B ms=80
+10:27:52.967 shot v22-08-heavy ok=True 1296x759
+10:27:53.243 shot v22-09-heavy-recovery ok=True 1296x759
+10:27:54.039 press vk=0x57 ms=80
+10:27:54.364 press vk=0x4A ms=80
+10:27:54.528 shot v22-10-aerial ok=True 1296x759
+10:27:55.542 press vk=0x4A ms=70
+10:27:55.883 press vk=0x4B ms=70
+10:27:56.394 press vk=0x4A ms=70
+10:27:56.735 press vk=0x4B ms=70
+10:27:57.246 press vk=0x4A ms=70
+10:27:57.587 press vk=0x4B ms=70
+10:27:58.099 press vk=0x4A ms=70
+10:27:58.440 press vk=0x4B ms=70
+10:27:58.967 press vk=0x4A ms=70
+10:27:59.323 press vk=0x4B ms=70
+10:27:59.793 shot v22-11-meter ok=True 1296x759
+10:27:59.880 press vk=0x4C ms=80
+10:28:00.178 shot v22-12-special ok=True 1296x759
+10:28:00.524 shot v22-13-special2 ok=True 1296x759
+10:28:00.693 copied to A
+10:28:00.694 === preview done ===
+10:39:06.729 === preview start ===
+10:39:06.767 window title='FightArena  ' pid=3260
+10:39:15.887 shot v23-01-title ok=True 1296x759
+10:39:16.087 press vk=0x0D ms=160
+10:39:17.344 shot v23-02-select ok=True 1296x759
+10:39:17.529 press vk=0x0D ms=160
+10:39:20.775 shot v23-03-idle ok=True 1296x759
+10:39:21.419 hold vk=0x44 ms=620
+10:39:21.589 shot v23-04-walk ok=True 1296x759
+10:39:21.683 press vk=0x4A ms=80
+10:39:21.807 shot v23-05-light-startup ok=True 1296x759
+10:39:21.975 shot v23-06-light-active ok=True 1296x759
+10:39:22.162 shot v23-07-light-recovery ok=True 1296x759
+10:39:22.862 press vk=0x4B ms=80
+10:39:23.125 shot v23-08-heavy ok=True 1296x759
+10:39:23.409 shot v23-09-heavy-recovery ok=True 1296x759
+10:39:24.209 press vk=0x57 ms=80
+10:39:24.536 press vk=0x4A ms=80
+10:39:24.695 shot v23-10-aerial ok=True 1296x759
+10:39:25.697 press vk=0x4A ms=70
+10:39:26.038 press vk=0x4B ms=70
+10:39:26.550 press vk=0x4A ms=70
+10:39:26.891 press vk=0x4B ms=70
+10:39:27.402 press vk=0x4A ms=70
+10:39:27.743 press vk=0x4B ms=70
+10:39:28.255 press vk=0x4A ms=70
+10:39:28.596 press vk=0x4B ms=70
+10:39:29.123 press vk=0x4A ms=70
+10:39:29.483 press vk=0x4B ms=70
+10:39:29.956 shot v23-11-meter ok=True 1296x759
+10:39:30.053 press vk=0x4C ms=80
+10:39:30.357 shot v23-12-special ok=True 1296x759
+10:39:30.707 shot v23-13-special2 ok=True 1296x759
+10:39:30.854 copied to A
+10:39:30.856 === preview done ===

@@ -36,6 +36,7 @@ private:
     float ShakeMagnitude = 0.0f;
     float ShakeX = 0.0f;
     float ShakeY = 0.0f;
+    int32 PrevYSound[2] = { 0, 0 };
 
     // -fightauto: in-game scripted self-test (reads no keyboard; logs [AUTO] PASS/FAIL lines)
     bool bAutoRun = false;

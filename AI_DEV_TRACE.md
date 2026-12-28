@@ -127,3 +127,11 @@ SUMMARY passed=17 failed=0
 - 版本文字 1.3.3 → 重新 `Build.bat`（4 actions 4.81 s）→ `pack`（BuildCookRun 43.08 s）→ exe SHA256 `693bae4389b65ecb709ed1091b8d53ebb8d78c643f7a135dd048429a22aedae7`。
 - 终包证据重拍：`v21-*.png` 13 张、`v21-1080p-title.png`（1936×1119）、10 分钟 soak（09:36:07→09:46:28，PID 7184 存活 responding=True 894MB）。中途云盘上传一次 `login failed`（code 3），重试成功。
 - 交付文本：`clawhunt/deliver/solution_14733_v2.txt` 与 `solution_14733_v3.txt` 同步到本版本（commit / SHA / 21 测试 / TC-20）。
+
+## 12. 2026-12-28 — v1.4.0：2.5D 镜头 + Kenney CC0 贴图/音效（用户：2.5D 而非纯 2D；素材优先免费可商用）
+
+- 核对平台订单原文：只写「横版格斗」，没有出现「2.5D」字样；但用户明确参考《火影忍者》手游的 2.5D 观感，于是按 2.5D 改造并写进 `task_brief.md` R-11 与 `task_prompt.md` 第 5 轮。
+- 镜头：`FightHUD` 内加 `bWorldPass` 开关，`Rect/Line` 与 `FBrush` 同走 `WX/WY/WZ` 变换（缩放锚点 y=560）；`CamZoomCur/CamCenterCur` 平滑跟随；缩放目标 `clamp(1.30 - sep/1800, 1.0, 1.26) + 0.03*hitFlash`；中心夹在 `[640/Z, 1280-640/Z]` 防漏边。
+- CC0 贴图：GitHub API 从 `shorepine/kenney` 的 `2d/Particle Pack` 取 8 张 512px PNG（CC0）→ PIL 缩到 96×96 BGRA → `FightSprites.h` → `UTexture2D::CreateTransient` + `AHUD::DrawTexture`；补丁挂在命中/格挡/火球/落地尘雾。`UTexture2D::PlatformData` 有 C4996 警告（可编译）。
+- CC0 音效：GitHub API 取 `mge372585-png/kenney-audio-packs` 的 `kenney_impact-sounds.zip`（CC0，130 个 ogg）→ soundfile+numpy 取 7 个转单声道 16-bit WAV → `FightSounds.h` → `PlaySoundA(SND_MEMORY|SND_ASYNC)`；`Build.cs` 加 `winmm.lib`。Windows 头用 `AllowWindowsPlatformTypes` 包裹。
+- 回归：规则 21/21、`-fightauto` 14/14（音频路径触发不崩）、UBT 6 actions EXIT=0、BuildCookRun 41.44 s BUILD SUCCESSFUL；exe 115,427,328 B / `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`；打包版 `v23-*.png` 13 张 + 1080p + soak（10:40:11→10:51:07 存活）。

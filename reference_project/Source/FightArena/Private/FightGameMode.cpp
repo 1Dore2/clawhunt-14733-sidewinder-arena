@@ -7,10 +7,27 @@
 #include "HAL/PlatformTime.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
+#include "FightSounds.h"
+
+#include "Windows/AllowWindowsPlatformTypes.h"
+#include <windows.h>
+#include <mmsystem.h>
+#include "Windows/HideWindowsPlatformTypes.h"
 
 namespace
 {
 constexpr float FixedStep = 1.0f / static_cast<float>(FightCore::TicksPerSecond);
+
+// CC0 sound effects (Kenney Impact Sounds) embedded as WAV bytes, played through winmm PlaySound.
+void PlayFightSound(int32 Id)
+{
+    if (Id < 0 || Id >= 7)
+    {
+        return;
+    }
+    const FightSounds::FSoundData& S = FightSounds::kTable[Id];
+    PlaySoundA(reinterpret_cast<LPCSTR>(S.Wav), nullptr, SND_MEMORY | SND_ASYNC | SND_NODEFAULT);
+}
 }
 
 AFightGameMode::AFightGameMode()
@@ -211,6 +228,34 @@ void AFightGameMode::UpdateFight(float DeltaSeconds, AFightPlayerController* Con
             {
                 ShakeTime = 0.12f;
                 ShakeMagnitude = FMath::Clamp(3.0f + Event.Value * 0.08f, 4.0f, 13.0f);
+                if (Event.Move == FightCore::MoveId::Throw)
+                {
+                    PlayFightSound(5);
+                }
+                else if (Event.Value >= 60)
+                {
+                    PlayFightSound(1);
+                }
+                else
+                {
+                    PlayFightSound(0);
+                }
+            }
+            else if (Event.Type == FightCore::EventType::Block)
+            {
+                PlayFightSound(2);
+            }
+            else if (Event.Type == FightCore::EventType::GuardBreak)
+            {
+                PlayFightSound(1);
+            }
+            else if (Event.Type == FightCore::EventType::KO)
+            {
+                PlayFightSound(3);
+            }
+            else if (Event.Type == FightCore::EventType::ProjectileSpawn)
+            {
+                PlayFightSound(4);
             }
         }
 
@@ -222,6 +267,16 @@ void AFightGameMode::UpdateFight(float DeltaSeconds, AFightPlayerController* Con
     if (Simulation.GetHitstopTicks() == 0)
     {
         UpdateShake(DeltaSeconds);
+    }
+
+    for (int32 I = 0; I < 2; ++I)
+    {
+        const int32 YNow = Simulation.GetFighter(I).Y;
+        if (PrevYSound[I] > 0 && YNow == 0)
+        {
+            PlayFightSound(6);
+        }
+        PrevYSound[I] = YNow;
     }
 }
 

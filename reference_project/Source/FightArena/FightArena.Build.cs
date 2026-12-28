@@ -14,5 +14,6 @@ public class FightArena : ModuleRules
             "InputCore",
             "ApplicationCore"
         });
+        PublicSystemLibraries.Add("winmm.lib");
     }
 }
