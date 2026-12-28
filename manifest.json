@@ -4,7 +4,7 @@
  "generated_at": "2026-12-28T11:40:00+08:00",
  "commit_before_commit": "d103c04",
  "file_count": 261,
- "total_bytes": 19739890,
+ "total_bytes": 19742416,
  "files": [
   {
    "path": ".gitignore",
@@ -23,8 +23,8 @@
   },
   {
    "path": "AI_DEV_TRACE.md",
-   "bytes": 20227,
-   "sha256": "00f32e353d2130f0ed54801995ce4418874eb1467f74a603ff8b16203f0d5518"
+   "bytes": 20983,
+   "sha256": "219204e71f0df85abb2f24b9c757af2bb280e6cd43ebb69b06fa9fa699c9c37f"
   },
   {
    "path": "AI_TRAINING_GRANT.md",
@@ -33,8 +33,8 @@
   },
   {
    "path": "CHANGELOG.md",
-   "bytes": 16781,
-   "sha256": "454ebfee3c5249eceea77a6208804b2db5900d6232cced9fb5f9c5e4a9d81dd9"
+   "bytes": 18171,
+   "sha256": "e2fd719cb0d507decb5d74c20881aac7bb7fa4ee804ca26272d0fcc74891738f"
   },
   {
    "path": "CUSTOMIZATION.md",
@@ -63,8 +63,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 16062,
-   "sha256": "319fb6091f1b02855b3d6381f76d89b674c3f3dae3d5a711efe082d1e0ede5bf"
+   "bytes": 16442,
+   "sha256": "f914046971f0eeea82a772b33b03d53d9f0420492533501f954139401d0a62b3"
   },
   {
    "path": "README_EN.md",
