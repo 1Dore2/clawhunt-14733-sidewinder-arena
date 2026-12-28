@@ -1,5 +1,8 @@
 # 试玩与验证记录（playtest-notes）
 
+> **版本说明（2026-12-28，v1.3.2）**：本文件写作于 v1.0（17 用例 / exe `0a56ea55…f323`）。其后 v1.3.0 新增 TC-17/18/19 → 规则单测 **20/20 PASS**，v1.3.1/1.3.2 重做 HUD、血条、特效与美术。当前口径：规则 20/20（`verifier/RunTests.actual.log`）、`-fightauto` 14/14（`run_auto.log`）、Shipping exe 114,777,600 B / SHA256 `57b8532500074025ed3e12142d34d046ef1e3d9c2988b9c5a3fab5f89994106a`（`uat_package.log`）；新证据见 `README.md` 的 v1.3.0–v1.3.2 节与 `screenshots/v19-*.png`、`v20-1080p-*.png`。下文为 v1.0 的试玩记录，保留历史原样。
+
+
 本文件记录参考工程在云 Windows 机上的三层真实证据，以及按 `rubric.md` 的逐项判定。
 
 ## 0. 证据来源（都在本目录）

@@ -145,5 +145,6 @@ PASS R01_timeout_health_lead | phase=2 winner=0 wins0=1
 | `uat_package.log` / `uat_package.exit` | Shipping BuildCookRun **38.92 s** → `BUILD SUCCESSFUL`，EXIT=0；exe **114,777,600 B**，SHA256 `57b8532500074025ed3e12142d34d046ef1e3d9c2988b9c5a3fab5f89994106a`（08:54:32） |
 | `screenshots/v19-*.png`（13 张，打包版 1280×720） | `ft_preview.ps1 -ProcName FightArena-Win64-Shipping -Prefix v19`；`v19-01-title.png` 标题页两侧立绘 + 灯笼、`v19-02-select.png` 全身选人预览、`v19-03-idle.png` 新血条/圆章/POWER、`v19-06-light-active.png`、`v19-08-heavy.png`、`v19-12-special.png` |
 | `screenshots/v19-1080p-title.png` | 打包版 `-ResX=1920 -ResY=1080` 起窗（窗口 1936×1119，`shot ok=True`） |
+| `screenshots/v20-1080p-select.png` / `v20-1080p-fight.png` | 打包版 1920×1080 的选人画面与战斗画面（`ft_preview.ps1 -Prefix v20`，确认 1080p 下血条/计时圆章/POWER/读条/灯笼布局不出界） |
 | `screenshots/v19-soak-10min.png` + `soak-run-v132.log` | 打包版 1280×720 无输入连续运行 10 分钟（08:57:37 起），结束时 `FightArena-Win64-Shipping` 进程存活、窗口响应 |
 | `preview-run.log` | 追加 v19 段逐条发键 / 截图记录 |
