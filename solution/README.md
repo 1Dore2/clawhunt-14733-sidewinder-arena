@@ -6,7 +6,7 @@
 - 构建：`../README.md` 的「构建参考工程」；实测 clean build 日志 `../verification/ubt_reference_editor.out`（14 actions / 58.89 s / EXIT=0）。
 - 运行：`UnrealEditor.exe ...\FightArena.uproject -game -windowed -ResX=1280 -ResY=720`（或 `../verification/run_reference.bat`）。
 - 自测：`-fightauto` 参数 → 日志输出 `[AUTO] PASS/FAIL ...` 与 `[AUTO] SUMMARY passed=14 failed=0`（见 `../verification/run_auto.log`）。
-- 规则单测：`../verifier/RunTests.bat`（20 用例，RC=0；含 TC-17 Hitstop、TC-18 后摇硬锁、TC-19 Light→Light）。
+- 规则单测：`../verifier/RunTests.bat`（21 用例，RC=0；含 TC-17 Hitstop、TC-18 后摇硬锁、TC-19 Light→Light、TC-20 Master 确反）。
 - 打包：`verification/uat_package.log`（BuildCookRun -> Win64 Shipping）。
 
 源文件清单：

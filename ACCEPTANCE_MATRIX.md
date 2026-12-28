@@ -15,7 +15,7 @@
 |---|---|---|---|
 | 1. 完整「横版格斗·Unreal」题：原始需求、起始工程/素材、运行环境、参考成品齐全 | `task_brief.md`、`starter_project/`、`inputs/`、`reference_project/`、`README.md` | 文件清单 + `V/ubt_starter_editor.out`（EXIT=0）+ `V/ubt_reference_editor.out`（EXIT=0）+ `V/engine_version.txt` | **VERIFIED** |
 | 2. 参考工程能在所述环境运行、游戏可玩、任务可验收 | `reference_project/`、`README.md` | UE 5.3.2 Win64 clean build（14 actions / 58.89 s / EXIT=0）；`V/run_reference.log`（`Game class is 'FightGameMode'`、`Match start` ×2、无 Fatal）；`S/01-title.png`…`S/15-idle-60s.png`；`V/playtest-run.log` | **VERIFIED** |
-| 3. 至少一种验收材料，两种更佳 | `verifier/`（自动测试）与 `rubric.md`（Agent 试玩） | `verifier/RunTests.bat` → `SUMMARY passed=20 failed=0`、RC=0（`T/`）；`rubric.md` 16 步 / 20 项 100 分；`V/playtest-notes.md` 为自动冒烟试玩记录 | **VERIFIED** |
+| 3. 至少一种验收材料，两种更佳 | `verifier/`（自动测试）与 `rubric.md`（Agent 试玩） | `verifier/RunTests.bat` → `SUMMARY passed=21 failed=0`、RC=0（`T/`）；`rubric.md` 18 步 / 20 项 100 分；`V/playtest-notes.md` 为自动冒烟试玩记录 | **VERIFIED** |
 | 4. 每项验收对应原始需求，有明确达标条件 | 本文件 §2、`rubric.md` | 逐条检查 R-xx → 实现 → 测试/rubric | **VERIFIED** |
 | 5. 工程与素材来源、授权说明 | `PROVENANCE.md`、`LICENSE` | 逐文件检查，无外部受限素材；MIT + AI 训练/评测授权；Unreal 内容按 Epic EULA | **VERIFIED** |
 
@@ -47,7 +47,7 @@ cmd /v:on /c "cd /d C:\work\fight3\14733\verifier & call RunTests.bat > C:\work\
 ```text
 [PASS] TC-01 ... TC-15
 [INFO] TC-15 AI damage Rookie=1035 Fighter=2055 Master=2048
-SUMMARY passed=20 failed=0
+SUMMARY passed=21 failed=0
 RC=0
 ```
 
@@ -58,7 +58,7 @@ RC=0
 | D1 原始需求书：玩法、操作表、帧数据、规则 | `task_brief.md` | **VERIFIED** |
 | D2 UE 5.3 Windows 64 位起始工程 | `starter_project/` | **VERIFIED**（`V/ubt_starter_editor.out`：11 actions，46.97 s，EXIT=0） |
 | D3 完整参考工程：3 角色、6 招、连段、硬直、三局两胜、三档 AI | `reference_project/` | **VERIFIED**（`V/ubt_reference_editor.out` clean build 14 actions 58.89 s EXIT=0；`V/run_reference.log` 运行成功） |
-| D4 可执行测试程序：逐条 PASS/FAIL、退出码 | `verifier/RunTests.bat` | **VERIFIED**（20/20 PASS，RC=0） |
+| D4 可执行测试程序：逐条 PASS/FAIL、退出码 | `verifier/RunTests.bat` | **VERIFIED**（21/21 PASS，RC=0） |
 | D5 Agent 试玩方案：操作、目标、四维 rubric | `rubric.md` + `V/playtest.ps1` + `V/playtest-notes.md` | **VERIFIED**（方案 + 自动试玩第一轮记录；缺口见 notes） |
 | D6 来源与授权 | `PROVENANCE.md`、`LICENSE` | **VERIFIED** |
 | D7 加分项 | `CHANGELOG.md`、`AI_DEV_TRACE.md`、`verification/` | **VERIFIED**（改版记录、AI 开发轨迹、构建/运行/试玩原始日志与截图） |
@@ -112,3 +112,11 @@ RC=0
 | 1920×1080 | 打包版 `-ResX=1920 -ResY=1080` 起窗（1936×1119） | `screenshots/v19-1080p-title.png` | **VERIFIED** |
 | 10 分钟稳定性 | 打包版 1280×720 无输入 10 分钟，进程存活 | `screenshots/v19-soak-10min.png`、`soak-run-v132.log` | **VERIFIED** |
 | 回归 | 规则 20/20；`-fightauto` 14/14；UBT EXIT=0；Shipping 38.92 s BUILD SUCCESSFUL；exe 114,777,600 B / SHA256 57b85325…4106a | 同名日志 | **VERIFIED** |
+
+## 10. v1.3.3（2026-12-28）Master 确反落地 + TC-20 + 终包
+
+| 项 | 实现 | 证据 | 状态 |
+|---|---|---|---|
+| Master 确反 | 判定移到 `BuildAiInput` 最前（先于格挡/接近意图与决策冷却），清空意图后立刻出 Special/Heavy/Light；`OppThreat` 只在前摇/判定期生效 | `TC-20 punishFrame=16 seed=27`；`task_brief.md` R-07；`rubric.md` C2 | **VERIFIED** |
+| 回归 | 规则 21/21；`-fightauto` 14/14；UBT EXIT=0；Shipping BuildCookRun 43.08 s `BUILD SUCCESSFUL`；exe 114,777,600 B / SHA256 `693bae4389b65ecb709ed1091b8d53ebb8d78c643f7a135dd048429a22aedae7` | `verifier/RunTests.actual.log`、`verification/run_auto.log`、`verification/uat_package.log`、`verification/ubt_reference_editor_v133.log` | **VERIFIED** |
+| 画面/分辨率/稳定 | 1280×720 `v21-*.png` 13 张；1920×1080 起窗 `v21-1080p-title.png`；10 分钟 soak（09:36:07→09:46:28 存活） | `screenshots/v21-*.png`、`soak-run-v133.log` | **VERIFIED** |

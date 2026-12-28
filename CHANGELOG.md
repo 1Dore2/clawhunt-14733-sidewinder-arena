@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 1.3.3 — 2026-12-28（Master 确反落到逻辑最前 + TC-20 + 版本 1.3.3 终包）
+
+- AI：确反判定移到 `BuildAiInput` 最前面（在 `AiIntentTicks` 格挡/接近意图与 `AiDecisionCooldown` 之前），命中后摇条件时清空意图并立刻出招；`OppThreat` 只在对手前摇/判定期间算威胁（后摇不再触发格挡）
+- 新测试 **TC-20**：Riven(P1) 在 120 距离空挥 Light（射程 95 打空），Kaia Master（确反射程 = Light 105 + 36）在 16 帧内命中（`[INFO] TC-20 punishFrame=16 seed=27`；最多重试 12 个固定种子，结果确定）→ 规则测试 **21/21 PASS**
+- 回归：`-fightauto` 14/14 PASS；UBT 增量 `FightCore.cpp` 4 actions 4.36 s、`FightHUD.cpp` 4 actions 4.81 s，EXIT=0；Shipping BuildCookRun **43.08 s** `BUILD SUCCESSFUL`
+- 终包：exe **114,777,600 B**，SHA256 `693bae4389b65ecb709ed1091b8d53ebb8d78c643f7a135dd048429a22aedae7`（09:32:42；Binaries / Staged / packaged 三处一致）；标题版本号 1.3.3
+- 证据：`verification/screenshots/v21-*.png`（13 张，1280×720）、`v21-1080p-title.png`（1936×1119 窗口）、`v21-soak-10min.png` + `soak-run-v133.log`（09:36:07→09:46:28 进程存活 / responding=True / 894MB）、`ubt_reference_editor_v133.log`、`uat_package.log`、`run_auto.log`、`RunTests.actual.log`
+- 文档：`rubric.md` D5 / 门槛、`ACCEPTANCE_MATRIX.md` §10、`AI_DEV_TRACE.md` §11、`verification/README.md` v1.3.3 节、`verification/playtest-notes.md` 版本说明、`README.md`/`solution/README.md` 用例数 20→21
+
 ## 1.3.2 — 2026-12-28（AI 确反 + 画面再补 + 1080p/10 分钟 soak 证据）
 
 - AI：**Master 新增确反** —— 对手攻击进入后摇（`MoveFrame >= Startup+Active`）且距离进入射程时立刻出招（无视决策冷却；50 能量时 40% Special、其余 72% 内 Heavy，否则 Light）；决策冷却表 `{24, 16, 7}` → `{24, 20, 7}`（Fighter 更慢、Master 最快）

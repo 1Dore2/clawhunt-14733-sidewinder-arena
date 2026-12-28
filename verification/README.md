@@ -148,3 +148,16 @@ PASS R01_timeout_health_lead | phase=2 winner=0 wins0=1
 | `screenshots/v20-1080p-select.png` / `v20-1080p-fight.png` | 打包版 1920×1080 的选人画面与战斗画面（`ft_preview.ps1 -Prefix v20`，确认 1080p 下血条/计时圆章/POWER/读条/灯笼布局不出界） |
 | `screenshots/v19-soak-10min.png` + `soak-run-v132.log` | 打包版 1280×720 无输入连续运行 10 分钟（08:57:37 起），结束时 `FightArena-Win64-Shipping` 进程存活、窗口响应 |
 | `preview-run.log` | 追加 v19 段逐条发键 / 截图记录 |
+
+## 追加证据（2026-12-28 09:20–09:50，v1.3.3 终包：Master 确反落地 + TC-20）
+
+| 文件 | 说明 |
+|---|---|
+| `verifier/RunTests.actual.log`（同 `verification/RunTests.actual.log`） | 规则单测 **21/21 PASS**，新增 `TC-20`（`punishFrame=16 seed=27`）：Riven 在 120 距离空挥 Light，Kaia Master 16 帧内确反命中；`SUMMARY passed=21 failed=0` |
+| `run_auto.log` | `-fightauto` **14/14 PASS** |
+| `ubt_reference_editor_v133.log` | 增量 UBT：`FightCore.cpp` 4 actions 4.36 s、`FightHUD.cpp`（版本号）4 actions 4.81 s，EXIT=0 |
+| `uat_package.log` / `uat_package.exit` | Shipping BuildCookRun **43.08 s** → `BUILD SUCCESSFUL`，EXIT=0；exe **114,777,600 B**，SHA256 `693bae4389b65ecb709ed1091b8d53ebb8d78c643f7a135dd048429a22aedae7`（09:32:42） |
+| `screenshots/v21-*.png`（13 张，打包版 1280×720） | `ft_preview.ps1 -Prefix v21`；标题版本号 1.3.3、选人全身预览、战斗 HUD、前摇/判定/后摇、必杀 |
+| `screenshots/v21-1080p-title.png` | 打包版 1920×1080 起窗（窗口 1936×1119） |
+| `screenshots/v21-soak-10min.png` + `soak-run-v133.log` | 打包版 1280×720 无输入 10 分钟：09:36:07 → 09:46:28，进程 `FightArena-Win64-Shipping`（PID 7184）存活、`responding=True`、894 MB |
+| `preview-run.log` | 追加 v21 段记录 |

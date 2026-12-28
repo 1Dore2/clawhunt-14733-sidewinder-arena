@@ -3,7 +3,7 @@ Using bundled DotNet SDK version: 6.0.302
 Starting AutomationTool...
 Parsing command line: BuildCookRun -project=C:\work\fight3\14733\reference_project\FightArena.uproject -noP4 -platform=Win64 -clientconfig=Shipping -build -cook -stage -archive -archivedirectory=C:\work\fight3\14733\packaged -pak -nodebuginfo -utf8output
 Initializing script modules...
-Total script module initialization time: 0.24 s.
+Total script module initialization time: 0.22 s.
 Executing commands...
 Setting up ProjectParams for C:\work\fight3\14733\reference_project\FightArena.uproject
 ********** BUILD COMMAND STARTED **********
@@ -23,15 +23,15 @@ Determining max actions to execute in parallel (16 physical cores, 16 logical co
 [2/3] Link [x64] FightArena-Win64-Shipping.exe
   ���ڴ����� C:\work\fight3\14733\reference_project\Binaries\Win64\FightArena-Win64-Shipping.lib �Ͷ��� C:\work\fight3\14733\reference_project\Binaries\Win64\FightArena-Win64-Shipping.exp
 [3/3] WriteMetadata FightArena-Win64-Shipping.target
-Total time in Parallel executor: 13.97 seconds
-Total execution time: 16.88 seconds
-Took 16.99s to run dotnet.exe, ExitCode=0
-Build command time: 17.47 s
+Total time in Parallel executor: 14.13 seconds
+Total execution time: 16.80 seconds
+Took 16.91s to run dotnet.exe, ExitCode=0
+Build command time: 17.30 s
 ********** BUILD COMMAND COMPLETED **********
 ********** COOK COMMAND STARTED **********
 Running UnrealEditor Cook for project C:\work\fight3\14733\reference_project\FightArena.uproject
-Commandlet log file is C:\Users\Administrator\Epic Games\UE_5.3\Engine\Programs\AutomationTool\Saved\Cook-2026.12.28-08.54.34.txt
-Running: C:\Users\Administrator\Epic Games\UE_5.3\Engine\Binaries\Win64\UnrealEditor-Cmd.exe "C:\work\fight3\14733\reference_project\FightArena.uproject" -run=Cook  -TargetPlatform=Windows  -unversioned -fileopenlog -abslog="C:\Users\Administrator\Epic Games\UE_5.3\Engine\Programs\AutomationTool\Saved\Cook-2026.12.28-08.54.34.txt" -stdout -CrashForUAT -unattended -NoLogTimes  -UTF8Output
+Commandlet log file is C:\Users\Administrator\Epic Games\UE_5.3\Engine\Programs\AutomationTool\Saved\Cook-2026.12.28-09.32.44.txt
+Running: C:\Users\Administrator\Epic Games\UE_5.3\Engine\Binaries\Win64\UnrealEditor-Cmd.exe "C:\work\fight3\14733\reference_project\FightArena.uproject" -run=Cook  -TargetPlatform=Windows  -unversioned -fileopenlog -abslog="C:\Users\Administrator\Epic Games\UE_5.3\Engine\Programs\AutomationTool\Saved\Cook-2026.12.28-09.32.44.txt" -stdout -CrashForUAT -unattended -NoLogTimes  -UTF8Output
 LogInit: Display: Running engine for game: FightArena
 LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
 LogCsvProfiler: Display: Metadata set : platform="Windows"
@@ -44,56 +44,56 @@ LogCsvProfiler: Display: Metadata set : pgoenabled="0"
 LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
 LogCsvProfiler: Display: Metadata set : ltoenabled="0"
 LogCsvProfiler: Display: Metadata set : asan="0"
-LogCsvProfiler: Display: Metadata set : commandline="" C:\work\fight3\14733\reference_project\FightArena.uproject -run=Cook -TargetPlatform=Windows -unversioned -fileopenlog -abslog="C:\Users\Administrator\Epic Games\UE_5.3\Engine\Programs\AutomationTool\Saved\Cook-2026.12.28-08.54.34.txt" -stdout -CrashForUAT -unattended -NoLogTimes -UTF8Output""
+LogCsvProfiler: Display: Metadata set : commandline="" C:\work\fight3\14733\reference_project\FightArena.uproject -run=Cook -TargetPlatform=Windows -unversioned -fileopenlog -abslog="C:\Users\Administrator\Epic Games\UE_5.3\Engine\Programs\AutomationTool\Saved\Cook-2026.12.28-09.32.44.txt" -stdout -CrashForUAT -unattended -NoLogTimes -UTF8Output""
 LogCsvProfiler: Display: Metadata set : loginid="bb3192763c134185984e4b9f3cfbd002"
 LogCsvProfiler: Display: Metadata set : llm="0"
-LogConfig: Display: Loading IOS ini files took 0.04 seconds
-LogConfig: Display: Loading Mac ini files took 0.04 seconds
-LogConfig: Display: Loading VulkanPC ini files took 0.04 seconds
+LogConfig: Display: Loading IOS ini files took 0.03 seconds
+LogConfig: Display: Loading Mac ini files took 0.03 seconds
+LogConfig: Display: Loading VulkanPC ini files took 0.03 seconds
 LogConfig: Display: Loading Android ini files took 0.04 seconds
+LogConfig: Display: Loading Unix ini files took 0.04 seconds
+LogConfig: Display: Loading TVOS ini files took 0.04 seconds
 LogConfig: Display: Loading Windows ini files took 0.05 seconds
-LogConfig: Display: Loading Unix ini files took 0.05 seconds
-LogConfig: Display: Loading TVOS ini files took 0.05 seconds
-LogConfig: Display: Loading LinuxArm64 ini files took 0.06 seconds
+LogConfig: Display: Loading LinuxArm64 ini files took 0.05 seconds
 LogConfig: Display: Loading Linux ini files took 0.06 seconds
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/TraceUtilities/Content/' mounted to '/TraceUtilities/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Animation/ACLPlugin/Content/' mounted to '/ACLPlugin/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Animation/ControlRig/Content/' mounted to '/ControlRig/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Animation/IKRig/Content/' mounted to '/IKRig/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Animation/ControlRigSpline/Content/' mounted to '/ControlRigSpline/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/2D/Paper2D/Content/' mounted to '/Paper2D/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Experimental/ChaosClothEditor/Content/' mounted to '/ChaosClothEditor/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Experimental/ChaosSolverPlugin/Content/' mounted to '/ChaosSolverPlugin/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Media/MediaCompositing/Content/' mounted to '/MediaCompositing/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Media/MediaPlate/Content/' mounted to '/MediaPlate/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Enterprise/DatasmithContent/Content/' mounted to '/DatasmithContent/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Enterprise/GLTFExporter/Content/' mounted to '/GLTFExporter/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Interchange/Runtime/Content/' mounted to '/Interchange/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/FX/Niagara/Content/' mounted to '/Niagara/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/MovieScene/SequencerScripting/Content/' mounted to '/SequencerScripting/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Editor/BlueprintHeaderView/Content/' mounted to '/BlueprintHeaderView/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Editor/GeometryMode/Content/' mounted to '/GeometryMode/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Editor/SpeedTreeImporter/Content/' mounted to '/SpeedTreeImporter/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Editor/UVEditor/Content/' mounted to '/UVEditor/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/VirtualProduction/Takes/Content/' mounted to '/Takes/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Developer/AnimationSharing/Content/' mounted to '/AnimationSharing/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Experimental/ChaosCaching/Content/' mounted to '/ChaosCaching/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Experimental/ChaosSolverPlugin/Content/' mounted to '/ChaosSolverPlugin/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Experimental/ChaosClothEditor/Content/' mounted to '/ChaosClothEditor/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Experimental/ChaosNiagara/Content/' mounted to '/ChaosNiagara/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Experimental/Dataflow/Content/' mounted to '/Dataflow/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Experimental/FullBodyIK/Content/' mounted to '/FullBodyIK/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Experimental/Dataflow/Content/' mounted to '/Dataflow/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Experimental/GeometryCollectionPlugin/Content/' mounted to '/GeometryCollectionPlugin/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Experimental/MeshModelingToolsetExp/Content/' mounted to '/MeshModelingToolsetExp/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Experimental/PythonScriptPlugin/Content/' mounted to '/PythonScriptPlugin/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Experimental/ToolPresets/Content/' mounted to '/ToolPresets/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/VirtualProduction/Takes/Content/' mounted to '/Takes/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Developer/AnimationSharing/Content/' mounted to '/AnimationSharing/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Animation/ACLPlugin/Content/' mounted to '/ACLPlugin/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Animation/ControlRigSpline/Content/' mounted to '/ControlRigSpline/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Animation/ControlRig/Content/' mounted to '/ControlRig/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Animation/IKRig/Content/' mounted to '/IKRig/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Editor/BlueprintHeaderView/Content/' mounted to '/BlueprintHeaderView/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Editor/GeometryMode/Content/' mounted to '/GeometryMode/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Editor/UVEditor/Content/' mounted to '/UVEditor/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Enterprise/GLTFExporter/Content/' mounted to '/GLTFExporter/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Editor/SpeedTreeImporter/Content/' mounted to '/SpeedTreeImporter/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Enterprise/DatasmithContent/Content/' mounted to '/DatasmithContent/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/MovieScene/SequencerScripting/Content/' mounted to '/SequencerScripting/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Media/MediaPlate/Content/' mounted to '/MediaPlate/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Media/MediaCompositing/Content/' mounted to '/MediaCompositing/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/FX/Niagara/Content/' mounted to '/Niagara/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Interchange/Runtime/Content/' mounted to '/Interchange/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Runtime/AudioWidgets/Content/' mounted to '/AudioWidgets/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Runtime/AudioSynesthesia/Content/' mounted to '/AudioSynesthesia/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Runtime/AudioWidgets/Content/' mounted to '/AudioWidgets/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Runtime/GeometryProcessing/Content/' mounted to '/GeometryProcessing/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Runtime/MeshModelingToolset/Content/' mounted to '/MeshModelingToolset/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Runtime/Metasound/Content/' mounted to '/Metasound/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Runtime/RigVM/Content/' mounted to '/RigVM/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Runtime/ResonanceAudio/Content/' mounted to '/ResonanceAudio/'
-LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Runtime/WaveTable/Content/' mounted to '/WaveTable/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Runtime/RigVM/Content/' mounted to '/RigVM/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Runtime/Synthesis/Content/' mounted to '/Synthesis/'
+LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Runtime/WaveTable/Content/' mounted to '/WaveTable/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Editor/ObjectMixer/ObjectMixer/Content/' mounted to '/ObjectMixer/'
 LogPackageName: Display: FPackageName: Mount point added: '../../Plugins/Editor/ObjectMixer/LightMixer/Content/' mounted to '/LightMixer/'
 RenderDocPlugin: Display: RenderDoc plugin will not be loaded. Use '-AttachRenderDoc' on the cmd line or enable 'renderdoc.AutoAttach' in the plugin settings.
@@ -145,7 +145,7 @@ LogTargetPlatformManager: Display: Building Assets For Windows
 LogAudioDebug: Display: Lib vorbis DLL was dynamically loaded.
 LogDerivedDataCache: Display: Memory: Max Cache Size: -1 MB
 LogDerivedDataCache: Display: ../../../Engine/DerivedDataCache/Compressed.ddp: Opened pak cache for reading. (2383 MiB)
-LogDerivedDataCache: Display: C:/Users/Administrator/AppData/Local/UnrealEngine/Common/DerivedDataCache: Performance: Latency=0.02ms. RandomReadSpeed=1634.47MBs, RandomWriteSpeed=232.72MBs. Assigned SpeedClass 'Local'
+LogDerivedDataCache: Display: C:/Users/Administrator/AppData/Local/UnrealEngine/Common/DerivedDataCache: Performance: Latency=0.02ms. RandomReadSpeed=1817.22MBs, RandomWriteSpeed=229.18MBs. Assigned SpeedClass 'Local'
 LogShaderCompilers: Display: Using Local Shader Compiler with 13 workers.
 LogShaderCompilers: Display: Compiling shader autogen file: ../../../../../../../work/fight3/14733/reference_project/Intermediate/ShaderAutogen/PCD3D_SM5/AutogenShaderHeaders.ush
 LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
@@ -181,7 +181,7 @@ LogAssetRegistry: Display: Triggering cache save on discovery complete
 LogCook: Display: Waiting for Asset Registry
 LogAssetRegistry: Display: Asset registry cache written as 0.0 MiB to ../../../../../../../work/fight3/14733/reference_project/Intermediate/CachedAssetRegistry_*.bin
 LogCook: Display: Clearing all cooked content for platform Windows
-LogCook: Display: Sandbox cleanup took 0.069 seconds for platforms Windows
+LogCook: Display: Sandbox cleanup took 0.070 seconds for platforms Windows
 LogCook: Display: Compiling global changed shaders for platform 'Windows'
 LogShaderLibrary: Display:
 LogShaderLibrary: Display: Shader Library 'Global' (PCD3D_SM5-PCD3D_SM5) Stats:
@@ -199,7 +199,7 @@ LogShaderLibrary: Display: Textual dump saved to '../../../../../../../work/figh
 LogShaderLibrary: Display: =================
 LogCook: Display: Discovering localized assets for cultures: en
 LogCook: Display: Cooked packages 0 Packages Remain 336 Total 336
-LogCook: Display: Cook Diagnostics: OpenFileHandles=220, VirtualMemory=1111MiB
+LogCook: Display: Cook Diagnostics: OpenFileHandles=220, VirtualMemory=1110MiB
 LogTexture: Display: /Engine/EngineMaterials/Black_1x1_EXR_Texture_VT.Black_1x1_EXR_Texture_VT is marked for virtual streaming but virtual texture streaming is not available.
 LogTexture: Display: /Engine/EngineMaterials/Black_1x1_EXR_Texture_VT.Black_1x1_EXR_Texture_VT is marked for virtual streaming but virtual texture streaming is not available.
 LogTexture: Display: /Engine/EngineMaterials/BaseFlattenNormalMap_VT.BaseFlattenNormalMap_VT is marked for virtual streaming but virtual texture streaming is not available.
@@ -212,10 +212,10 @@ LogTexture: Display: /Engine/EngineMaterials/BaseFlattenEmissiveMap_VT.BaseFlatt
 LogTexture: Display: /Engine/EngineMaterials/BaseFlattenEmissiveMap_VT.BaseFlattenEmissiveMap_VT is marked for virtual streaming but virtual texture streaming is not available.
 LogTexture: Display: /Engine/EngineMaterials/BaseFlattenDiffuseMap_VT.BaseFlattenDiffuseMap_VT is marked for virtual streaming but virtual texture streaming is not available.
 LogTexture: Display: /Engine/EngineMaterials/BaseFlattenDiffuseMap_VT.BaseFlattenDiffuseMap_VT is marked for virtual streaming but virtual texture streaming is not available.
-LogCook: Display: Cooked packages 1720 Packages Remain 1727 Total 3447
-LogCook: Display: Cooked packages 3394 Packages Remain 53 Total 3447
+LogCook: Display: Cooked packages 1816 Packages Remain 1631 Total 3447
+LogCook: Display: Cooked packages 3403 Packages Remain 44 Total 3447
 LogCook: Display: Cooked packages 3448 Packages Remain 0 Total 3448
-LogCook: Display: Cook Diagnostics: OpenFileHandles=3452, VirtualMemory=1261MiB
+LogCook: Display: Cook Diagnostics: OpenFileHandles=3452, VirtualMemory=1245MiB
 LogCook: Display: Finishing up...
 LogAssetRegistryGenerator: Display: Saving asset registry v17.
 LogAssetRegistryGenerator: Display: Generated development asset registry C:/work/fight3/14733/reference_project/Saved/Cooked/Windows/FightArena/Metadata/DevelopmentAssetRegistry.bin num assets 3449, size is 2937.93kb, XxHash64 = llu, waited on hash -0.00 seconds
@@ -237,70 +237,70 @@ LogShaderLibrary: Display: Textual dump saved to '../../../../../../../work/figh
 LogShaderLibrary: Display: =================
 LogCook: Display: Finalize package store(s)...
 LogCook: Display: Done finalizing package store(s)
-LogCook: Display: Cook by the book total time in tick 4.286332s total time 6.366081
-LogCook: Display: Peak Used virtual 1346 MiB Peak Used physical 1403 MiB
+LogCook: Display: Cook by the book total time in tick 5.366304s total time 7.391478
+LogCook: Display: Peak Used virtual 1345 MiB Peak Used physical 1403 MiB
 LogCook: Display: Packages Cooked: 3441, Packages Iteratively Skipped: 0, Packages Skipped by Platform: 7, Total Packages: 3448
 LogCook: Display: Hierarchy Timer Information:
 LogCook: Display:   Root: 0.000s (0)
-LogCook: Display:     CleanSandbox: 0.069s (1)
-LogCook: Display:     CollectFilesToCook: 0.271s (1)
+LogCook: Display:     CleanSandbox: 0.070s (1)
+LogCook: Display:     CollectFilesToCook: 0.259s (1)
 LogCook: Display:       CookModificationDelegate: 0.000s (1)
 LogCook: Display:     GenerateLongPackageName: 0.001s (1)
-LogCook: Display:     TickMainCookLoop: 4.286s (1)
-LogCook: Display:       PumpPollables: 0.000s (2)
-LogCook: Display:       PumpRequests: 0.029s (109)
-LogCook: Display:       LoadPackageForCooking: 1.638s (3448)
-LogCook: Display:       SavingPackages: 2.356s (288)
-LogCook: Display:         PollPendingCookedPlatformDatas: 0.116s (19652)
-LogCook: Display:         PrepareSave: 0.281s (16280)
-LogCook: Display:         PrecachePlatformDataForNextPackage: 0.096s (3446)
-LogCook: Display:           PrepareSave: 0.095s (3607)
-LogCook: Display:         SaveCookedPackage: 1.604s (3448)
-LogCook: Display:           GEditorSavePackage: 1.286s (3448)
+LogCook: Display:     TickMainCookLoop: 5.366s (1)
+LogCook: Display:       PumpPollables: 0.001s (4)
+LogCook: Display:       PumpRequests: 0.028s (109)
+LogCook: Display:       LoadPackageForCooking: 1.607s (3448)
+LogCook: Display:       SavingPackages: 2.241s (413)
+LogCook: Display:         PollPendingCookedPlatformDatas: 0.111s (23701)
+LogCook: Display:         PrepareSave: 0.260s (20334)
+LogCook: Display:         PrecachePlatformDataForNextPackage: 0.086s (3446)
+LogCook: Display:           PrepareSave: 0.085s (3605)
+LogCook: Display:         SaveCookedPackage: 1.521s (3448)
+LogCook: Display:           GEditorSavePackage: 1.193s (3448)
 LogCook: Display:             VerifyCanCookPackage: 0.010s (3441)
 LogCook: Display:           TargetDomainDependencies: 0.001s (3448)
-LogCook: Display:         ClearAllCachedCookedPlatformData: 0.099s (3448)
+LogCook: Display:         ClearAllCachedCookedPlatformData: 0.095s (3448)
 LogCook: Display:       PostLoadPackageFixup: 0.000s (2)
-LogCook: Display:       WaitForAsync: 0.141s (10703)
+LogCook: Display:       WaitForAsync: 1.302s (97555)
 LogCook: Display:     SavingCurrentIniSettings: 0.017s (1)
 LogCook: Display:       ProcessingAccessedStrings: 0.003s (1)
-LogCook: Display:     SavingAssetRegistry: 0.357s (1)
-LogCook: Display:       BuildChunkManifest: 0.045s (1)
+LogCook: Display:     SavingAssetRegistry: 0.313s (1)
+LogCook: Display:       BuildChunkManifest: 0.040s (1)
 LogCook: Display:       SaveManifests: 0.000s (1)
-LogCook: Display:       SaveRealAssetRegistry: 0.193s (1)
-LogCook: Display:       WriteCookerOpenOrder: 0.089s (1)
+LogCook: Display:       SaveRealAssetRegistry: 0.167s (1)
+LogCook: Display:       WriteCookerOpenOrder: 0.077s (1)
 LogCook: Display:     FinalizePackageStore: 0.009s (1)
 LogCook: Display: Misc Cook Stats
 LogCook: Display: ===============
 LogCook: Display: NiagaraShader.Misc
 LogCook: Display:     ShadersCompiled=0
 LogCook: Display: ShaderCompiler
-LogCook: Display:     BlockingTimeSec=0.000091
+LogCook: Display:     BlockingTimeSec=0.000083
 LogCook: Display:     AsyncCompileTimeSec=0.000000
 LogCook: Display:     GlobalBeginCompileShaderTimeSec=0.000000
 LogCook: Display:     GlobalBeginCompileShaderCalls=0
-LogCook: Display:     ProcessAsyncResultsTimeSec=0.000167
+LogCook: Display:     ProcessAsyncResultsTimeSec=0.000147
 LogCook: Display: GlobalShader.Misc
 LogCook: Display:     ShadersCompiled=0
 LogCook: Display: Material
 LogCook: Display:     MeshMaterialShadersCompiled=0
-LogCook: Display:     FinishCacheShadersSec=0.035315
+LogCook: Display:     FinishCacheShadersSec=0.031449
 LogCook: Display:     MaterialShadersCompiled=0
 LogCook: Display:     MaterialShaderMapSubmitCompileJobsTime=0.000000
 LogCook: Display:     MaterialShaderMapSubmitCompileCalls=0
-LogCook: Display:     MaterialInstanceUpdateCachedExpressionDataSec=0.001453
-LogCook: Display:     MaterialInstancePostLoadSec=0.002147
-LogCook: Display:     MaterialUpdateCachedExpressionDataSec=0.005236
+LogCook: Display:     MaterialInstanceUpdateCachedExpressionDataSec=0.001360
+LogCook: Display:     MaterialInstancePostLoadSec=0.001912
+LogCook: Display:     MaterialUpdateCachedExpressionDataSec=0.004428
 LogCook: Display:     MaterialTranslateCalls=0
 LogCook: Display:     MaterialTranslateTimeSec=0.000000
 LogCook: Display: Package.Load
 LogCook: Display:     NumInlineLoads=3
 LogCook: Display:     NumPackagesLoaded=3464
-LogCook: Display:     LoadPackageTimeSec=2.090596
+LogCook: Display:     LoadPackageTimeSec=2.053861
 LogCook: Display: Package.Save
 LogCook: Display:     NumPackagesIterativelySkipped=0
 LogCook: Display:     NumPackagesSaved=3448
-LogCook: Display:     SavePackageTimeSec=1.245324
+LogCook: Display:     SavePackageTimeSec=1.155669
 LogCook: Display:     TagPackageExportsPresaveTimeSec=0.000000
 LogCook: Display:     TagPackageExportsTimeSec=0.000000
 LogCook: Display:     FullyLoadLoadersTimeSec=0.000000
@@ -310,13 +310,13 @@ LogCook: Display:     TagPackageExportsGetObjectsWithMarks=0.000000
 LogCook: Display:     SerializeImportsTimeSec=0.000000
 LogCook: Display:     SortExportsSeekfreeInnerTimeSec=0.000000
 LogCook: Display:     SerializeExportsTimeSec=0.000000
-LogCook: Display:     SerializeBulkDataTimeSec=0.011478
+LogCook: Display:     SerializeBulkDataTimeSec=0.010749
 LogCook: Display:     AsyncWriteTimeSec=0.000000
 LogCook: Display:     MBWritten=0.000000
 LogCook: Display: CookOnTheFlyServer
 LogCook: Display:     PeakRequestQueueSize=3447
-LogCook: Display:     PeakLoadQueueSize=96
-LogCook: Display:     PeakSaveQueueSize=288
+LogCook: Display:     PeakLoadQueueSize=288
+LogCook: Display:     PeakSaveQueueSize=168
 LogCook: Display: Package.DifferentPackagesSizeMBPerAsset
 LogCook: Display: Package.NumberOfDifferencesInPackagesPerAsset
 LogCook: Display: Package.PackageDifferencesSizeMBPerAsset
@@ -334,23 +334,23 @@ LogCook: Display:     BitfieldWasteKB=0
 LogCook: Display:
 LogCook: Display: Cook Profile
 LogCook: Display: ============
-LogCook: Display:  0.CookWallTimeSec=12.369900
-LogCook: Display:  0. 0.StartupWallTimeSec=5.940317
+LogCook: Display:  0.CookWallTimeSec=13.080862
+LogCook: Display:  0. 0.StartupWallTimeSec=5.629416
 LogCook: Display:  0. 1.CookByTheBookTimeSec=0.000000
-LogCook: Display:  0. 1. 0.StartCookByTheBookTimeSec=1.693085
-LogCook: Display:  0. 1. 0. 0.BlockOnAssetRegistryTimeSec=0.452639
-LogCook: Display:  0. 1. 0. 1.GameCookModificationDelegateTimeSec=0.000033
+LogCook: Display:  0. 1. 0.StartCookByTheBookTimeSec=1.684029
+LogCook: Display:  0. 1. 0. 0.BlockOnAssetRegistryTimeSec=0.466567
+LogCook: Display:  0. 1. 0. 1.GameCookModificationDelegateTimeSec=0.000030
 LogCook: Display:  0. 1. 1.TickCookOnTheSideTimeSec=0.000000
-LogCook: Display:  0. 1. 1. 0.TickCookOnTheSideLoadPackagesTimeSec=1.639619
-LogCook: Display:  0. 1. 1. 1.TickCookOnTheSideSaveCookedPackageTimeSec=1.604463
+LogCook: Display:  0. 1. 1. 0.TickCookOnTheSideLoadPackagesTimeSec=1.608262
+LogCook: Display:  0. 1. 1. 1.TickCookOnTheSideSaveCookedPackageTimeSec=1.521501
 LogCook: Display:  0. 1. 1. 1. 0.TickCookOnTheSideResolveRedirectorsTimeSec=0.000000
-LogCook: Display:  0. 1. 1. 2.TickCookOnTheSidePrepareSaveTimeSec=0.377272
+LogCook: Display:  0. 1. 1. 2.TickCookOnTheSidePrepareSaveTimeSec=0.346365
 LogCook: Display:  0. 1. 2.TickLoopGCTimeSec=0.000000
 LogCook: Display:  0. 1. 3.TickLoopRecompileShaderRequestsTimeSec=0.000000
-LogCook: Display:  0. 1. 4.TickLoopShaderProcessAsyncResultsTimeSec=0.000003
-LogCook: Display:  0. 1. 5.TickLoopProcessDeferredCommandsTimeSec=0.000002
-LogCook: Display:  0. 1. 6.TickLoopTickCommandletStatsTimeSec=0.000000
-LogCook: Display:  0. 1. 7.TickLoopFlushRenderingCommandsTimeSec=0.000059
+LogCook: Display:  0. 1. 4.TickLoopShaderProcessAsyncResultsTimeSec=0.000007
+LogCook: Display:  0. 1. 5.TickLoopProcessDeferredCommandsTimeSec=0.000005
+LogCook: Display:  0. 1. 6.TickLoopTickCommandletStatsTimeSec=0.000001
+LogCook: Display:  0. 1. 7.TickLoopFlushRenderingCommandsTimeSec=0.000788
 LogCook: Display:  0. 1. 8.TargetPlatforms=Windows
 LogCook: Display:  0. 1. 9.CookProject=FightArena
 LogCook: Display:  0. 1. 10.CookCultures=
@@ -393,8 +393,8 @@ LogCook: Display: ZenRemoteGetHitPct=  0.000000
 LogCook: Display: CloudGetHits    =         0
 LogCook: Display: CloudGetTotal   =         0
 LogCook: Display: CloudGetHitPct  =  0.000000
-LogCook: Display: LocalLatency    =  0.030135
-LogCook: Display: LocalReadSpeed  = 11.048089
+LogCook: Display: LocalLatency    =  0.028232
+LogCook: Display: LocalReadSpeed  = 11.931414
 LogCook: Display: LocalWriteSpeed =  0.000000
 LogCook: Display: SharedLatency   =  0.000000
 LogCook: Display: SharedReadSpeed =  0.000000
@@ -407,50 +407,50 @@ LogCook: Display: DDC Resource Stats
 LogCook: Display: =======================================================================================================
 LogCook: Display: Asset Type                          Total Time (Sec)  GameThread Time (Sec)  Assets Built  MB Processed
 LogCook: Display: ----------------------------------  ----------------  ---------------------  ------------  ------------
-LogCook: Display: Texture                                         0.67                   0.00             0         16.14
-LogCook: Display: BulkDataList                                    0.38                   0.00             0          1.12
+LogCook: Display: Texture                                         0.54                   0.00             0         16.14
+LogCook: Display: BulkDataList                                    0.33                   0.00             0          1.12
 LogCook: Display: StaticMesh                                      0.01                   0.01             0          2.12
-LogCook: Display: GlobalShader                                    0.01                   0.02             0          8.80
 LogCook: Display: MaterialShader                                  0.01                   0.03             0          3.03
+LogCook: Display: GlobalShader                                    0.01                   0.02             0          8.80
 LogCook: Display: NavCollision                                    0.01                   0.00             0          0.04
 LogCook: Display: CardRepresentation                              0.01                   0.00             0          0.02
 LogCook: Display: Audio                                           0.01                   0.00             0          0.17
-LogCook: Display: BulkDataPayloadId                               0.00                   0.00             0          0.00
 LogCook: Display: BodySetup                                       0.00                   0.00             0          0.84
+LogCook: Display: BulkDataPayloadId                               0.00                   0.00             0          0.00
 LogPackageBuildDependencyTracker: Display: Package Accesses (202 referencing packages with a total of 1439 unique accesses)
 LogCook: Display: Done!
-LogSavePackage: Display: Took 0.001687s to verify the EDL loading graph.
+LogSavePackage: Display: Took 0.001632s to verify the EDL loading graph.
 LogCook: Display: Misc Cook Stats
 LogCook: Display: ===============
 LogCook: Display: NiagaraShader.Misc
 LogCook: Display:     ShadersCompiled=0
 LogCook: Display: ShaderCompiler
-LogCook: Display:     BlockingTimeSec=0.000091
+LogCook: Display:     BlockingTimeSec=0.000083
 LogCook: Display:     AsyncCompileTimeSec=0.000000
 LogCook: Display:     GlobalBeginCompileShaderTimeSec=0.000000
 LogCook: Display:     GlobalBeginCompileShaderCalls=0
-LogCook: Display:     ProcessAsyncResultsTimeSec=0.000167
+LogCook: Display:     ProcessAsyncResultsTimeSec=0.000147
 LogCook: Display: GlobalShader.Misc
 LogCook: Display:     ShadersCompiled=0
 LogCook: Display: Material
 LogCook: Display:     MeshMaterialShadersCompiled=0
-LogCook: Display:     FinishCacheShadersSec=0.035315
+LogCook: Display:     FinishCacheShadersSec=0.031449
 LogCook: Display:     MaterialShadersCompiled=0
 LogCook: Display:     MaterialShaderMapSubmitCompileJobsTime=0.000000
 LogCook: Display:     MaterialShaderMapSubmitCompileCalls=0
-LogCook: Display:     MaterialInstanceUpdateCachedExpressionDataSec=0.001453
-LogCook: Display:     MaterialInstancePostLoadSec=0.002147
-LogCook: Display:     MaterialUpdateCachedExpressionDataSec=0.005236
+LogCook: Display:     MaterialInstanceUpdateCachedExpressionDataSec=0.001360
+LogCook: Display:     MaterialInstancePostLoadSec=0.001912
+LogCook: Display:     MaterialUpdateCachedExpressionDataSec=0.004428
 LogCook: Display:     MaterialTranslateCalls=0
 LogCook: Display:     MaterialTranslateTimeSec=0.000000
 LogCook: Display: Package.Load
 LogCook: Display:     NumInlineLoads=3
 LogCook: Display:     NumPackagesLoaded=3464
-LogCook: Display:     LoadPackageTimeSec=2.090596
+LogCook: Display:     LoadPackageTimeSec=2.053861
 LogCook: Display: Package.Save
 LogCook: Display:     NumPackagesIterativelySkipped=0
 LogCook: Display:     NumPackagesSaved=3448
-LogCook: Display:     SavePackageTimeSec=1.245324
+LogCook: Display:     SavePackageTimeSec=1.155669
 LogCook: Display:     TagPackageExportsPresaveTimeSec=0.000000
 LogCook: Display:     TagPackageExportsTimeSec=0.000000
 LogCook: Display:     FullyLoadLoadersTimeSec=0.000000
@@ -460,13 +460,13 @@ LogCook: Display:     TagPackageExportsGetObjectsWithMarks=0.000000
 LogCook: Display:     SerializeImportsTimeSec=0.000000
 LogCook: Display:     SortExportsSeekfreeInnerTimeSec=0.000000
 LogCook: Display:     SerializeExportsTimeSec=0.000000
-LogCook: Display:     SerializeBulkDataTimeSec=0.011478
+LogCook: Display:     SerializeBulkDataTimeSec=0.010749
 LogCook: Display:     AsyncWriteTimeSec=0.000000
 LogCook: Display:     MBWritten=0.000000
 LogCook: Display: CookOnTheFlyServer
 LogCook: Display:     PeakRequestQueueSize=3447
-LogCook: Display:     PeakLoadQueueSize=96
-LogCook: Display:     PeakSaveQueueSize=288
+LogCook: Display:     PeakLoadQueueSize=288
+LogCook: Display:     PeakSaveQueueSize=168
 LogCook: Display: Package.DifferentPackagesSizeMBPerAsset
 LogCook: Display: Package.NumberOfDifferencesInPackagesPerAsset
 LogCook: Display: Package.PackageDifferencesSizeMBPerAsset
@@ -484,23 +484,23 @@ LogCook: Display:     BitfieldWasteKB=0
 LogCook: Display:
 LogCook: Display: Cook Profile
 LogCook: Display: ============
-LogCook: Display:  0.CookWallTimeSec=12.374218
-LogCook: Display:  0. 0.StartupWallTimeSec=5.940317
-LogCook: Display:  0. 1.CookByTheBookTimeSec=6.432252
-LogCook: Display:  0. 1. 0.StartCookByTheBookTimeSec=1.693085
-LogCook: Display:  0. 1. 0. 0.BlockOnAssetRegistryTimeSec=0.452639
-LogCook: Display:  0. 1. 0. 1.GameCookModificationDelegateTimeSec=0.000033
-LogCook: Display:  0. 1. 1.TickCookOnTheSideTimeSec=4.676106
-LogCook: Display:  0. 1. 1. 0.TickCookOnTheSideLoadPackagesTimeSec=1.639619
-LogCook: Display:  0. 1. 1. 1.TickCookOnTheSideSaveCookedPackageTimeSec=1.604463
+LogCook: Display:  0.CookWallTimeSec=13.084588
+LogCook: Display:  0. 0.StartupWallTimeSec=5.629416
+LogCook: Display:  0. 1.CookByTheBookTimeSec=7.453972
+LogCook: Display:  0. 1. 0.StartCookByTheBookTimeSec=1.684029
+LogCook: Display:  0. 1. 0. 0.BlockOnAssetRegistryTimeSec=0.466567
+LogCook: Display:  0. 1. 0. 1.GameCookModificationDelegateTimeSec=0.000030
+LogCook: Display:  0. 1. 1.TickCookOnTheSideTimeSec=5.709991
+LogCook: Display:  0. 1. 1. 0.TickCookOnTheSideLoadPackagesTimeSec=1.608262
+LogCook: Display:  0. 1. 1. 1.TickCookOnTheSideSaveCookedPackageTimeSec=1.521501
 LogCook: Display:  0. 1. 1. 1. 0.TickCookOnTheSideResolveRedirectorsTimeSec=0.000000
-LogCook: Display:  0. 1. 1. 2.TickCookOnTheSidePrepareSaveTimeSec=0.377272
+LogCook: Display:  0. 1. 1. 2.TickCookOnTheSidePrepareSaveTimeSec=0.346365
 LogCook: Display:  0. 1. 2.TickLoopGCTimeSec=0.000000
 LogCook: Display:  0. 1. 3.TickLoopRecompileShaderRequestsTimeSec=0.000000
-LogCook: Display:  0. 1. 4.TickLoopShaderProcessAsyncResultsTimeSec=0.000003
-LogCook: Display:  0. 1. 5.TickLoopProcessDeferredCommandsTimeSec=0.000002
-LogCook: Display:  0. 1. 6.TickLoopTickCommandletStatsTimeSec=0.000000
-LogCook: Display:  0. 1. 7.TickLoopFlushRenderingCommandsTimeSec=0.000059
+LogCook: Display:  0. 1. 4.TickLoopShaderProcessAsyncResultsTimeSec=0.000007
+LogCook: Display:  0. 1. 5.TickLoopProcessDeferredCommandsTimeSec=0.000005
+LogCook: Display:  0. 1. 6.TickLoopTickCommandletStatsTimeSec=0.000001
+LogCook: Display:  0. 1. 7.TickLoopFlushRenderingCommandsTimeSec=0.000788
 LogCook: Display:  0. 1. 8.TargetPlatforms=Windows
 LogCook: Display:  0. 1. 9.CookProject=FightArena
 LogCook: Display:  0. 1. 10.CookCultures=
@@ -543,8 +543,8 @@ LogCook: Display: ZenRemoteGetHitPct=  0.000000
 LogCook: Display: CloudGetHits    =         0
 LogCook: Display: CloudGetTotal   =         0
 LogCook: Display: CloudGetHitPct  =  0.000000
-LogCook: Display: LocalLatency    =  0.030135
-LogCook: Display: LocalReadSpeed  = 11.048089
+LogCook: Display: LocalLatency    =  0.028232
+LogCook: Display: LocalReadSpeed  = 11.931414
 LogCook: Display: LocalWriteSpeed =  0.000000
 LogCook: Display: SharedLatency   =  0.000000
 LogCook: Display: SharedReadSpeed =  0.000000
@@ -557,22 +557,22 @@ LogCook: Display: DDC Resource Stats
 LogCook: Display: =======================================================================================================
 LogCook: Display: Asset Type                          Total Time (Sec)  GameThread Time (Sec)  Assets Built  MB Processed
 LogCook: Display: ----------------------------------  ----------------  ---------------------  ------------  ------------
-LogCook: Display: Texture                                         0.67                   0.00             0         16.14
-LogCook: Display: BulkDataList                                    0.38                   0.00             0          1.12
+LogCook: Display: Texture                                         0.54                   0.00             0         16.14
+LogCook: Display: BulkDataList                                    0.33                   0.00             0          1.12
 LogCook: Display: StaticMesh                                      0.01                   0.01             0          2.12
-LogCook: Display: GlobalShader                                    0.01                   0.02             0          8.80
 LogCook: Display: MaterialShader                                  0.01                   0.03             0          3.03
+LogCook: Display: GlobalShader                                    0.01                   0.02             0          8.80
 LogCook: Display: NavCollision                                    0.01                   0.00             0          0.04
 LogCook: Display: CardRepresentation                              0.01                   0.00             0          0.02
 LogCook: Display: Audio                                           0.01                   0.00             0          0.17
-LogCook: Display: BulkDataPayloadId                               0.00                   0.00             0          0.00
 LogCook: Display: BodySetup                                       0.00                   0.00             0          0.84
+LogCook: Display: BulkDataPayloadId                               0.00                   0.00             0          0.00
 LogPackageBuildDependencyTracker: Display: Package Accesses (202 referencing packages with a total of 1439 unique accesses)
 LogInit: Display:
 LogInit: Display: Success - 0 error(s), 0 warning(s)
 LogInit: Display:
 
-Execution of commandlet took:  6.43 seconds
+Execution of commandlet took:  7.46 seconds
 LogShaderCompilers: Display: ================================================
 LogShaderCompilers: Display: === FShaderJobCache stats ===
 LogShaderCompilers: Display: Total job queries 0, among them cache hits 0 (0.00%)
@@ -584,8 +584,8 @@ LogShaderCompilers: Display: Jobs assigned 0, completed 0 (0%)
 LogShaderCompilers: Display: Time at least one job was in flight (either pending or executed): 0.00 s
 LogShaderCompilers: Display: ================================================
 LogShaderCompilers: Display: Shaders left to compile 0
-Took 15.36s to run UnrealEditor-Cmd.exe, ExitCode=0
-Cook command time: 15.38 s
+Took 16.14s to run UnrealEditor-Cmd.exe, ExitCode=0
+Cook command time: 16.16 s
 ********** COOK COMMAND COMPLETED **********
 ********** STAGE COMMAND STARTED **********
 Creating Staging Manifest...
@@ -672,7 +672,7 @@ LogPakFile: Display: Compression summary: 36.68% of original size. Compressed Si
 LogPakFile: Display: Encryption - DISABLED
 LogPakFile: Display:
 LogPakFile: Display: Writer and Compression Threads exited.
-LogPakFile: Display: UnrealPak executed in 0.363709 seconds
+LogPakFile: Display: UnrealPak executed in 0.344888 seconds
 Took 0.64s to run UnrealPak.exe, ExitCode=0
 Running UnrealPak with arguments: -CreateGlobalContainer="C:\work\fight3\14733\reference_project\Saved\StagedBuilds\Windows\FightArena\Content\Paks\global.utoc" -CookedDirectory="C:\work\fight3\14733\reference_project\Saved\Cooked\Windows" -PackageStoreManifest="C:\work\fight3\14733\reference_project\Saved\Cooked\Windows\FightArena\Metadata\packagestore.manifest" -Commands="C:\Users\Administrator\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Users+Administrator+Epic+Games+UE_5.3\IoStoreCommands.txt" -ScriptObjects="C:\work\fight3\14733\reference_project\Saved\Cooked\Windows\FightArena\Metadata\scriptobjects.bin" -patchpaddingalign=2048 -compressionformats=Oodle -compresslevel=5 -compressmethod=Kraken   -cryptokeys="C:\work\fight3\14733\reference_project\Saved\Cooked\Windows\FightArena\Metadata\Crypto.json" -compressionMinBytesSaved=1024 -compressionMinPercentSaved=5 -WriteBackMetadataToAssetRegistry=Disabled 
 Running: C:\Users\Administrator\Epic Games\UE_5.3\Engine\Binaries\Win64\UnrealPak.exe -CreateGlobalContainer="C:\work\fight3\14733\reference_project\Saved\StagedBuilds\Windows\FightArena\Content\Paks\global.utoc" -CookedDirectory="C:\work\fight3\14733\reference_project\Saved\Cooked\Windows" -PackageStoreManifest="C:\work\fight3\14733\reference_project\Saved\Cooked\Windows\FightArena\Metadata\packagestore.manifest" -Commands="C:\Users\Administrator\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Users+Administrator+Epic+Games+UE_5.3\IoStoreCommands.txt" -ScriptObjects="C:\work\fight3\14733\reference_project\Saved\Cooked\Windows\FightArena\Metadata\scriptobjects.bin" -patchpaddingalign=2048 -compressionformats=Oodle -compresslevel=5 -compressmethod=Kraken   -cryptokeys="C:\work\fight3\14733\reference_project\Saved\Cooked\Windows\FightArena\Metadata\Crypto.json" -compressionMinBytesSaved=1024 -compressionMinPercentSaved=5 -WriteBackMetadataToAssetRegistry=Disabled
@@ -693,29 +693,29 @@ LogIoStore: Display: Selected Oodle level 5 (Optimal1) from command line for sha
 LogIoStore: Display: Searching for cooked assets in folder 'C:\work\fight3\14733\reference_project\Saved\Cooked\Windows'
 LogIoStore: Display: Found '6916' files
 LogIoStore: Display: Using input asset registry: C:\work\fight3\14733\reference_project\Saved\Cooked\Windows/FightArena/Metadata/DevelopmentAssetRegistry.bin
-LogIoStore: Display: Added 30 hashes to the hash database, init took 0.000152 seconds
+LogIoStore: Display: Added 30 hashes to the hash database, init took 0.000145 seconds
 LogIoStore: Display: Creating container targets...
 OodleDataCompression: Display: Oodle v2.9.10 format for pak/iostore with method=Kraken, level=5=Optimal1
 LogIoStore: Display: Parsing packages...
 LogIoStore: Display: Reading package assets...
-LogIoStore: Display: Reading 1000/3441: 'C:/work/fight3/14733/reference_project/Saved/Cooked/Windows/Engine/Content/EngineMaterials/Substrate/GLints/dict_16_192_64_0p5_0p02_0033_0011.uasset'
-LogIoStore: Display: Reading 2000/3441: 'C:/work/fight3/14733/reference_project/Saved/Cooked/Windows/Engine/Content/EngineMaterials/Substrate/Glints2/dict_0007_0119.uasset'
-LogIoStore: Display: Reading 3000/3441: 'C:/work/fight3/14733/reference_project/Saved/Cooked/Windows/Engine/Content/EngineMaterials/Substrate/Glints2/dict_0005_0154.uasset'
-LogIoStore: Display: Packages read 3,441 files in 0.01 seconds, 3,715,428 total bytes, 274,842,289 bytes per second
+LogIoStore: Display: Reading 1000/3441: 'C:/work/fight3/14733/reference_project/Saved/Cooked/Windows/Engine/Content/EngineMaterials/Substrate/GLints/dict_16_192_64_0p5_0p02_0028_0006.uasset'
+LogIoStore: Display: Reading 2000/3441: 'C:/work/fight3/14733/reference_project/Saved/Cooked/Windows/Engine/Content/EngineMaterials/Substrate/Glints2/dict_0003_0142.uasset'
+LogIoStore: Display: Reading 3000/3441: 'C:/work/fight3/14733/reference_project/Saved/Cooked/Windows/Engine/Content/EngineMaterials/Substrate/Glints2/dict_0000_0202.uasset'
+LogIoStore: Display: Packages read 3,441 files in 0.01 seconds, 3,715,428 total bytes, 258,261,540 bytes per second
 LogIoStore: Display: Processing shader libraries, compressing with Oodle Mermaid, level 5 (Optimal1)
 LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 137 groups (49 of them didn't need new indices), average uncompressed size 102941 bytes, min 436 bytes, max 823829 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
 LogIoStore: Display: FightArena-PCD3D_SM5(PCD3D_SM5): Recompressed 1247 shaders as 137 groups. Library size changed from 3845 KB (3.58 : 1 ratio) to 1015 KB (13.56 : 1 ratio), 26.41% of previous.
 LogShaderLibrary: Display: Created IoStoreShaderArchive header: shaders grouped in 329 groups (119 of them didn't need new indices), average uncompressed size 157809 bytes, min 172 bytes, max 1026946 bytes (r.ShaderCodeLibrary.MaxShaderGroupSize=1048576)
 LogIoStore: Display: Global-PCD3D_SM5(PCD3D_SM5): Recompressed 3539 shaders as 329 groups. Library size changed from 12101 KB (4.19 : 1 ratio) to 4447 KB (11.40 : 1 ratio), 36.75% of previous.
-LogIoStore: Display: Shaders processed in 0.95 seconds
+LogIoStore: Display: Shaders processed in 0.96 seconds
 LogIoStore: Display: Processing redirects...
 LogIoStore: Display: Creating disk layout...
 LogIoStore: Display: Ordered 3441 packages using fallback bundle order
 LogIoStore: Display: Serializing container(s)...
-LogIoStore: Display: Writing and compressing took 0.97 seconds, writes to disk took 0.03 seconds for 30,335,296 bytes @ 965,010,434 bytes per second.
+LogIoStore: Display: Writing and compressing took 0.96 seconds, writes to disk took 0.03 seconds for 30,337,344 bytes @ 1,100,163,697 bytes per second.
 LogIoStore: Display: global: Found perfect hashmap for 1 items.
 LogIoStore: Display: FightArena-Windows: Found perfect hashmap for 3939 items.
-LogIoStore: Display: Finalize took 0.1 seconds for 2 writers to write 448,545 bytes, 7,746,730 bytes per second
+LogIoStore: Display: Finalize took 3.7 seconds for 2 writers to write 448,545 bytes, 122,589 bytes per second
 LogIoStore: Display: 30 / 3,940 hashes were loaded from the hash database, by type:
 LogIoStore: Display:     BulkData                   30
 LogIoStore: Display: 3,471 / 3,940 chunks attempted to compress, by type:
@@ -740,7 +740,7 @@ LogIoStore: Display: Container                           Flags   TOC Size (KB)  
 LogIoStore: Display: -------------------------------------------------------------------------------------------------------------------------
 LogIoStore: Display: global                          -/-/-/-/-            0.56               1            1.92                         -
 LogIoStore: Display: FightArena-Windows              C/-/-/I/-          437.47            3939          117.35      27.01 (76.98% Oodle)
-LogIoStore: Display: TOTAL                                              438.03            3940          119.26                         -
+LogIoStore: Display: TOTAL                                              438.03            3940          119.27                         -
 LogIoStore: Display:
 LogIoStore: Display: ** Flags: (C)ompressed / (E)ncrypted / (S)igned) / (I)ndexed) / (O)nDemand **
 LogIoStore: Display:
@@ -781,19 +781,19 @@ LogIoStore: Display: Output:        0 Public runtime script objects
 LogIoStore: Display: Output:     0.00 GB HeaderData
 LogIoStore: Display: Output:     1.92 MB InitialLoadData
 LogIoStore: Display:
-LogPakFile: Display: UnrealPak executed in 2.275900 seconds
-Took 2.52s to run UnrealPak.exe, ExitCode=0
+LogPakFile: Display: UnrealPak executed in 5.860798 seconds
+Took 6.09s to run UnrealPak.exe, ExitCode=0
 DumpManifest: C:\Users\Administrator\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Users+Administrator+Epic+Games+UE_5.3\FinalCopyWin64_UFSFiles.txt, NumItems: 8428
 DumpManifest: C:\Users\Administrator\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Users+Administrator+Epic+Games+UE_5.3\FinalCopyWin64_NonUFSFiles.txt, NumItems: 15
 DumpManifest: C:\Users\Administrator\AppData\Roaming\Unreal Engine\AutomationTool\Logs\C+Users+Administrator+Epic+Games+UE_5.3\FinalCopyWin64_NonUFSFilesDebug.txt, NumItems: 5
 Copying NonUFSFiles to staging directory: C:\work\fight3\14733\reference_project\Saved\StagedBuilds\Windows
-Stage command time: 4.09 s
+Stage command time: 7.70 s
 ********** STAGE COMMAND COMPLETED **********
 ********** ARCHIVE COMMAND STARTED **********
 Archiving to C:\work\fight3\14733\packaged
-Archive command time: 0.16 s
+Archive command time: 0.13 s
 ********** ARCHIVE COMMAND COMPLETED **********
-BuildCookRun time: 38.92 s
+BuildCookRun time: 43.08 s
 BUILD SUCCESSFUL
-AutomationTool executed for 0h 0m 39s
+AutomationTool executed for 0h 0m 43s
 AutomationTool exiting with ExitCode=0 (Success)

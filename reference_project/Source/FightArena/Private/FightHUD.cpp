@@ -1301,7 +1301,7 @@ void AFightHUD::DrawHUD()
         Rect(180.0f, 112.0f, 920.0f, 6.0f, A(Cyan, 0.4f + Pulse * 0.45f));
         TextCentered(TEXT("SIDEWINDER ARENA"), 640.0f, 145.0f, 2.5f, Cream, FontLarge);
         TextCentered(TEXT("A DETERMINISTIC SIDE-VIEW FIGHTER  /  KOF-STYLE FRAME SYSTEM"), 640.0f, 220.0f, 1.0f, Cyan, FontMedium);
-        TextCentered(TEXT("UNREAL ENGINE 5.3  /  REFERENCE BUILD 1.3.2  /  3 FIGHTERS  /  60 HZ SIMULATION"), 640.0f, 252.0f, 0.82f, Muted, FontSmall);
+        TextCentered(TEXT("UNREAL ENGINE 5.3  /  REFERENCE BUILD 1.3.3  /  3 FIGHTERS  /  60 HZ SIMULATION"), 640.0f, 252.0f, 0.82f, Muted, FontSmall);
 
         Rect(280.0f, 320.0f, 720.0f, 200.0f, A(Ink, 0.72f));
         Border(280.0f, 320.0f, 720.0f, 200.0f, FLinearColor(0.22f, 0.35f, 0.52f, 0.85f), 2.0f);
@@ -1314,7 +1314,7 @@ void AFightHUD::DrawHUD()
         Text(TEXT("Guard drains on block and breaks at zero."), 316.0f, 496.0f, 0.76f, Muted, FontSmall);
 
         TextCentered(TEXT("PRESS ENTER / SPACE TO BEGIN"), 640.0f, 566.0f, 1.35f + Pulse * 0.12f, Cream, FontMedium);
-        TextCentered(TEXT("Esc: back     Build 1.3.2"), 640.0f, 650.0f, 0.78f, Muted, FontSmall);
+        TextCentered(TEXT("Esc: back     Build 1.3.3"), 640.0f, 650.0f, 0.78f, Muted, FontSmall);
         return;
     }
 

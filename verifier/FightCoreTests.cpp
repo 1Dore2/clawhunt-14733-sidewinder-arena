@@ -679,6 +679,34 @@ int main()
         Check(FirstHit > 0 && bSecondLightHit && Sim.GetComboCount(0) == 2, "TC-19",
             "Light cancels into a second Light once (target combo, combo 2)");
     }
+    // TC-20: Master AI whiff-punishes a whiffed Light (Riven P1 whiffs at 120; Kaia Master reach = Light 105 + 36).
+    {
+        int PunishFrame = -1;
+        int SeedUsed = -1;
+        for (int Attempt = 0; Attempt < 12 && PunishFrame < 0; ++Attempt)
+        {
+            Simulation Sim;
+            Sim.StartMatch(CharacterId::Riven, CharacterId::Kaia, Difficulty::Master, static_cast<std::uint32_t>(27 + Attempt));
+            AdvanceToFighting(Sim, false);
+            Sim.DebugSetPosition(0, 480);
+            Sim.DebugSetPosition(1, 600);
+            Sim.Step(PressLight());
+            for (int Frame = 0; Frame < 36 && PunishFrame < 0; ++Frame)
+            {
+                Sim.Step(Empty());
+                for (const Event& E : Sim.GetEvents())
+                {
+                    if (E.Type == EventType::Hit && E.Attacker == 1)
+                    {
+                        PunishFrame = Frame;
+                        SeedUsed = 27 + Attempt;
+                    }
+                }
+            }
+        }
+        Check(PunishFrame >= 0 && PunishFrame <= 30, "TC-20", "Master AI whiff-punishes a whiffed Light within 30 frames");
+        std::printf("[INFO] TC-20 punishFrame=%d seed=%d\n", PunishFrame, SeedUsed);
+    }
     std::printf("SUMMARY passed=%d failed=%d\n", Passed, Failed);
     return Failed == 0 ? 0 : 1;
 }

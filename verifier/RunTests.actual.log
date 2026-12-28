@@ -25,4 +25,6 @@ FightCore.cpp
 [PASS] TC-18 Whiffed Light locks attacker for its full startup/active/recovery before Heavy can start
 [INFO] TC-18 lightTotal=19 heavyStartStep=18
 [PASS] TC-19 Light cancels into a second Light once (target combo, combo 2)
-SUMMARY passed=20 failed=0
+[PASS] TC-20 Master AI whiff-punishes a whiffed Light within 30 frames
+[INFO] TC-20 punishFrame=16 seed=27
+SUMMARY passed=21 failed=0

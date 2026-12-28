@@ -1154,6 +1154,36 @@ Input Simulation::BuildAiInput()
     static const int ThrowChance[3] = { 10, 24, 40 };
     static const int HeavyChance[3] = { 26, 38, 46 };
 
+    const int Distance = AbsInt(Opp.X - Me.X);
+
+    // Master AI: whiff-punish the opponent's recovery frames (overrides guard/approach intent and cooldown).
+    if (AiDifficulty == Difficulty::Master && Me.State == ActorState::Neutral && Me.Y == 0 &&
+        Opp.State == ActorState::Attacking)
+    {
+        const MoveData& OppMove = Characters[0].GetMove(Opp.CurrentMove);
+        const int OppActiveEnd = OppMove.Startup + OppMove.Active;
+        if (Opp.MoveFrame >= OppActiveEnd && Distance <= Characters[1].GetMove(MoveId::Light).RangeMax + 36)
+        {
+            AiIntentTicks = 0;
+            AiIntent = 0;
+            const int PunishRoll = RandomPercent();
+            if (Me.Meter >= 50 && PunishRoll < 40)
+            {
+                In.Special = true;
+            }
+            else if (PunishRoll < 72)
+            {
+                In.Heavy = true;
+            }
+            else
+            {
+                In.Light = true;
+            }
+            AiDecisionCooldown = 4;
+            return In;
+        }
+    }
+
     if (AiIntentTicks > 0)
     {
         if (AiIntent == 1)
@@ -1192,40 +1222,13 @@ Input Simulation::BuildAiInput()
         return In;
     }
 
-    const int Distance = AbsInt(Opp.X - Me.X);
-
-    // Master AI: whiff-punish the opponent's recovery frames instead of waiting for the decision cooldown.
-    if (AiDifficulty == Difficulty::Master && Me.State == ActorState::Neutral && Me.Y == 0 &&
-        Opp.State == ActorState::Attacking && AiIntentTicks <= 0)
-    {
-        const MoveData& OppMove = Characters[0].GetMove(Opp.CurrentMove);
-        const int OppActiveEnd = OppMove.Startup + OppMove.Active;
-        if (Opp.MoveFrame >= OppActiveEnd && Distance <= Characters[1].GetMove(MoveId::Light).RangeMax + 36)
-        {
-            const int PunishRoll = RandomPercent();
-            if (Me.Meter >= 50 && PunishRoll < 40)
-            {
-                In.Special = true;
-            }
-            else if (PunishRoll < 72)
-            {
-                In.Heavy = true;
-            }
-            else
-            {
-                In.Light = true;
-            }
-            AiDecisionCooldown = 4;
-            return In;
-        }
-    }
-
     if (Me.State != ActorState::Neutral || AiDecisionCooldown > 0)
     {
         return In;
     }
 
-    bool OppThreat = Opp.State == ActorState::Attacking && Distance <= 230;
+    bool OppThreat = Opp.State == ActorState::Attacking && Distance <= 230 &&
+        Opp.MoveFrame < Characters[0].GetMove(Opp.CurrentMove).Startup + Characters[0].GetMove(Opp.CurrentMove).Active;
     if (Projectiles[0].Active && Projectiles[0].Owner == 0)
     {
         const int ProjectileDistance = AbsInt(Projectiles[0].X - Me.X);

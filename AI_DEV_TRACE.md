@@ -119,3 +119,11 @@ SUMMARY passed=17 failed=0
 - TC-15 数字对 DecisionCooldown 改动不敏感（14→16→20 均为 Rookie=1035 / Fighter=2055 / Master=2048），Master 的差异体现在确反逻辑上（对静止玩家不触发）。
 - 交付证据：`RunTests` 20/20；`-fightauto` 14/14；UBT 4 actions 2.92 s / 6.45 s EXIT=0；BuildCookRun 38.92 s `BUILD SUCCESSFUL`；exe SHA256 `57b8532500074025ed3e12142d34d046ef1e3d9c2988b9c5a3fab5f89994106a`；打包版 `v19-*.png` 13 张 + `v19-1080p-title.png` + 10 分钟 soak（`v19-soak-10min.png`）。
 - 交付文本：`clawhunt/deliver/solution_14733_v2.txt`（若买家退回时提交 v2）与 `solution_14733_v3.txt`（若再返工提交 v3）均已更新到本版本内容。
+
+## 11. 2026-12-28 — v1.3.3 终包：Master 确反提前到决策最前 + TC-20（21/21）+ 重打 1080p/soak
+
+- 上一版确反写在 `AiIntentTicks` 之后，被格挡/接近意图挡掉；本版把 `Distance` 上提并把确反块移到 `if (AiIntentTicks > 0)` 之前（触发时清 `AiIntentTicks/AiIntent`）；`OppThreat` 增加 `MoveFrame < Startup+Active` 条件，后摇不再被当成威胁去格挡。
+- 新测试 `TC-20`：`StartMatch(Riven, Kaia, Master, 27+attempt)`，P1 在 480 / AI 在 600（距离 120 > Riven Light 95 空挥；≤ Kaia punish 141），`Sim.Step(PressLight())` 后 36 帧内看 `Hit Attacker==1`：`punishFrame=16 seed=27` → `RunTests` **21/21 PASS**。
+- 版本文字 1.3.3 → 重新 `Build.bat`（4 actions 4.81 s）→ `pack`（BuildCookRun 43.08 s）→ exe SHA256 `693bae4389b65ecb709ed1091b8d53ebb8d78c643f7a135dd048429a22aedae7`。
+- 终包证据重拍：`v21-*.png` 13 张、`v21-1080p-title.png`（1936×1119）、10 分钟 soak（09:36:07→09:46:28，PID 7184 存活 responding=True 894MB）。中途云盘上传一次 `login failed`（code 3），重试成功。
+- 交付文本：`clawhunt/deliver/solution_14733_v2.txt` 与 `solution_14733_v3.txt` 同步到本版本（commit / SHA / 21 测试 / TC-20）。
