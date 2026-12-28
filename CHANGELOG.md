@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 2.0.0 — 2026-12-28（文档收口：单一事实源 / 证据索引 / 缺口关闭表 / 测试说明）
+
+- 新增 `docs/`：`DELIVERY_SOT.md`（最终版本、commit、exe SHA-256、最短核验路径）、`EVIDENCE_INDEX.md`（verification 逐文件归属）、`REQUIREMENT_TRACE.md`（R-01..R-10 → rubric → 证据）、`V1_GAP_CLOSURE.md`（v1 缺口关闭表）、`TESTING.md`、`RUNTIME_ENV.md`、`docs/README.md`。
+- README 顶部加「最终交付版本（SOT）」块与最短核验路径；修正残留的 `16/16 PASS` → `21/21 PASS`、`P-01..P-16` → `P-01..P-18`；目录表补 `docs/`。
+- ACCEPTANCE_MATRIX 顶部加索引指引；manifest 重新生成（含 `docs/` 与 `tools/build_manifest.py`）。
+- 无游戏代码改动（源码与 v1.5.0 相同，Shipping exe 仍为 `29cae6a6…75c4`）。
+- 标签：`v2.0.0`（见 GitHub Releases）。
+
 ## 1.5.0 — 2026-12-28（训练/评测数据向交付：题卡、数据卡、AI 训练授权、反馈日志、时间线、清单）
 
 - 买家是**数据采集方**（订单原文「数据采集需求的一个具体子项：一单交一件/一题」），补齐其数据入库/训练/评测需要但此前缺的「数据卡层」：

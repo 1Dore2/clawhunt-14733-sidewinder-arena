@@ -1,5 +1,7 @@
 # 验收映射矩阵
 
+> 最终交付状态与证据锚点见 `docs/DELIVERY_SOT.md`；证据归属见 `docs/EVIDENCE_INDEX.md`；v1 缺口关闭见 `docs/V1_GAP_CLOSURE.md`；需求速查见 `docs/REQUIREMENT_TRACE.md`。
+
 状态说明：
 
 - **VERIFIED**：已在当前交付环境实际执行并保存证据（`verification/`、`verifier/RunTests.actual.log`）；

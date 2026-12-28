@@ -4,6 +4,9 @@
 
 角色、场景与 HUD 由 C++ 在运行时绘制；v1.4.0 起另有 8 张 Kenney CC0 粒子贴图和 7 个 Kenney CC0 音效以内嵌字节数组随源码分发，不依赖外部字体或运行期素材文件。
 
+> **最终交付版本（SOT）**：tag `v2.0.0`（main HEAD）。Shipping 产物 `FightArena-Win64-Shipping.exe` 115,427,328 B，SHA-256 `29cae6a6c3a546740b933e72929fafd5f26b0be9211ccaf3a2cb8824278675c4`（v1.4.0 打包）。当前源码复跑证据：`verification/qa-rerun-2026-12-28-*.log`（规则 21/21、构建 EXIT=0、-fightauto 14/14）。
+> **最短核验路径**：`docs/DELIVERY_SOT.md` → `docs/EVIDENCE_INDEX.md` → `docs/TESTING.md` → `docs/REQUIREMENT_TRACE.md` → `ACCEPTANCE_MATRIX.md`。文档索引见 `docs/README.md`。
+
 ## 订单验收条款（原文 1:1）
 
 > 本单由平台方代客户发布。完整游戏开发题（引擎：Unreal）：从原始需求出发做出可玩、可验收的游戏版本。
@@ -36,6 +39,7 @@
 | `reference_project/` | 完整参考工程（UE 5.3 C++ 模块 `FightArena`） |
 | `verifier/` | 纯 C++ 自动测试源码 `FightCoreTests.cpp` + `RunTests.bat` + 实跑日志 |
 | `verification/` | Unreal 构建、打包、运行、试玩的原始日志与版本证据 |
+| `docs/` | 验收辅助索引：SOT / 证据索引 / 要求追踪 / 缺口关闭表 / 测试说明 / 环境 |
 
 ## 参考工程结构
 
@@ -147,8 +151,8 @@ start "" "%UE%\Engine\Binaries\Win64\UnrealEditor.exe" "%PROJ%" -game -windowed 
 
 ## 验收
 
-1. **自动测试**：`verifier/RunTests.actual.log` 退出码 0、16/16 PASS
-2. **Agent 试玩**：按 `rubric.md` 执行 P-01..P-16，逐条二元打分
+1. **自动测试**：`verifier/RunTests.actual.log` 退出码 0、21/21 PASS
+2. **Agent 试玩**：按 `rubric.md` 执行 P-01..P-18，逐条二元打分
 3. **映射核对**：`ACCEPTANCE_MATRIX.md` 的 R-01..R-10 与订单条款状态均为 VERIFIED
 
 ## 授权
